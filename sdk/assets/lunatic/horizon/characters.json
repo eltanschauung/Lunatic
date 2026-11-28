@@ -43,7 +43,7 @@
     {
       "id": "lunatic:kirisame_marisa",
       "name": "Kirisame Marisa",
-      "race": "human,magician",
+      "race": "human,magician,western_magician",
       "color": "yellow",
       "size": 0.8,
       "starting_items": [
@@ -62,7 +62,10 @@
           }
         }
       ],
-      "starting_spells": []
+      "passive_spells": {"lunatic:broom_mastery": 3},
+      "starting_spells": [
+        "lunatic:broom_mastery"
+      ]
     },
     {
       "id": "lunatic:kazami_yuuka",
@@ -89,7 +92,10 @@
       "color": "gold",
       "size": 0.9,
       "starting_items": [],
-      "starting_spells": []
+      "passive_spells": {"lunatic:broom_mastery": 1},
+      "starting_spells": [
+        "lunatic:broom_mastery"
+      ]
     },
     {
       "id": "lunatic:daiyousei",
@@ -193,7 +199,10 @@
       "size": 0.85,
       "chest": "1.25",
       "starting_items": [],
-      "starting_spells": []
+      "passive_spells": {"lunatic:broom_mastery": 1},
+      "starting_spells": [
+        "lunatic:broom_mastery"
+      ]
     },
     {
       "id": "lunatic:patchouli_knowledge",
@@ -203,7 +212,10 @@
       "size": 0.9,
       "chest": "1.85",
       "starting_items": [],
-      "starting_spells": []
+      "passive_spells": {"lunatic:broom_mastery": 1},
+      "starting_spells": [
+        "lunatic:broom_mastery"
+      ]
     },
     {
       "id": "lunatic:izayoi_sakuya",

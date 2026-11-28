@@ -1,3 +1,5 @@
+pub mod passive_spells;
+
 use mod_api::{
     ClientHost, ClientResourcesReloadedEvent, ClientSetupEvent, Hooks, LoopContext, ModContainer,
     PlaySoundEvent, Registrar, RegistrationContext,

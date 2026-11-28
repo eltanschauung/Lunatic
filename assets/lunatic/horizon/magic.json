@@ -6,6 +6,23 @@
   },
   "spells": [
     {
+      "id": "lunatic:broom_mastery",
+      "name": "Broom Mastery",
+      "icon": "lunatic:gui/sprites/magic/broom_mastery",
+      "color": 16755200,
+      "kind": "effect",
+      "hunger": 0,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 1,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:broom_mastery",
+        "lunatic:broom_mastery",
+        "lunatic:broom_mastery"
+      ]
+    },
+    {
       "id": "lunatic:gigantification",
       "name": "Gigantification",
       "icon": "lunatic:gui/sprites/magic/oni_grimoire",

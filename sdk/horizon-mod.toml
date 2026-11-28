@@ -889,3 +889,38 @@ bindings = [
     {name="used",ty="Result<Option<Hand>>",value="$value"},
     {name="game",ty="&mut Game<'_>",value="&mut *self"},
 ]
+
+[[native.mixin]]
+id = "passive-spell-levels"
+kind = "HEAD"
+target = "horizon_client::game::magic::Game::magic_player_pre"
+helper = "src/mixins/passive-sync.rs"
+bindings = [{name="game",ty="&mut Game<'_>",value="&mut *self"}]
+
+[[native.mixin]]
+id = "passive-spell-no-cast"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::magic::Game::magic_request"
+helper = "src/mixins/passive-request.rs"
+bindings = [{name="request",ty="&Request",value="&request"}]
+
+[[native.mixin]]
+id = "passive-spell-no-server-cast"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::magic::Game::magic_from_client"
+helper = "src/mixins/passive-remote-request.rs"
+bindings = [{name="bytes",ty="&[u8]",value="bytes"}]
+
+[[native.mixin]]
+id = "passive-spell-tooltip"
+kind = "OVERWRITE"
+target = "horizon_client::game::magic::Game::draw_magic_page"
+helper = "src/mixins/magic-page.rs"
+bindings = [
+    {name="game",ty="&mut Game<'_>",value="&mut *self"},
+    {name="batch",ty="&mut HudBatch",value="&mut *batch"},
+    {name="ox",ty="f32",value="ox"},
+    {name="oy",ty="f32",value="oy"},
+]
