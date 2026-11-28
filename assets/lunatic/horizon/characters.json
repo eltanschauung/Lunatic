@@ -2,6 +2,8 @@
   "characters": [
     {
       "id": "lunatic:hakurei_reimu",
+      "spellbook": "reimu_spellbook.png",
+      "spellbook_name": "Youkai Extermination",
       "name": "Hakurei Reimu",
       "race": "human,miko,reimu",
       "color": "red",
@@ -42,6 +44,8 @@
     },
     {
       "id": "lunatic:kirisame_marisa",
+      "spellbook": "marisa_spellbook.png",
+      "spellbook_name": "Western Magic",
       "name": "Kirisame Marisa",
       "race": "human,magician,western_magician",
       "spell_sheen": true,
