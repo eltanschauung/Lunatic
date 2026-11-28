@@ -1,11 +1,12 @@
 {
   "type": "arcadiandream:ritual_crafting",
-  "pattern": ["S ", " G", "F ", " T"],
-  "key": {
-    "S": "minecraft:stick",
-    "G": "minecraft:golden_apple",
-    "F": "arcadiandream:faith_item",
-    "T": "minecraft:string"
-  },
-  "result": {"id": "lunatic:wall_passing_chisel"}
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:golden_apple",
+    "arcadiandream:faith_item",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "lunatic:wall_passing_chisel"
+  }
 }
