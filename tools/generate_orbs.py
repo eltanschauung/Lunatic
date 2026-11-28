@@ -1,75 +1,92 @@
 #!/usr/bin/env python3
-"""Generate the exposed shell of a 32³ voxel sphere with longitude/latitude UVs repeated on both vertical hemispheres."""
+"""Generate the 32-face orb mesh with one texture repeat per vertical hemisphere."""
 import json
 import math
 from pathlib import Path
 
+from generate_mushroom_blocks import png_bytes, read_png
+
 ROOT = Path(__file__).resolve().parents[1]
-SIZE = 32
-DIRECTIONS = {'west':(-1,0,0),'east':(1,0,0),'down':(0,-1,0),
-              'up':(0,1,0),'north':(0,0,-1),'south':(0,0,1)}
+SLICES = 8
+BANDS = 4
+MODEL = 'models/item/yin_yang_orb_sphere.json'
+MESH = 'models/obj/yin_yang_orb_sphere.obj'
+MATERIAL = 'models/obj/yin_yang_orb_sphere.mtl'
+VARIANTS = ('precision', 'homing', 'bouncing')
 
-def occupied(x,y,z):
-    return sum((n+0.5-SIZE/2)**2 for n in (x,y,z)) <= (SIZE/2)**2
 
-def uv(point, center):
-    x,y,z = (v-8 for v in point)
-    length = math.sqrt(x*x+y*y+z*z)
-    # Each front/back hemisphere spans one complete copy. Keep the seam at
-    # z=0 on its own side so a voxel face never stretches across the repeat.
-    u = 0.5 + math.atan2(x,z)/math.pi if x or z else center
-    while u-center > 1: u-=2
-    while u-center < -1: u+=2
-    u -= math.floor(center)
-    return max(0,min(1,u))*16, math.acos(max(-1,min(1,y/length)))/math.pi*16
+def mesh_text():
+    vertices = [(0.5, 1, 0.5)]
+    for ring in range(1, BANDS):
+        latitude = math.pi * ring / BANDS
+        radius = 0.5 * math.sin(latitude)
+        for column in range(SLICES):
+            longitude = -math.pi / 2 + 2 * math.pi * column / SLICES
+            vertices.append((0.5 + radius * math.sin(longitude),
+                             0.5 + 0.5 * math.cos(latitude),
+                             0.5 + radius * math.cos(longitude)))
+    vertices.append((0.5, 0, 0.5))
+    lines = ['mtllib yin_yang_orb_sphere.mtl', 'o yin_yang_orb']
+    lines.extend(f'v {x:.8f} {y:.8f} {z:.8f}' for x, y, z in vertices)
+    uvs = {}
+    faces = []
+    for band in range(BANDS):
+        for column in range(SLICES):
+            repeat = SLICES // 2
+            left = (column % repeat) / repeat
+            right = left + 1 / repeat
+            top, bottom = 1 - band / BANDS, 1 - (band + 1) / BANDS
+            next_column = (column + 1) % SLICES
+            upper_left = 2 + (band - 1) * SLICES + column
+            upper_right = 2 + (band - 1) * SLICES + next_column
+            lower_left = 2 + band * SLICES + column
+            lower_right = 2 + band * SLICES + next_column
+            if band == 0:
+                corners = [(1, (left + right) / 2, top),
+                           (lower_left, left, bottom), (lower_right, right, bottom)]
+            elif band == BANDS - 1:
+                corners = [(upper_left, left, top), (len(vertices), (left + right) / 2, bottom),
+                           (upper_right, right, top)]
+            else:
+                corners = [(upper_left, left, top), (lower_left, left, bottom),
+                           (lower_right, right, bottom), (upper_right, right, top)]
+            faces.append('f ' + ' '.join(
+                f'{vertex}/{uvs.setdefault((u, v), len(uvs) + 1)}' for vertex, u, v in corners))
+    lines.extend(f'vt {u:.6f} {v:.6f}' for u, v in uvs)
+    return '\n'.join([*lines, 'usemtl orb', *faces, ''])
 
-def generate():
-    elements=[]
-    for x in range(SIZE):
-        for y in range(SIZE):
-            for z in range(SIZE):
-                if not occupied(x,y,z):continue
-                low=[n/2 for n in (x,y,z)];high=[v+0.5 for v in low]
-                faces={}
-                for face,d in DIRECTIONS.items():
-                    if occupied(x+d[0],y+d[1],z+d[2]):continue
-                    axis=next(i for i,v in enumerate(d) if v)
-                    a,b=[i for i in range(3) if i!=axis]
-                    points=[]
-                    for av,bv in ((0,0),(1,0),(1,1),(0,1)):
-                        p=list(low);p[axis]=(high if d[axis]>0 else low)[axis]
-                        p[a]=(high if av else low)[a];p[b]=(high if bv else low)[b];points.append(p)
-                    cx,cz=(low[0]+high[0])/2-8,(low[2]+high[2])/2-8
-                    center=0.5+math.atan2(cx,cz)/math.pi
-                    coords=[uv(p,center) for p in points]
-                    us,vs=zip(*coords)
-                    bounds=[min(us),min(vs),max(us),max(vs)]
-                    # Orient the rectangular voxel-face UV approximation consistently.
-                    if face in ('west','south'):bounds[0],bounds[2]=bounds[2],bounds[0]
-                    if face=='down':bounds[1],bounds[3]=bounds[3],bounds[1]
-                    faces[face]={'uv':[round(v,6) for v in bounds],'texture':'#orb'}
-                if faces:
-                    # The source is an RGBA circular sprite. A white inner shell fills
-                    # transparent padding without altering any original texture pixels.
-                    elements.append({'from':[round(8+(v-8)*0.998,6) for v in low],
-                        'to':[round(8+(v-8)*0.998,6) for v in high],
-                        'faces':{f:{'uv':[0,0,16,16],'texture':'#core'} for f in faces}})
-                    elements.append({'from':low,'to':high,'faces':faces})
-    for element in elements:
-        element['light_emission']=15
-    return {'ambientocclusion':False,'textures':{'core':'minecraft:block/white_concrete','particle':'#orb'},
-            'gui_light':'front','display':{
-                'firstperson_righthand':{'rotation':[0,-90,25],'translation':[1.13,3.2,1.13],'scale':[0.35]*3},
-                'firstperson_lefthand':{'rotation':[0,90,-25],'translation':[1.13,3.2,1.13],'scale':[0.35]*3},
-                'thirdperson_righthand':{'rotation':[90,0,0],'translation':[0,3,1],'scale':[0.35]*3},
-                'thirdperson_lefthand':{'rotation':[90,0,0],'translation':[0,3,1],'scale':[0.35]*3},
-                'ground':{'translation':[0,2,0],'scale':[0.3]*3},
-                'fixed':{'rotation':[0,0,0],'translation':[0,0,0],'scale':[1]*3}},
-            'elements':elements}
+
+def opaque_texture(source):
+    width, height, pixels = read_png(source)
+    # The old mesh used a white inner shell to fill the circular texture's transparent corners.
+    opaque = [tuple(255 - ((255 - channel) * alpha + 127) // 255 for channel in (r, g, b))
+              + (255,) for r, g, b, alpha in pixels]
+    return png_bytes(width, height, opaque)
+
 
 def main():
-    p=ROOT/'assets/lunatic/models/item/yin_yang_orb_sphere.json'
-    p.write_text(json.dumps(generate(),separators=(',',':'))+'\n')
-    print('Generated 32³ voxel sphere:',p.relative_to(ROOT))
+    primary = ROOT / 'assets/lunatic'
+    model = json.loads((primary / MODEL).read_text())
+    model.pop('elements', None)
+    model['textures'].pop('core', None)
+    model.update(loader='neoforge:obj', model='lunatic:' + MESH, flip_v=True, shade_quads=False)
+    for assets in (primary, ROOT / 'sdk/assets/lunatic'):
+        if not assets.is_dir():
+            continue
+        (assets / MODEL).write_text(json.dumps(model, indent=2) + '\n')
+        (assets / MESH).parent.mkdir(parents=True, exist_ok=True)
+        (assets / MESH).write_text(mesh_text())
+        (assets / MATERIAL).write_text('newmtl orb\nmap_Kd #orb\n')
+        for variant in VARIANTS:
+            path = assets / f'models/item/yin_yang_orb_{variant}.json'
+            child = json.loads(path.read_text())
+            name = child['textures']['orb'].split(':', 1)[1].removesuffix('_surface')
+            output = f'{name}_surface'
+            child['textures']['orb'] = 'lunatic:' + output
+            path.write_text(json.dumps(child, indent=2) + '\n')
+            (assets / f'textures/{output}.png').write_bytes(
+                opaque_texture(assets / f'textures/{name}.png'))
 
-if __name__=='__main__':main()
+
+if __name__ == '__main__':
+    main()

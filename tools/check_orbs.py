@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check the shipped orb content, model geometry, and original sound assets."""
 import argparse
-import importlib.util
 import json
 from pathlib import Path
-import math
 import zipfile
+from collections import Counter
+
+import generate_orbs as generator
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -26,22 +27,36 @@ def main():
         model=json.loads((ROOT/f'assets/lunatic/items/{name}.json').read_text())['model']
         assert model['property']=='minecraft:display_context'
         assert model['cases'][0]['when']=='gui'
-    sphere=json.loads((ROOT/'assets/lunatic/models/item/yin_yang_orb_sphere.json').read_text())
-    assert 1000<len(sphere['elements'])<10000
-    assert all(e['light_emission']==15 for e in sphere['elements'])
-    spans=[[],[],[]]
-    for element in sphere['elements']:
-        assert all(math.isfinite(v) for v in element['from']+element['to'])
-        for axis in range(3):
-            assert element['from'][axis]<element['to'][axis]
-            spans[axis].extend([element['from'][axis],element['to'][axis]])
-        for face in element['faces'].values():
-            assert len(face['uv'])==4 and all(0<=v<=16 for v in face['uv'])
-    assert all(min(v)==0 and max(v)==16 for v in spans)
-    # The generated artifact must be reproducible; original texture pixels are never regenerated.
-    spec=importlib.util.spec_from_file_location('generator',ROOT/'tools/generate_orbs.py')
-    generator=importlib.util.module_from_spec(spec);spec.loader.exec_module(generator)
-    assert sphere==generator.generate()
+    primary = ROOT / 'assets/lunatic'
+    for assets in (primary, ROOT / 'sdk/assets/lunatic'):
+        if not assets.is_dir():
+            continue
+        sphere = json.loads((assets / generator.MODEL).read_text())
+        assert sphere['loader'] == 'neoforge:obj' and sphere['flip_v']
+        assert sphere['model'] == 'lunatic:' + generator.MESH
+        mesh = (assets / generator.MESH).read_text()
+        assert mesh == generator.mesh_text()
+        assert (assets / generator.MATERIAL).read_text() == 'newmtl orb\nmap_Kd #orb\n'
+        lines = [line.split() for line in mesh.splitlines()]
+        uvs = [tuple(map(float, line[1:])) for line in lines if line[0] == 'vt']
+        faces = [[tuple(map(int, corner.split('/'))) for corner in line[1:]]
+                 for line in lines if line[0] == 'f']
+        assert Counter(map(len, faces)) == {3: 16, 4: 16}
+        edges = Counter()
+        for face in faces:
+            u, v = zip(*(uvs[tex - 1] for _, tex in face))
+            assert min(u) >= 0 and max(u) <= 1 and max(u) - min(u) == 0.25
+            assert min(v) >= 0 and max(v) <= 1 and max(v) - min(v) == 0.25
+            for (a, _), (b, _) in zip(face, face[1:] + face[:1]):
+                edges[a, b] += 1
+        assert all(count == 1 and edges[b, a] == 1 for (a, b), count in edges.items())
+        for variant in generator.VARIANTS:
+            child = json.loads((assets / f'models/item/yin_yang_orb_{variant}.json').read_text())
+            assert child['parent'] == 'lunatic:item/yin_yang_orb_sphere'
+            texture = child['textures']['orb'].removeprefix('lunatic:') + '.png'
+            source = texture.replace('_surface.png', '.png')
+            assert source != texture
+            assert (assets / 'textures' / texture).read_bytes() == generator.opaque_texture(assets / 'textures' / source)
     # Original explosion sprites plus Luanti's two derived colorize palettes.
     particle_files=[]
     atlas=json.loads((ROOT/'assets/lunatic/atlases/orb_particles.json').read_text())
@@ -67,8 +82,10 @@ def main():
     for event,data in events.items():
         if data.get('subtitle', '').startswith('subtitles.lunatic.'):assert data['subtitle'] in lang
         for sound in data['sounds']:
-            file=ROOT/('assets/lunatic/sounds/'+sound['name'].split(':',1)[1]+'.ogg')
-            assert file.read_bytes().startswith(b'OggS')
+            namespace, name = sound['name'].split(':', 1)
+            if namespace == 'lunatic':
+                file = ROOT / f'assets/lunatic/sounds/{name}.ogg'
+                assert file.read_bytes().startswith(b'OggS')
     if args.luanti:
         for i in range(1,9):
             original=args.luanti/f'lunatic_textures/mods/mcl_lun_items/textures/touhou_particle_red_32x_{i}.png'
