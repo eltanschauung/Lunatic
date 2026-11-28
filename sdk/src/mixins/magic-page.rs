@@ -1,31 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 fn draw_magic_page(game: &mut Game<'_>, batch: &mut HudBatch, ox: f32, oy: f32) {
     let atlas = &game.gui.atlas;
-    // Equipment, offhand, output and crafting are visible but disabled.
-    for (x, y, w, h) in [
-        (6., 6., 20., 74.),
-        (75., 60., 20., 20.),
-        (96., 14., 65., 45.),
-    ] {
-        batch.fill(atlas, ox + x, oy + y, w, h, rgba(30, 24, 40, 185));
-    }
-    batch.fill(atlas, ox + 96., oy + 5., 65., 10., rgba(198, 198, 198, 255));
-    batch.text(
-        atlas,
-        "Magic",
-        ox + 98.,
-        oy + 6.,
-        rgba(112, 63, 153, 255),
-        false,
-    );
-    batch.text(
-        atlas,
-        "Locked",
-        ox + 104.,
-        oy + 30.,
-        rgba(170, 160, 180, 255),
-        false,
-    );
     let hovered = game.magic_slot_at(batch);
     for i in 0..magic::PAGE_SIZE {
         let slot = i + game.magic.ui.page * magic::PAGE_SIZE;
@@ -52,16 +27,6 @@ fn draw_magic_page(game: &mut Game<'_>, batch: &mut HudBatch, ox: f32, oy: f32) 
     if pages > 1 {
         batch.text(atlas, "<", ox + 126., oy + 65., u32::MAX, false);
         batch.text(atlas, ">", ox + 150., oy + 65., u32::MAX, false);
-    }
-    if !game.magic.ui.ready {
-        batch.text(
-            atlas,
-            "Loading spells...",
-            ox + 8.,
-            oy + 73.,
-            rgba(90, 63, 110, 255),
-            false,
-        );
     }
     game.draw_recipe_book(batch);
     if let Some((slot, _)) = &game.magic.ui.drag {
