@@ -2,6 +2,7 @@
   "title": "itemGroup.lunatic.lunatic",
   "icon": "lunatic:purification_rod",
   "items": [
+    "lunatic:wall_passing_chisel",
     "lunatic:purification_rod",
     "lunatic:miko_stick",
     "lunatic:lampad_torch",

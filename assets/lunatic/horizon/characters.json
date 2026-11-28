@@ -531,13 +531,13 @@
     {
       "id": "lunatic:kaku_seiga",
       "name": "Kaku Seiga",
-      "race": "youkai,hermit,seiga",
+      "race": "youkai,hermit,seiga,taoist",
       "color": "blue",
       "size": 0.92,
       "chest": "1.8",
       "starting_items": [
         {
-          "item": "arcadiandream:wall_passing_chisel",
+          "item": "lunatic:wall_passing_chisel",
           "count": 1,
           "enchantments": {
             "lunatic:soulbound": 1

@@ -129,6 +129,26 @@ pub(super) const KOISHI_KNIFE: Weapon = Weapon {
     ..Weapon::new("lunatic:koishi_knife", 0xff55ff55)
 };
 
+const WALL_PASSING_CHISEL: Weapon = Weapon {
+    tooltip: Some(|_, lines| {
+        use horizon_client::text::{InlineObject, Style};
+        lines.push((Text::literal("Slot: Head"), 0xffff5555));
+        lines.push(description("Alt fire as ", "Taoist", 0xff5555ff,
+            ": Travel up to 16 blocks through a wall."));
+        let food = Text::styled("\u{fffc}", Style {
+            inline_object: Some(InlineObject::Atlas {
+                atlas: "minecraft:gui".into(),
+                sprite: "minecraft:hud/food_full".into(),
+                fallback: "hunger".into(),
+            }),
+            ..Style::default()
+        });
+        lines.push((Text::literal("Cost: 0-2 ").append(food)
+            .append(Text::literal(" based on distance.")), DESCRIPTION_COLOR));
+    }),
+    ..Weapon::new(super::lunatic_chisel::ITEM, 0xff5555ff)
+};
+
 pub(super) fn weapon(item: &str) -> Option<&'static Weapon> {
     [
         &PURIFICATION_ROD,
@@ -136,6 +156,7 @@ pub(super) fn weapon(item: &str) -> Option<&'static Weapon> {
         &IBUKI_GOURD,
         &YUUKA_PARASOL,
         &KOISHI_KNIFE,
+        &WALL_PASSING_CHISEL,
     ]
     .into_iter()
     .find(|weapon| weapon.item == item)

@@ -14,6 +14,7 @@ const CLIENT_REQUESTS: &[(&str, usize)] = &[
     ("lunatic:rod_fire", 9),
     ("lunatic:gourd_attack", 8),
     ("lunatic:parasol_fire", 2),
+    ("lunatic:use_head_chisel", 0),
 ];
 const SERVER_REPLIES: &[(&str, usize)] = &[
     ("lunatic:gourd_tethers", 64 * 1024),

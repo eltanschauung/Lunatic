@@ -229,6 +229,11 @@ impl GameLunaticRuntimeExt for Game<'_> {
         self.lunatic_notice_text(ammo_notice(selected));
     }
      fn lunatic_message(&mut self, player: u128, channel: &str, data: &[u8]) {
+        use super::lunatic_chisel::{Chisel as _, REQUEST};
+        if channel == REQUEST && data.is_empty() {
+            self.lunatic_as_player(player, |game| { game.head_chisel(false); });
+            return;
+        }
         self.gourd_request(player,channel,data);
         if channel == super::lunatic_parasol::REQUEST {
             if let [hand @ 0..=1, alternate @ 0..=1] = data {

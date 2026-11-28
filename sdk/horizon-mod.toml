@@ -6,6 +6,7 @@ authors = ["eltanschauung"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
+namespaces = ["curios"]
 
 [native]
 game = "26.3"
@@ -842,3 +843,49 @@ kind = "HEAD"
 target = "horizon_client::game::lan_waypoints::Game::lan_update_waypoints"
 helper = "src/mixins/locator-colors.rs"
 bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "self" }]
+
+[[native.module]]
+id = "seiga-chisel"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_chisel"
+source = "src/mixins/chisel.rs"
+
+[[native.mixin]]
+id = "seiga-held-chisel"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::native_hooks::Game::use_item_on_block"
+helper = "src/mixins/chisel-held.rs"
+bindings = [
+    {name="game",ty="&mut Game<'_>",value="&mut *self"},
+    {name="hit",ty="&crate::game::Hit",value="hit"},
+    {name="hand",ty="Hand",value="hand"},
+    {name="stack",ty="Option<&ItemStack>",value="stack"},
+    {name="phase",ty="UsePhase",value="phase"},
+]
+
+[[native.mixin]]
+id = "seiga-head-chisel-remote"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::remote::Game::remote_use_hands"
+selector = "self.remote_use_item(Hand::Off)"
+ordinal = 0
+require = 1
+helper = "src/mixins/chisel-remote.rs"
+bindings = [
+    {name="used",ty="bool",value="$value"},
+    {name="game",ty="&mut Game<'_>",value="&mut *self"},
+]
+
+[[native.mixin]]
+id = "seiga-head-chisel-local"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::hand::Game::use_with_hand"
+selector = "self.use_item()"
+ordinal = 0
+require = 1
+helper = "src/mixins/chisel-local.rs"
+bindings = [
+    {name="used",ty="Result<Option<Hand>>",value="$value"},
+    {name="game",ty="&mut Game<'_>",value="&mut *self"},
+]

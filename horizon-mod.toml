@@ -1,4 +1,5 @@
 id = "lunatic"
+namespaces = ["curios"]
 name = "Lunatic"
 version = "0.13.1"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
