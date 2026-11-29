@@ -1,8 +1,10 @@
 pub mod passive_spells;
 pub mod item_effects;
+mod manual_loot;
 
 use mod_api::{
-    ClientHost, ClientResourcesReloadedEvent, ClientSetupEvent, Hooks, LoopContext, ModContainer,
+    ClientHost, ClientResourcesReloadedEvent, ClientSetupEvent, DataLoadContext, Hooks,
+    LootTableLoadEvent, LoopContext, ModContainer,
     PlaySoundEvent, Registrar, RegistrationContext,
 };
 use mod_api::{ClientDisconnectingEvent, HostSide, IPayloadContext, IPayloadHandler, PayloadBytes, PayloadHandleError, PayloadId, PlayerLoggedOutEvent, PlayerRef, PlayerTickPostEvent, ServerHost, ServerStoppingEvent};
@@ -124,6 +126,10 @@ impl Hooks for Lunatic {
             },
         );
     }
+    fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        manual_loot::extend(event.id, event.table);
+    }
+
     fn item_toss(&self, host: &mut dyn ServerHost, event: &mut mod_api::ItemTossEvent) -> mod_api::Flow {
         let Some(stack) = event.item.stack(host) else { return mod_api::Flow::Continue };
         let Some(mod_api::Tag::Compound(enchantments)) = stack.components()
