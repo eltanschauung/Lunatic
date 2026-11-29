@@ -63,38 +63,7 @@ fn draw_magic_page(game: &mut Game<'_>, batch: &mut HudBatch, ox: f32, oy: f32) 
                 );
             }
         } else {
-            let atlas = &game.gui.atlas;
-            let cost = format!("Cost: {}", spell.hunger);
-            let cost_width = atlas.font.width(&cost);
-            let mut lines = vec![
-                (
-                    horizon_client::text::Text::literal(&spell.name),
-                    rgb(spell.color),
-                ),
-                (
-                    horizon_client::text::Text::literal(&cost),
-                    rgba(170, 170, 170, 255),
-                ),
-            ];
-            let width = (batch.width - 24.0).min(250.0).max(80.0);
-            for text in atlas.font.split_formatted(
-                &horizon_client::text::Text::literal(&spell.description),
-                width,
-            ) {
-                lines.push((text, rgba(170, 170, 170, 255)));
-            }
-            let (tx, ty, tw, th) = Game::tooltip_geometry(
-                atlas,
-                &lines,
-                game.cursor,
-                (batch.width, batch.height),
-                [cost_width + 12.0, 0.0],
-            );
-            game.tooltip_box(batch, None, tx, ty, tw, th);
-            Game::tooltip_text(batch, atlas, &lines, tx, ty);
-            if let Some(icon) = atlas.sprites.get("gui/sprites/hud/food_full").copied() {
-                batch.rect_uv(tx + cost_width + 3.0, ty + 11.0, 9.0, 9.0, icon, u32::MAX);
-            }
+            game.draw_spell_tooltip(batch, spell);
         }
     }
     if let Some(error) = &game.magic.ui.error {

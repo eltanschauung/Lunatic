@@ -1,6 +1,6 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.0"
+version = "0.14.4"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
@@ -10,7 +10,7 @@ namespaces = ["curios"]
 
 [native]
 game = "26.3"
-horizon = "71156c86c351fa42a77f616c8422412eaaae0760"
+horizon = "c3a020428200dfb7932c9783429ed0cc48cfb1c1"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
 
 [[native.mixin]]

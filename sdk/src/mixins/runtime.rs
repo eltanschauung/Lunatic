@@ -130,7 +130,7 @@ impl GameLunaticRuntimeExt for Game<'_> {
         if let Some(weapon) = weapons::weapon(&stack.item)
             && let Some(tooltip) = weapon.tooltip
         {
-            tooltip(weapon, lines);
+            tooltip(self, lines);
         }
     }
      fn lunatic_world_key(&self) -> u64 {

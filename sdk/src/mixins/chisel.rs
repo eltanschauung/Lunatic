@@ -16,6 +16,7 @@ use mod_api::{
 pub(super) const ITEM: &str = "lunatic:wall_passing_chisel";
 pub(super) const REQUEST: &str = "lunatic:use_head_chisel";
 const RANGE: i32 = 16;
+pub(super) const LEVEL_COST: i32 = 1;
 const HEAD: usize = 1;
 
 // Curios Horizon's public attachment schema. A missing attachment means no equipped chisel.
@@ -98,14 +99,14 @@ impl Chisel for Game<'_> {
                     && level.block(self, [pos[0], pos[1] + 1, pos[2]])
                         .is_some_and(|key| is_air(&key.id(self)))
                 {
-                    destination = Some((pos, distance));
+                    destination = Some(pos);
                     break;
                 }
             } else {
                 traversed.push(pos);
             }
         }
-        let Some((pos, distance)) = destination else {
+        let Some(pos) = destination else {
             return false;
         };
         let at = [
@@ -117,13 +118,13 @@ impl Chisel for Game<'_> {
             return false;
         }
         let creative = self.creative;
-        let cost = if taoist { i32::from(distance > 3) + i32::from(distance > 10) } else { 0 };
         let max_damage = self.max_damage(stack.item()).unwrap_or(u32::MAX);
         let wear = stack.damage().saturating_add(1);
         let broke = !creative && wear >= max_damage;
-        let food = self.player_food(player).map_or(0, |food| food.level);
-        if !creative && food < cost {
-            self.lunatic_notice("Not enough hunger.");
+        if !creative
+            && self.player_experience(player).is_none_or(|xp| xp.level < LEVEL_COST)
+        {
+            self.lunatic_notice(&horizon_client::lang::get("horizon.magic.requires_one_level"));
             return false;
         }
         let Ok(()) = self.transaction(|host, tx| {
@@ -162,8 +163,8 @@ impl Chisel for Game<'_> {
         }) else {
             return false;
         };
-        if !creative && cost > 0 {
-            self.player_set_food_level(player, food - cost);
+        if !creative {
+            self.player_give_levels(player, -LEVEL_COST);
         }
         if broke && super::lunatic_weapons::break_effects(ITEM) {
             mod_lunatic::item_effects::break_item(self, level, at, Some(&stack));

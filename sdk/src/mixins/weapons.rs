@@ -57,7 +57,7 @@ impl Action {
     }
 }
 
-type Tooltip = fn(&Weapon, &mut Vec<(Text, u32)>);
+type Tooltip = fn(&Game<'_>, &mut Vec<(Text, u32)>);
 
 pub(super) struct Weapon {
     pub(super) item: &'static str,
@@ -132,21 +132,14 @@ pub(super) const KOISHI_KNIFE: Weapon = Weapon {
 };
 
 const WALL_PASSING_CHISEL: Weapon = Weapon {
-    tooltip: Some(|_, lines| {
-        use horizon_client::text::{InlineObject, Style};
+    tooltip: Some(|game, lines| {
         lines.push((Text::literal("Slot: Head"), 0xffff5555));
         lines.push(description("Alt fire as ", "Taoist", 0xff55ffff,
             ": Travel up to 16 blocks through a wall."));
-        let food = Text::styled("\u{fffc}", Style {
-            inline_object: Some(InlineObject::Atlas {
-                atlas: "minecraft:gui".into(),
-                sprite: "minecraft:hud/food_full".into(),
-                fallback: "hunger".into(),
-            }),
-            ..Style::default()
-        });
-        lines.push((Text::literal("Cost: 0-2 ").append(food)
-            .append(Text::literal(" based on distance.")), DESCRIPTION_COLOR));
+        lines.push((
+            game.xp_cost_tooltip(super::lunatic_chisel::LEVEL_COST),
+            DESCRIPTION_COLOR,
+        ));
         lines.push((Text::literal("Alt fire as other: Travel up to 2 blocks through a wall and take some damage."), DESCRIPTION_COLOR));
     }),
     ..Weapon::new(super::lunatic_chisel::ITEM, 0xff5555ff)
@@ -190,14 +183,14 @@ pub(super) fn description(prefix: &str, label: &str, color: u32, suffix: &str) -
     (text, u32::MAX)
 }
 
-fn gourd_tooltip(_: &Weapon, lines: &mut Vec<(Text, u32)>) {
+fn gourd_tooltip(_: &Game<'_>, lines: &mut Vec<(Text, u32)>) {
     lines.push(description("Primary fire for ", "Oni", ONI_COLOR,
         ": Hurl the gourd up to 16 blocks away as a flail, dealing great damage. Left click to pull back in. Cooldown: 4s"));
     lines.push(description("Alt fire: Get drunk. For ", "Oni", ONI_COLOR,
         ": Gain super strength for 12-20 seconds before drunkenness sets in, empowering melee damage and providing explosive punches. Effect expiry consumes 2-5 hunger."));
 }
 
-fn parasol_tooltip(_: &Weapon, lines: &mut Vec<(Text, u32)>) {
+fn parasol_tooltip(_: &Game<'_>, lines: &mut Vec<(Text, u32)>) {
     use super::lunatic_parasol::FALL_DISTANCE;
     let primary = thrown_type(lunatic_yuuka::PRIMARY).map_or(6.0, |kind| kind.damage);
     let alternate = thrown_type(lunatic_yuuka::FLOWERS[0]).map_or(5.0, |kind| kind.damage);
