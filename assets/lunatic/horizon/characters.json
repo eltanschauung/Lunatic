@@ -42,6 +42,8 @@
     },
     {
       "id": "lunatic:kirisame_marisa",
+      "spellbook": "marisa_spellbook.png",
+      "spellbook_name": "Western Magic",
       "name": "Kirisame Marisa",
       "race": "human,magician",
       "spell_sheen": true,
@@ -559,6 +561,8 @@
     },
     {
       "id": "lunatic:houjuu_nue",
+      "spellbook": "nue_spellbook.png",
+      "spellbook_name": "Unidentifiable Arts",
       "name": "Houjuu Nue",
       "race": "youkai,nue",
       "color": "dark_red",
