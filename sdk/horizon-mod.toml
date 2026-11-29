@@ -1,6 +1,6 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.4"
+version = "0.14.5"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
@@ -10,7 +10,7 @@ namespaces = ["curios"]
 
 [native]
 game = "26.3"
-horizon = "c3a020428200dfb7932c9783429ed0cc48cfb1c1"
+horizon = "1db5e591ac6d5dad91bd32cc7050ce58fddbaa31"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
 
 [[native.mixin]]
@@ -947,3 +947,9 @@ bindings = [
     { name = "hit", ty = "Option<(usize, f64, [f64; 3])>", value = "$value" },
     { name = "game", ty = "&Game<'_>", value = "&*self" },
 ]
+
+[[native.module]]
+id = "broom-manual"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_broom_manual"
+source = "src/mixins/broom-manual.rs"

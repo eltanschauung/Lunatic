@@ -115,6 +115,17 @@ impl GameLunaticRuntimeExt for Game<'_> {
         if stack.item.as_ref() == "lunatic:koishi_phone" {
             lines.push((Text::literal("Keep this in your hotbar or offhand to gain All-talk and broadcast voice chat to everyone."), 0xffaaaaaa));
         }
+        if stack.item.as_ref() == super::lunatic_broom_manual::ITEM {
+            let mastery = Text::translate("item.lunatic.magic_broom_manual.mastery", &[])
+                .with_style(&horizon_client::text::Style::color(0xffaa00));
+            lines.push((
+                Text::translate("item.lunatic.magic_broom_manual.description", &[
+                    mastery, Text::colored("1", 0x7f3fcc),
+                ]),
+                0xffaaaaaa,
+            ));
+            lines.push((self.xp_cost_tooltip(super::lunatic_broom_manual::COST), 0xffaaaaaa));
+        }
         let Some(color) = lunatic_item_color(&stack.item) else { return; };
         // The display name is the first line, before we add custom descriptions.
         if stack.custom_name().is_none() {

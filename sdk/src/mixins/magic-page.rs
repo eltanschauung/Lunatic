@@ -40,10 +40,8 @@ fn draw_magic_page(game: &mut Game<'_>, batch: &mut HudBatch, ox: f32, oy: f32) 
         .and_then(|slot| game.magic.ui.inventory.ledger.slots[slot].as_ref())
         .and_then(|id| game.pack.magic_catalog.spells.get(id))
     {
-        let level = game.character.as_ref().map_or(0, |character| {
-            mod_lunatic::passive_spells::starting_level(&character.id, &spell.id)
-        });
         if mod_lunatic::passive_spells::is_passive(&spell.id) {
+            let level = game.broom_mastery();
             if let Some(numeral) = mod_lunatic::passive_spells::numeral(level) {
                 game.draw_tooltip_lines(
                     batch,

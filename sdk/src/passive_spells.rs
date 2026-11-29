@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Read-only access to a player's character-granted passive spell levels.
+//! Character-granted and learned passive spell levels.
 use mod_api::{
     AttachmentCodec, AttachmentError, AttachmentType, Compound, Holder, Host, PlayerRef, Tag,
 };
@@ -35,6 +35,43 @@ static LEVELS: AttachmentType<Levels> = AttachmentType {
     copy_on_death: true,
     sync: true,
 };
+
+// Manual training stays with the character that used it, even when switching characters.
+static BROOM_TRAINING: AttachmentType<Levels> = AttachmentType {
+    namespace: "lunatic",
+    name: "broom_training",
+    default: Levels::new,
+    codec: Some(AttachmentCodec {
+        encode: |levels| Ok(levels.iter().map(|(id, &level)| {
+            (id.as_str().into(), Tag::Byte(level as i8))
+        }).collect()),
+        decode: |raw| raw.iter().map(|(key, tag)| {
+            let Tag::Byte(level @ 1..=5) = *tag else { return Err(AttachmentError::Decode) };
+            Ok((key.to_string().map_err(|_| AttachmentError::Decode)?, level as u8))
+        }).collect(),
+    }),
+    copy_on_death: true,
+    sync: false,
+};
+
+pub fn train_broom_mastery(
+    host: &mut dyn Host,
+    player: PlayerRef,
+    character: &str,
+) -> Result<Option<u8>, AttachmentError> {
+    let holder = Holder::Player(player.uuid());
+    let mut training = BROOM_TRAINING.get_existing(host, holder)?.unwrap_or_default();
+    let trained = training.entry(character.to_owned()).or_default();
+    let base = starting_level(character, BROOM_MASTERY);
+    let level = base + *trained;
+    if level >= 5 {
+        return Ok(None);
+    }
+    *trained += 1;
+    BROOM_TRAINING.set(host, holder, training)?;
+    sync(host, player, Some(character));
+    Ok(Some(level + 1))
+}
 
 pub fn is_passive(id: &str) -> bool {
     PASSIVES.contains(&id)
@@ -98,23 +135,32 @@ pub fn starting_level(character: &str, spell: &str) -> u8 {
         .unwrap_or(0)
 }
 
-pub fn sync(host: &mut dyn Host, player: PlayerRef, character: Option<&str>) {
+pub fn sync(host: &mut dyn Host, player: PlayerRef, character: Option<&str>) -> bool {
     let holder = Holder::Player(player.uuid());
-    let want = character.and_then(known);
-    if LEVELS
-        .with_decoded(host, holder, |stored| stored == want)
-        .unwrap_or(false)
-    {
-        return;
+    let learned = character.and_then(|id| {
+        let trained = |levels: Option<&Levels>| levels.and_then(|levels| levels.get(id)).copied();
+        BROOM_TRAINING.with_decoded(host, holder, trained).ok().flatten().or_else(|| {
+            BROOM_TRAINING.get_existing(host, holder).ok().flatten()
+                .and_then(|levels| levels.get(id).copied())
+        })
+    });
+    let mut want = character.and_then(known).cloned().unwrap_or_default();
+    if let Some(learned) = learned {
+        let level = want.entry(BROOM_MASTERY.into()).or_default();
+        *level = (*level + learned).min(5);
     }
-    if LEVELS.get_existing(host, holder).ok().flatten().as_ref() == want {
-        return;
+    let want = (!want.is_empty()).then_some(want);
+    if LEVELS.with_decoded(host, holder, |stored| stored == want.as_ref()).unwrap_or(false)
+        || LEVELS.get_existing(host, holder).ok().flatten() == want
+    {
+        return learned.is_some();
     }
     if let Some(levels) = want {
-        let _ = LEVELS.set(host, holder, levels.clone());
+        let _ = LEVELS.set(host, holder, levels);
     } else {
         let _ = LEVELS.remove(host, holder);
     }
+    learned.is_some()
 }
 
 pub fn numeral(level: u8) -> Option<&'static str> {

@@ -14,6 +14,10 @@ fn sync(game: &mut Game<'_>) {
                     .flatten()
             })
             .map(|character| character.id.clone());
-        mod_lunatic::passive_spells::sync(game, player, character.as_deref());
+        if mod_lunatic::passive_spells::sync(game, player, character.as_deref())
+            && let Some(character) = character.as_deref()
+        {
+            game.magic_grant_spell(uuid, character, mod_lunatic::passive_spells::BROOM_MASTERY);
+        }
     }
 }
