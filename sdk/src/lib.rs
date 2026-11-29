@@ -1,4 +1,5 @@
 pub mod passive_spells;
+pub mod item_effects;
 
 use mod_api::{
     ClientHost, ClientResourcesReloadedEvent, ClientSetupEvent, Hooks, LoopContext, ModContainer,
@@ -97,6 +98,7 @@ impl Lunatic {
 #[mod_api::horizon_mod]
 impl Hooks for Lunatic {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
+        item_effects::register(registrar);
         let mut registration = registrar.payload_handlers();
         let mut payloads = registration.registrar("1").optional();
         for &(channel, limit) in CLIENT_REQUESTS {
@@ -122,6 +124,25 @@ impl Hooks for Lunatic {
             },
         );
     }
+    fn item_toss(&self, host: &mut dyn ServerHost, event: &mut mod_api::ItemTossEvent) -> mod_api::Flow {
+        let Some(stack) = event.item.stack(host) else { return mod_api::Flow::Continue };
+        let Some(mod_api::Tag::Compound(enchantments)) = stack.components()
+            .and_then(|components| components.as_nbt().get(&"minecraft:enchantments".into()))
+        else { return mod_api::Flow::Continue };
+        let levels = match enchantments.get(&"levels".into()) {
+            Some(mod_api::Tag::Compound(levels)) => levels,
+            _ => enchantments,
+        };
+        if !matches!(levels.get(&"lunatic:soulbound".into()), Some(mod_api::Tag::Int(n)) if *n > 0) {
+            return mod_api::Flow::Continue;
+        }
+        let entity = event.item.entity();
+        if let (Some(level), Some(at)) = (entity.level(host), entity.position(host)) {
+            item_effects::break_item(host, level, at, None);
+        }
+        mod_api::Flow::Cancel
+    }
+
     fn player_tick_post(&self, _: HostSide<'_>, _: &mut PlayerTickPostEvent) {
         // Subscribe to the player turn. The replacement runs here with the
         // engine's existing character, inventory, and replay state in scope.

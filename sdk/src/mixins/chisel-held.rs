@@ -7,13 +7,11 @@ fn hook(
     phase: UsePhase,
 ) -> std::ops::ControlFlow<Option<mod_api::InteractionResult>> {
     use crate::game::lunatic_chisel::{Chisel as _, ITEM, Source};
-    use crate::game::lunatic_races::GameLunaticRacesExt as _;
     use mod_api::InteractionResult;
     use std::ops::ControlFlow;
 
     if phase != UsePhase::ItemAfterBlock
         || !stack.is_some_and(|stack| stack.item.as_ref() == ITEM)
-        || !game.lunatic_has_race("taoist")
     {
         return ControlFlow::Continue(());
     }

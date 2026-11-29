@@ -66,6 +66,7 @@ pub(super) struct Weapon {
     pub(super) alternate: Action,
     pub(super) passive: Action,
     pub(super) ignores_hurt_cooldown: bool,
+    pub(super) break_effects: bool,
     pub(super) tooltip: Option<Tooltip>,
 }
 
@@ -78,6 +79,7 @@ impl Weapon {
             alternate: Action::NONE,
             passive: Action::NONE,
             ignores_hurt_cooldown: true,
+            break_effects: true,
             tooltip: None,
         }
     }
@@ -133,7 +135,7 @@ const WALL_PASSING_CHISEL: Weapon = Weapon {
     tooltip: Some(|_, lines| {
         use horizon_client::text::{InlineObject, Style};
         lines.push((Text::literal("Slot: Head"), 0xffff5555));
-        lines.push(description("Alt fire as ", "Taoist", 0xff5555ff,
+        lines.push(description("Alt fire as ", "Taoist", 0xff55ffff,
             ": Travel up to 16 blocks through a wall."));
         let food = Text::styled("\u{fffc}", Style {
             inline_object: Some(InlineObject::Atlas {
@@ -145,6 +147,7 @@ const WALL_PASSING_CHISEL: Weapon = Weapon {
         });
         lines.push((Text::literal("Cost: 0-2 ").append(food)
             .append(Text::literal(" based on distance.")), DESCRIPTION_COLOR));
+        lines.push((Text::literal("Alt fire as other: Travel up to 2 blocks through a wall and take some damage."), DESCRIPTION_COLOR));
     }),
     ..Weapon::new(super::lunatic_chisel::ITEM, 0xff5555ff)
 };
@@ -160,6 +163,10 @@ pub(super) fn weapon(item: &str) -> Option<&'static Weapon> {
     ]
     .into_iter()
     .find(|weapon| weapon.item == item)
+}
+
+pub(super) fn break_effects(item: &str) -> bool {
+    weapon(item).is_none_or(|weapon| weapon.break_effects)
 }
 
 pub(super) fn projectile_weapon(projectile: &Projectile) -> Option<&'static Weapon> {
@@ -235,8 +242,11 @@ impl GameLunaticWeaponsExt for Game<'_> {
         }
         next.damage = next.damage.saturating_add(self.wear(stack, amount));
         if next.damage >= max {
-            self.award_stat("broken", &next.item, 1);
-            self.player_equipment_broke(hand, &next);
+            if break_effects(&next.item) {
+                self.player_equipment_broke(hand, &next);
+            } else {
+                self.award_stat("broken", &next.item, 1);
+            }
             None
         } else {
             Some(next)

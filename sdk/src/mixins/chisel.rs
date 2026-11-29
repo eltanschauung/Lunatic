@@ -4,10 +4,13 @@ use super::lunatic_orbs::{GameLunaticRuntimeExt as _, send_to_server};
 use super::lunatic_races::GameLunaticRacesExt as _;
 use super::{Game, Hit};
 use horizon_client::first_person::Hand;
+use horizon_core::random::RandomSource;
+use horizon_protocol::buf::{Codec, Pos, Writer};
+use std::{cell::RefCell, collections::{HashSet, VecDeque}, path::PathBuf};
 use mod_api::{
     AttachedItems, AttachmentCodec, AttachmentError, AttachmentType, Compound, Holder, Host,
     HostTransaction, ITEM_STACKS, ItemPlace, ItemResource, PlayerRef, ResourceHandler, SoundSource,
-    StackList, Tag,
+    StackList, Tag, ServerHost, LevelRef,
 };
 
 pub(super) const ITEM: &str = "lunatic:wall_passing_chisel";
@@ -54,9 +57,7 @@ impl Chisel for Game<'_> {
     fn use_chisel(&mut self, hit: Hit, source: Source) -> bool {
         if !self.on("lunatic")
             || self.spectator()
-            || !self.lunatic_has_race("taoist")
             || self.magic_is_bat()
-            || hit.inside
             || !self.may_use_on(hit.pos)
         {
             return false;
@@ -79,27 +80,29 @@ impl Chisel for Game<'_> {
         let Some(stack) = stack.filter(|stack| stack.item().id(self) == ITEM) else {
             return false;
         };
+        let taoist = self.lunatic_has_race("taoist");
+        let range = if taoist { RANGE } else { 2 };
+        let Some(from) = player.entity().position(self) else { return false };
         let mut destination = None;
-        for distance in 0..=RANGE {
+        let mut traversed = Vec::new();
+        for distance in 0..=range {
             let pos = std::array::from_fn(|axis| hit.pos[axis] - hit.face[axis] * distance);
-            if !level.is_loaded(self, pos) {
-                break;
-            }
             let Some(block) = level.block(self, pos).map(|key| key.id(self)) else {
                 break;
             };
-            if matches!(block.as_str(), "minecraft:obsidian" | "minecraft:bedrock") {
+            if protected(&block) {
                 break;
             }
             if is_air(&block) {
                 if distance > 0
-                    && level
-                        .block(self, [pos[0], pos[1] + 1, pos[2]])
+                    && level.block(self, [pos[0], pos[1] + 1, pos[2]])
                         .is_some_and(|key| is_air(&key.id(self)))
                 {
                     destination = Some((pos, distance));
+                    break;
                 }
-                break;
+            } else {
+                traversed.push(pos);
             }
         }
         let Some((pos, distance)) = destination else {
@@ -114,7 +117,10 @@ impl Chisel for Game<'_> {
             return false;
         }
         let creative = self.creative;
-        let cost = i32::from(distance > 3) + i32::from(distance > 10);
+        let cost = if taoist { i32::from(distance > 3) + i32::from(distance > 10) } else { 0 };
+        let max_damage = self.max_damage(stack.item()).unwrap_or(u32::MAX);
+        let wear = stack.damage().saturating_add(1);
+        let broke = !creative && wear >= max_damage;
         let food = self.player_food(player).map_or(0, |food| food.level);
         if !creative && food < cost {
             self.lunatic_notice("Not enough hunger.");
@@ -123,10 +129,8 @@ impl Chisel for Game<'_> {
         let Ok(()) = self.transaction(|host, tx| {
             if !creative {
                 let item = ItemResource::of(&stack);
-                let damage = stack.damage().saturating_add(1);
-                let broke = damage >= host.max_damage(stack.item()).unwrap_or(u32::MAX);
                 let mut worn = stack.clone();
-                worn.set_damage(damage);
+                worn.set_damage(wear);
                 let worn = ItemResource::of(&worn);
                 let (taken, returned) = match source {
                     Source::Held(hand) => {
@@ -161,6 +165,15 @@ impl Chisel for Game<'_> {
         if !creative && cost > 0 {
             self.player_set_food_level(player, food - cost);
         }
+        if broke && super::lunatic_weapons::break_effects(ITEM) {
+            mod_lunatic::item_effects::break_item(self, level, at, Some(&stack));
+        }
+        if !taoist && !creative {
+            let damage = (1 + self.world.random.next_int_bound(4).expect("positive bound")) as f32;
+            let _ = self.entity_hurt(player.entity(), "minecraft:magic", damage, None, None);
+        }
+        mod_lunatic::item_effects::smoke(self, level, [at[0], at[1] + 1.0, at[2]], 20);
+        start_trail(self, level, from, hit.face, &traversed, taoist);
         level.play_sound(
             self,
             "minecraft:entity.item_frame.remove_item",
@@ -174,7 +187,6 @@ impl Chisel for Game<'_> {
 
     fn head_chisel(&mut self, client: bool) -> bool {
         if self.spectator()
-            || !self.lunatic_has_race("taoist")
             || self.magic_is_bat()
             || self.entity_targeted()
         {
@@ -190,6 +202,141 @@ impl Chisel for Game<'_> {
         }
         self.use_chisel(hit, Source::Head)
     }
+}
+
+fn protected(id: &str) -> bool {
+    matches!(id, "minecraft:obsidian" | "minecraft:bedrock")
+}
+
+struct Cell {
+    pos: [i32; 3],
+    restore_at: i64,
+    gold: bool,
+}
+
+struct Trail {
+    world: PathBuf,
+    dimension: &'static str,
+    start: i64,
+    hidden: bool,
+    viewers: Vec<PlayerRef>,
+    cells: VecDeque<Cell>,
+}
+
+thread_local! {
+    static TRAILS: RefCell<Vec<Trail>> = const { RefCell::new(Vec::new()) };
+}
+
+fn center(pos: [i32; 3]) -> [f64; 3] {
+    pos.map(|coord| f64::from(coord) + 0.5)
+}
+
+fn squared_distance(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a.into_iter().zip(b).map(|(a, b)| (a - b).powi(2)).sum()
+}
+
+fn start_trail(
+    game: &mut Game<'_>, level: LevelRef, from: [f64; 3], face: [i32; 3],
+    path: &[[i32; 3]], taoist: bool,
+) {
+    let viewers: Vec<_> = level.online_players(game).unwrap_or_default().into_iter()
+        .filter(|player| player.entity().position(game)
+            .is_some_and(|at| squared_distance(from, at) <= 64.0 * 64.0))
+        .collect();
+    if viewers.is_empty() {
+        return;
+    }
+    let mut candidates = HashSet::new();
+    for &[x, y, z] in path {
+        candidates.insert([x, y, z]);
+        candidates.insert([x, y + 1, z]);
+        let offset = if game.world.random.next_int_bound(2).expect("positive bound") == 0 { -1 } else { 1 };
+        if face[0] != 0 {
+            candidates.insert([x, y + game.world.random.next_int_bound(2).expect("positive bound"), z + offset]);
+        } else {
+            candidates.insert([x + offset, y + game.world.random.next_int_bound(2).expect("positive bound"), z]);
+        }
+    }
+    let mut cells: Vec<_> = candidates.into_iter().filter(|&pos| {
+        let [x, y, z] = pos;
+        game.world.block_entities.get(&(x, y, z)).is_none()
+            && level.block(game, pos).is_some_and(|key| {
+                let id = key.id(game);
+                !is_air(&id) && !protected(&id)
+                    && !matches!(id.as_str(), "minecraft:water" | "minecraft:lava")
+            })
+    }).collect();
+    cells.sort_by(|a, b| squared_distance(from, center(*a)).total_cmp(&squared_distance(from, center(*b)))
+        .then_with(|| a.cmp(b)));
+
+    let start = game.world.game_time + 1;
+    let slow = |ticks: i64| if taoist { ticks } else { (ticks * 5 + 1) / 3 };
+    TRAILS.with_borrow_mut(|trails| {
+        if trails.len() >= 64 {
+            return;
+        }
+        let same_level = |trail: &&Trail| trail.world == game.world_root && trail.dimension == level.dimension_id();
+        let occupied: HashSet<_> = trails.iter().filter(same_level)
+            .flat_map(|trail| trail.cells.iter().map(|cell| cell.pos)).collect();
+        let mut restore_at = start + slow(8);
+        let cells: VecDeque<_> = cells.into_iter().filter(|pos| !occupied.contains(pos)).map(|pos| {
+            let cell = Cell { pos, restore_at, gold: game.world.random.next_int_bound(3).expect("positive bound") == 0 };
+            restore_at += slow(i64::from(3 + game.world.random.next_int_bound(4).expect("positive bound")));
+            cell
+        }).collect();
+        if !cells.is_empty() {
+            trails.push(Trail { world: game.world_root.clone(), dimension: level.dimension_id(), start, hidden: false, viewers, cells });
+        }
+    });
+}
+
+fn show_block(game: &mut Game<'_>, level: LevelRef, viewers: &[PlayerRef], pos: [i32; 3], state: u32) {
+    let mut body = Writer::new();
+    Pos::write(&pos, &mut body);
+    body.varint(state as i32);
+    let packet = mod_api::ClientboundPlayPacket::new(
+        mod_api::Identifier::parse("minecraft:block_update").unwrap(), body.data,
+    );
+    for viewer in viewers {
+        if viewer.level(game).is_some_and(|current| current.dimension_id() == level.dimension_id()) {
+            let _ = game.player_send_packet(*viewer, packet.clone());
+        }
+    }
+}
+
+pub(super) fn tick_trails(game: &mut Game<'_>, level: LevelRef) {
+    let now = game.world.game_time;
+    TRAILS.with_borrow_mut(|trails| {
+        for trail in trails.iter_mut() {
+            if trail.world != game.world_root || trail.dimension != level.dimension_id() || now < trail.start {
+                continue;
+            }
+            if !trail.hidden {
+                // Preview packets avoid editing the authoritative terrain, triggering
+                // adjacent blocks, or saving a temporary hole if the server stops.
+                let air = game.res.facts().air.0;
+                for cell in &trail.cells {
+                    show_block(game, level, &trail.viewers, cell.pos, air);
+                }
+                trail.hidden = true;
+            }
+            while trail.cells.front().is_some_and(|cell| now >= cell.restore_at) {
+                let cell = trail.cells.pop_front().unwrap();
+                let [x, y, z] = cell.pos;
+                let state = game.world.block(x, y, z).0;
+                show_block(game, level, &trail.viewers, cell.pos, state);
+                if cell.gold {
+                    mod_lunatic::item_effects::smoke(game, level, center(cell.pos), 8);
+                }
+            }
+            if (now - trail.start) % 8 == 0 {
+                for cell in trail.cells.iter().filter(|cell| cell.gold) {
+                    mod_lunatic::item_effects::gold(game, level, center(cell.pos));
+                }
+            }
+        }
+        trails.retain(|trail| trail.world == game.world_root && !trail.cells.is_empty());
+    });
 }
 
 fn is_air(id: &str) -> bool {

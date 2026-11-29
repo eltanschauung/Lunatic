@@ -8,6 +8,9 @@
       "translate": "item.lunatic.koishi_phone",
       "color": "green",
       "italic": false
+    },
+    "minecraft:repairable": {
+      "items": "minecraft:slime_ball"
     }
   },
   "max_stack_size": 1

@@ -6,7 +6,11 @@
       "color": "blue"
     },
     "!minecraft:cooking_fuel": {},
-    "minecraft:max_damage": 100
+    "minecraft:max_damage": 100,
+    "minecraft:repairable": {
+      "items": "minecraft:gold_ingot"
+    },
+    "minecraft:break_sound": "minecraft:entity.item.break"
   },
   "max_stack_size": 1
 }
