@@ -575,6 +575,8 @@
     },
     {
       "id": "lunatic:houjuu_nue",
+      "spellbook": "nue_spellbook.png",
+      "spellbook_name": "Unidentifiable Arts",
       "name": "Houjuu Nue",
       "race": "youkai,nue",
       "color": "dark_red",
