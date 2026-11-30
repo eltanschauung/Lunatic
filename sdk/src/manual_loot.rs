@@ -9,19 +9,18 @@ const HOUSES: [&str; 2] = [
 ];
 
 pub fn extend(id: &str, table: &mut Value) {
-    let chance = match id {
-        DUNGEON => 0.09,
-        "minecraft:chests/desert_pyramid" | "minecraft:chests/shipwreck_treasure" => 0.06,
-        "minecraft:chests/stronghold_library" => 0.14,
-        "minecraft:chests/woodland_mansion" | "arcadiandream:chests/abandoned_shrine_supply" => {
-            0.07
-        }
-        "minecraft:chests/pillager_outpost" => 0.08,
-        "minecraft:chests/end_city_treasure" => 0.10,
-        "arcadiandream:chests/abandoned_shrine_treasure" => 0.12,
-        id if HOUSES.contains(&id) => 0.18,
+    let base_percent: u32 = match id {
+        DUNGEON => 9,
+        "minecraft:chests/desert_pyramid" | "minecraft:chests/shipwreck_treasure" => 6,
+        "minecraft:chests/stronghold_library" => 14,
+        "minecraft:chests/woodland_mansion" | "arcadiandream:chests/abandoned_shrine_supply" => 7,
+        "minecraft:chests/pillager_outpost" => 8,
+        "minecraft:chests/end_city_treasure" => 10,
+        "arcadiandream:chests/abandoned_shrine_treasure" => 12,
+        id if HOUSES.contains(&id) => 18,
         _ => return,
     };
+    let chance = f64::from((base_percent * 33 / 100).max(1)) / 100.0;
     let Some(table) = table.as_object_mut() else {
         return;
     };
@@ -34,7 +33,7 @@ pub fn extend(id: &str, table: &mut Value) {
     };
     if HOUSES.contains(&id) {
         // Houses keep all dungeon rewards except the inherited manual roll.
-        // The house-exclusive roll then supplies exactly an 18% chance.
+        // The house-exclusive roll supplies its own chance.
         for entry in pools
             .iter_mut()
             .filter_map(|pool| pool.get_mut("entries")?.as_array_mut())
