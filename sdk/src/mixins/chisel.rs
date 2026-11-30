@@ -2,7 +2,7 @@
 //! Wall traversal adapted from Arcadian Dream by Maxmani and contributors.
 use super::lunatic_orbs::{GameLunaticRuntimeExt as _, send_to_server};
 use super::lunatic_races::GameLunaticRacesExt as _;
-use super::{Game, Hit};
+use super::{Game, Hit, commands::Target};
 use horizon_client::first_person::Hand;
 use horizon_core::random::RandomSource;
 use horizon_protocol::buf::{Codec, Pos, Writer};
@@ -175,13 +175,15 @@ impl Chisel for Game<'_> {
         }
         mod_lunatic::item_effects::smoke(self, level, [at[0], at[1] + 1.0, at[2]], 20);
         start_trail(self, level, from, at, hit.face, &traversed, taoist);
-        level.play_sound(
-            self,
-            "minecraft:entity.item_frame.remove_item",
+        let seed = self.world.random.next_long();
+        self.play_sound_to(
+            Target::Player,
+            "minecraft:entity.enderman.teleport",
             at,
-            SoundSource::Players,
-            1.0,
-            1.0,
+            0.6,
+            1.35,
+            SoundSource::Master.index(),
+            seed,
         );
         true
     }
