@@ -967,3 +967,13 @@ bindings = [
     { name = "game", ty = "&Game<'_>", value = "&*self" },
     { name = "stack", ty = "&ItemStack", value = "stack" },
 ]
+
+[[native.mixin]]
+id = "spell-tooltip-description-width"
+kind = "MODIFY_CONSTANT"
+target = "horizon_client::game::magic::Game::draw_spell_tooltip"
+selector = "250.0"
+ordinal = 0
+require = 1
+helper = "src/mixins/spell-tooltip-width.rs"
+bindings = [{ name = "_width", ty = "f32", value = "$value" }]
