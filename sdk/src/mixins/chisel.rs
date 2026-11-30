@@ -5,7 +5,7 @@ use super::{Game, Hit};
 use horizon_client::first_person::Hand;
 use horizon_core::random::RandomSource;
 use horizon_protocol::buf::{Codec, Pos, Writer};
-use std::{cell::RefCell, collections::{HashSet, VecDeque}, path::PathBuf};
+use std::{cell::RefCell, collections::{HashMap, HashSet, VecDeque}, path::PathBuf, time::{Duration, Instant}};
 use mod_api::{
     AttachedItems, AttachmentCodec, AttachmentError, AttachmentType, Compound, Holder, Host,
     HostTransaction, ITEM_STACKS, ItemPlace, ItemResource, PlayerRef, ResourceHandler, SoundSource,
@@ -80,6 +80,9 @@ impl Chisel for Game<'_> {
         let Some(stack) = stack.filter(|stack| stack.item().id(self) == ITEM) else {
             return false;
         };
+        if matches!(source, Source::Head) && !confirm_head_click(self, uuid, hit.pos) {
+            return true;
+        }
         let taoist = super::lunatic_tooltip_data::has_faith(self, "taoist");
         let range = if taoist { RANGE } else { OTHER_RANGE };
         let Some(from) = player.entity().position(self) else { return false };
@@ -205,6 +208,33 @@ impl Chisel for Game<'_> {
         }
         self.use_chisel(hit, Source::Head)
     }
+}
+
+struct HeadClick {
+    world: u64,
+    dimension: &'static str,
+    pos: [i32; 3],
+    at: Instant,
+}
+
+fn confirm_head_click(game: &Game<'_>, player: u128, pos: [i32; 3]) -> bool {
+    const WINDOW: Duration = Duration::from_millis(500);
+    thread_local! {
+        static CLICKS: RefCell<HashMap<u128, HeadClick>> = RefCell::default();
+    }
+    let at = Instant::now();
+    let world = game.lunatic_world_key();
+    let dimension = game.dim.id();
+    CLICKS.with_borrow_mut(|clicks| {
+        clicks.retain(|_, click| at.duration_since(click.at) <= WINDOW);
+        if clicks.remove(&player).is_some_and(|click|
+            click.world == world && click.dimension == dimension && click.pos == pos)
+        {
+            return true;
+        }
+        clicks.insert(player, HeadClick { world, dimension, pos, at });
+        false
+    })
 }
 
 fn protected(id: &str) -> bool {
@@ -387,11 +417,19 @@ fn head_stack(host: &mut dyn Host, player: PlayerRef) -> Option<mod_api::ItemSta
     item.to_stack(*count)
 }
 
+thread_local! {
+    pub(super) static HANDLING_USE_CLICKS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 pub(super) fn local_fallback(
     game: &mut Game<'_>,
     used: horizon_client::Result<Option<Hand>>,
 ) -> horizon_client::Result<Option<Hand>> {
-    if matches!(&used, Ok(None)) && game.guest_use.is_none() && game.head_chisel(false) {
+    if HANDLING_USE_CLICKS.get()
+        && matches!(&used, Ok(None))
+        && game.guest_use.is_none()
+        && game.head_chisel(false)
+    {
         return Ok(Some(Hand::Main));
     }
     used

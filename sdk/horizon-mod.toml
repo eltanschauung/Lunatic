@@ -867,6 +867,7 @@ helper = "src/mixins/chisel-remote.rs"
 bindings = [
     {name="used",ty="bool",value="$value"},
     {name="game",ty="&mut Game<'_>",value="&mut *self"},
+    {name="attempt",ty="mod_api::InteractionAttempt",value="attempt"},
 ]
 
 [[native.mixin]]
@@ -981,3 +982,27 @@ ordinal = 0
 require = 1
 helper = "src/mixins/magic-loading.rs"
 bindings = [{name = "_loading", ty = "bool", value = "$value"}]
+
+[[native.mixin]]
+id = "quiet-starter-kit"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::transactions::Game::after_commit"
+helper = "src/mixins/starter-kit-sound.rs"
+bindings = [{ name = "after", ty = "&After", value = "&after" }]
+
+[[native.mixin]]
+id = "chisel-local-click-start"
+kind = "HEAD"
+target = "horizon_client::game::hand::Game::tick_local_hand"
+helper = "src/mixins/chisel-click-start.rs"
+
+[[native.mixin]]
+id = "chisel-local-click-end"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::Game::tick_world"
+selector = "window && self.right && self.use_delay == 0 && self.using.is_none() && self.screen == Screen::Playing && !self.dialog_open() && self.sleeping.is_none()"
+ordinal = 0
+require = 1
+helper = "src/mixins/chisel-click-end.rs"
+bindings = [{name="repeat",ty="bool",value="$value"}]

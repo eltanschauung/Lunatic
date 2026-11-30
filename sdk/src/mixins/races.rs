@@ -11,6 +11,10 @@ use horizon_core::random::RandomSource;
 use horizon_core::nbt::Tag;
 use serde::{Deserialize, Serialize};
 
+thread_local! {
+    pub(super) static GIVING_STARTER_KIT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 const KIT_KEY: &str = "lunatic:starting_kits";
 #[derive(Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -339,7 +343,14 @@ impl GameLunaticRacesExt for Game<'_> {
             for (enchantment, level) in &stack.enchantments {
                 item.enchant(enchantment, *level);
             }
-            let given = self.player(id).is_some_and(|player| self.player_give_stack(player, item).is_ok());
+            let given = self.player(id).is_some_and(|player| {
+                GIVING_STARTER_KIT.with(|giving| {
+                    let previous = giving.replace(true);
+                    let result = self.player_give_stack(player, item);
+                    giving.set(previous);
+                    result.is_ok()
+                })
+            });
             let left = if given { 0 } else { stack.count };
             changed |= left != stack.count;
             stack.count = left;
