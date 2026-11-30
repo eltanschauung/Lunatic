@@ -2,15 +2,8 @@
 use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
 use crate::game::lunatic_races::GameLunaticRacesExt as _;
 use super::{Game, lunatic_gourd_motion as gourd_motion, lunatic_projectile_motion as lunatic_motion, lunatic_yuuka_flight as lunatic_yuuka};
-use horizon_client::{
-    projectiles::{Projectile, thrown_type},
-    text::Text,
-};
+use horizon_client::projectiles::Projectile;
 use horizon_core::geometry::Vec3;
-
-pub(super) const ONI_COLOR: u32 = 0xffffaa00;
-pub(super) const YUUKA_COLOR: u32 = 0xff00aa00;
-const DESCRIPTION_COLOR: u32 = 0xffaaaaaa;
 
 #[derive(Clone, Copy)]
 pub(super) struct Sound {
@@ -27,20 +20,20 @@ impl Sound {
 #[derive(Clone, Copy)]
 pub(super) struct Action {
     pub(super) wear: u32,
-    pub(super) race: Option<&'static str>,
+    character: Option<&'static str>,
     sound: Option<Sound>,
 }
 
 impl Action {
     const NONE: Self = Self {
-        race: None,
+        character: None,
         wear: 0,
         sound: None,
     };
 
-    const fn for_race(self, race: &'static str) -> Self {
+    const fn for_character(self, character: &'static str) -> Self {
         Self {
-            race: Some(race),
+            character: Some(character),
             ..self
         }
     }
@@ -57,30 +50,24 @@ impl Action {
     }
 }
 
-type Tooltip = fn(&Game<'_>, &mut Vec<(Text, u32)>);
-
 pub(super) struct Weapon {
     pub(super) item: &'static str,
-    pub(super) color: u32,
     pub(super) primary: Action,
     pub(super) alternate: Action,
     pub(super) passive: Action,
     pub(super) ignores_hurt_cooldown: bool,
     pub(super) break_effects: bool,
-    pub(super) tooltip: Option<Tooltip>,
 }
 
 impl Weapon {
-    const fn new(item: &'static str, color: u32) -> Self {
+    const fn new(item: &'static str) -> Self {
         Self {
             item,
-            color,
             primary: Action::NONE,
             alternate: Action::NONE,
             passive: Action::NONE,
             ignores_hurt_cooldown: true,
             break_effects: true,
-            tooltip: None,
         }
     }
 
@@ -95,52 +82,35 @@ impl Weapon {
 
 pub(super) const PURIFICATION_ROD: Weapon = Weapon {
     primary: Action::sounding("item.purification_rod.activate", 0.6),
-    ..Weapon::new("lunatic:purification_rod", 0xffff5555)
+    ..Weapon::new("lunatic:purification_rod")
 };
 pub(super) const ROD_NO_TARGET: Sound = Sound::new("item.purification_rod.no_target", 0.6);
 
 pub(super) const LAMPAD_TORCH: Weapon = Weapon {
     primary: Action::sounding("item.lampad_torch.shoot", 0.7),
     alternate: Action::sounding("item.lampad_torch.shoot", 0.7),
-    ..Weapon::new("lunatic:lampad_torch", 0xffaa00aa)
+    ..Weapon::new("lunatic:lampad_torch")
 };
 
 pub(super) const IBUKI_GOURD: Weapon = Weapon {
     primary: Action::sounding("item.gourd.fire", 0.4).wearing(3),
-    tooltip: Some(gourd_tooltip),
-    ..Weapon::new("lunatic:ibuki_gourd", 0xffff55ff)
+    ..Weapon::new("lunatic:ibuki_gourd")
 };
 pub(super) const GOURD_REEL: Sound = Sound::new("item.gourd.reel", 0.8);
 
 pub(super) const YUUKA_PARASOL: Weapon = Weapon {
     primary: Action::sounding("item.yuuka_parasol.fire", 0.55)
         .wearing(3)
-        .for_race("yuuka"),
+        .for_character(super::lunatic_races::YUUKA),
     alternate: Action::sounding("item.yuuka_parasol.fire", 0.55)
         .wearing(3)
-        .for_race("yuuka"),
+        .for_character(super::lunatic_races::YUUKA),
     passive: Action::sounding("item.yuuka_parasol.open", 0.5).wearing(3),
-    tooltip: Some(parasol_tooltip),
-    ..Weapon::new("lunatic:yuuka_parasol", 0xff55ff55)
+    ..Weapon::new("lunatic:yuuka_parasol")
 };
 
-pub(super) const KOISHI_KNIFE: Weapon = Weapon {
-    tooltip: Some(|_, lines| {
-        lines.push((Text::literal("Stone sword damage, swing cooldown is 50% lower, 25% chance to make enemies bleed."), DESCRIPTION_COLOR));
-    }),
-    ..Weapon::new("lunatic:koishi_knife", 0xff55ff55)
-};
-
-const WALL_PASSING_CHISEL: Weapon = Weapon {
-    tooltip: Some(|game, lines| {
-        lines.push((Text::literal("Slot: Head"), 0xffff5555));
-        lines.push(description("Alt fire as ", "Taoist", 0xff55ffff,
-            ": Travel up to 16 blocks through a wall."));
-        lines.extend(super::lunatic_orbs::item_cost_line(game, super::lunatic_chisel::ITEM));
-        lines.push((Text::literal("Alt fire as other: Travel up to 2 blocks through a wall and take some damage."), DESCRIPTION_COLOR));
-    }),
-    ..Weapon::new(super::lunatic_chisel::ITEM, 0xff5555ff)
-};
+pub(super) const KOISHI_KNIFE: Weapon = Weapon::new("lunatic:koishi_knife");
+const WALL_PASSING_CHISEL: Weapon = Weapon::new(super::lunatic_chisel::ITEM);
 
 pub(super) fn weapon(item: &str) -> Option<&'static Weapon> {
     [
@@ -171,45 +141,6 @@ pub(super) fn projectile_weapon(projectile: &Projectile) -> Option<&'static Weap
     } else {
         None
     }
-}
-
-pub(super) fn description(prefix: &str, label: &str, color: u32, suffix: &str) -> (Text, u32) {
-    let text = Text::colored(prefix, DESCRIPTION_COLOR)
-        .append(Text::colored(label, color))
-        .append(Text::colored(suffix, DESCRIPTION_COLOR));
-    (text, u32::MAX)
-}
-
-fn gourd_tooltip(_: &Game<'_>, lines: &mut Vec<(Text, u32)>) {
-    lines.push(description("Primary fire for ", "Oni", ONI_COLOR,
-        ": Hurl the gourd up to 16 blocks away as a flail, dealing great damage. Left click to pull back in. Cooldown: 4s"));
-    lines.push(description("Alt fire: Get drunk. For ", "Oni", ONI_COLOR,
-        ": Gain super strength for 12-20 seconds before drunkenness sets in, empowering melee damage and providing explosive punches. Effect expiry consumes 2-5 hunger."));
-}
-
-fn parasol_tooltip(_: &Game<'_>, lines: &mut Vec<(Text, u32)>) {
-    use super::lunatic_parasol::FALL_DISTANCE;
-    let primary = thrown_type(lunatic_yuuka::PRIMARY).map_or(6.0, |kind| kind.damage);
-    let alternate = thrown_type(lunatic_yuuka::FLOWERS[0]).map_or(5.0, |kind| kind.damage);
-    let range = lunatic_yuuka::PRIMARY_RANGE;
-    lines.push(description(
-        "Primary fire as ",
-        "Yuuka",
-        YUUKA_COLOR,
-        &format!(": Fire a flower bullet volley. Each bullet deals {primary} damage and travels up to {range} blocks."),
-    ));
-    lines.push(description(
-        "Alt fire as ",
-        "Yuuka",
-        YUUKA_COLOR,
-        &format!(": Fire a stream of large flower bullets in front of you. Each bullet deals {alternate} damage."),
-    ));
-    lines.push(description(
-        "",
-        "Passive",
-        ONI_COLOR,
-        &format!(": When falling more than {FALL_DISTANCE} blocks while holding the parasol, activate slow fall."),
-    ));
 }
 
 impl GameLunaticWeaponsExt for Game<'_> {
@@ -260,7 +191,7 @@ impl GameLunaticWeaponsExt for Game<'_> {
     }
 
      fn lunatic_action_allowed(&self, action: Action) -> bool {
-        action.race.is_none_or(|race| self.lunatic_has_race(race))
+        action.character.is_none_or(|id| self.lunatic_is_character(id))
     }
 
      fn lunatic_weapon_sound(&mut self, sound: Sound, at: Vec3) {

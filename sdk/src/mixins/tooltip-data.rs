@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use super::{Game, lunatic_chisel, lunatic_orbs, lunatic_parasol, lunatic_yuuka_flight};
+use horizon_assets::resource_source::ResourceSource;
+use horizon_client::{
+    characters::Character,
+    magic::Cost,
+    projectiles::thrown_type,
+    text::{InlineObject, Style, Text},
+};
+use serde::Deserialize;
+use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
+
+pub(super) const GRAY: u32 = 0xffaaaaaa;
+
+#[derive(Default)]
+pub(super) struct Catalog {
+    tooltips: Tooltips,
+    races: BTreeMap<String, Label>,
+    faiths: BTreeMap<String, Label>,
+    characters: BTreeMap<String, CharacterOptions>,
+}
+
+#[derive(Default, Deserialize)]
+struct Tooltips {
+    items: BTreeMap<String, ItemTooltip>,
+    spells: BTreeMap<String, RankedSpell>,
+}
+
+#[derive(Deserialize)]
+struct ItemTooltip {
+    #[serde(default)]
+    lines: Vec<Vec<Part>>,
+    cost: Option<Price>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Price {
+    Levels(i32),
+    Hunger(i32),
+}
+
+impl Price {
+    fn cost(&self) -> Cost {
+        match *self {
+            Self::Levels(value) => Cost::Levels(value),
+            Self::Hunger(value) => Cost::Hunger(value),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct RankedSpell {
+    levels: Vec<Rank>,
+}
+
+#[derive(Deserialize)]
+struct Rank {
+    description: String,
+}
+
+#[derive(Deserialize)]
+struct Label {
+    name: String,
+    color: String,
+}
+
+#[derive(Deserialize)]
+struct CharacterOptions {
+    id: String,
+    #[serde(default)]
+    vanilla_hunger: bool,
+    #[serde(default = "no_faith")]
+    faith: String,
+}
+
+fn no_faith() -> String {
+    "none".into()
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Part {
+    Literal(String),
+    Styled { text: String, color: String },
+    Race { race: String },
+    Faith { faith: String },
+    Character { character: String, label: String },
+    Spell { spell: String },
+    Value { value: Value },
+    Cost { cost: bool },
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Value {
+    RodVolley,
+    ParasolPrimaryDamage,
+    ParasolPrimaryRange,
+    ParasolAlternateDamage,
+    ParasolFallDistance,
+    ChiselRange,
+    ChiselOtherRange,
+    GourdRange,
+    GourdCooldown,
+    OniDurationMin,
+    OniDurationMax,
+    OniHungerMin,
+    OniHungerMax,
+}
+
+impl Value {
+    fn number(&self) -> f64 {
+        match self {
+            Self::RodVolley => (1 + lunatic_orbs::ROD_SHOT_DELAYS.len()) as f64,
+            Self::ParasolPrimaryDamage => {
+                thrown_type(lunatic_yuuka_flight::PRIMARY).map_or(6.0, |kind| kind.damage) as f64
+            }
+            Self::ParasolPrimaryRange => lunatic_yuuka_flight::PRIMARY_RANGE as f64,
+            Self::ParasolAlternateDamage => {
+                thrown_type(lunatic_yuuka_flight::FLOWERS[0]).map_or(5.0, |kind| kind.damage) as f64
+            }
+            Self::ParasolFallDistance => lunatic_parasol::FALL_DISTANCE,
+            Self::ChiselRange => f64::from(lunatic_chisel::RANGE),
+            Self::ChiselOtherRange => f64::from(lunatic_chisel::OTHER_RANGE),
+            Self::GourdRange => mod_lunatic::gourd_physics::LENGTH,
+            Self::GourdCooldown => mod_lunatic::gourd_physics::COOLDOWN_TICKS as f64 / 20.0,
+            Self::OniDurationMin => f64::from(mod_lunatic::gourd_physics::ONI_DURATION.0),
+            Self::OniDurationMax => f64::from(mod_lunatic::gourd_physics::ONI_DURATION.1),
+            Self::OniHungerMin => f64::from(mod_lunatic::gourd_physics::ONI_HUNGER.0),
+            Self::OniHungerMax => f64::from(mod_lunatic::gourd_physics::ONI_HUNGER.1),
+        }
+    }
+}
+
+fn read<T: for<'a> Deserialize<'a>>(source: &ResourceSource, file: &str) -> Option<T> {
+    let path = format!("assets/lunatic/horizon/{file}.json");
+    let bytes = source.read_limited(&path, 512 * 1024).ok()?;
+    match serde_json::from_slice(&bytes) {
+        Ok(value) => Some(value),
+        Err(error) => {
+            eprintln!("Lunatic: {path}: {error}");
+            None
+        }
+    }
+}
+
+thread_local! {
+    static CACHE: RefCell<Option<(ResourceSource, Rc<Catalog>)>> = const { RefCell::new(None) };
+}
+
+pub(super) fn catalog(game: &Game<'_>) -> Rc<Catalog> {
+    let source = &game.pack.source;
+    CACHE.with_borrow_mut(|cache| {
+        if let Some((previous, catalog)) = cache
+            && previous.same_generation(source)
+        {
+            return Rc::clone(catalog);
+        }
+        #[derive(Deserialize)]
+        struct Roster {
+            characters: Vec<CharacterOptions>,
+        }
+        let characters = read::<Roster>(source, "characters")
+            .into_iter()
+            .flat_map(|roster| roster.characters)
+            .map(|character| (character.id.clone(), character))
+            .collect();
+        let catalog = Rc::new(Catalog {
+            characters,
+            tooltips: read(source, "tooltips").unwrap_or_default(),
+            races: read(source, "race").unwrap_or_default(),
+            faiths: read(source, "faith").unwrap_or_default(),
+        });
+        *cache = Some((source.clone(), Rc::clone(&catalog)));
+        catalog
+    })
+}
+
+pub(super) fn acting_character<'a>(game: &'a Game<'_>) -> Option<&'a Character> {
+    let uuid = game
+        .lan_acting_uuid
+        .or_else(|| game.remote.as_ref().map(|remote| remote.profile()));
+    match uuid {
+        Some(uuid) => game.character_for(uuid),
+        None => game.character.as_ref(),
+    }
+}
+
+pub(super) fn has_faith(game: &Game<'_>, faith: &str) -> bool {
+    acting_character(game)
+        .and_then(|character| {
+            catalog(game).characters.get(&character.id).map(|options| {
+                options
+                    .faith
+                    .split(',')
+                    .any(|tag| tag.trim().eq_ignore_ascii_case(faith))
+            })
+        })
+        .unwrap_or(faith == "none")
+}
+
+pub(super) fn vanilla_hunger(game: &Game<'_>) -> bool {
+    acting_character(game).is_some_and(|character| {
+        catalog(game)
+            .characters
+            .get(&character.id)
+            .is_some_and(|options| options.vanilla_hunger)
+    })
+}
+
+pub(super) fn item_xp_cost(game: &Game<'_>, item: &str) -> Option<i32> {
+    match catalog(game)
+        .tooltips
+        .items
+        .get(item)?
+        .cost
+        .as_ref()?
+        .cost()
+    {
+        Cost::Levels(levels) if levels > 0 => Some(levels),
+        _ => None,
+    }
+}
+
+pub(super) fn cost_text(game: &Game<'_>, cost: Cost) -> Text {
+    match cost {
+        Cost::Levels(levels) => game.xp_cost_tooltip(levels),
+        Cost::Hunger(points) => Text::tr("horizon.magic.cost", &[])
+            .append(Text::literal(format!("{points} ")))
+            .append(Text::styled(
+                "\u{fffc}",
+                Style {
+                    // The HUD alias also serves the Gap menu and other hunger tooltips.
+                    inline_object: Some(InlineObject::Atlas {
+                        atlas: "minecraft:gui".into(),
+                        sprite: "minecraft:hud/food_full".into(),
+                        fallback: "hunger".into(),
+                    }),
+                    ..Style::default()
+                },
+            )),
+    }
+}
+
+fn styled(text: &str, color: &str) -> Text {
+    let rgb = color
+        .strip_prefix('#')
+        .and_then(|hex| u32::from_str_radix(hex, 16).ok());
+    rgb.map_or_else(|| Text::literal(text), |value| Text::colored(text, value))
+}
+
+impl Part {
+    fn render(&self, game: &Game<'_>, catalog: &Catalog, tooltip: &ItemTooltip) -> Option<Text> {
+        let label = |entry: &Label| styled(&entry.name, &entry.color);
+        Some(match self {
+            Self::Literal(text) => Text::literal(text),
+            Self::Styled { text, color } => styled(text, color),
+            Self::Race { race } => label(catalog.races.get(race)?),
+            Self::Faith { faith } => label(catalog.faiths.get(faith)?),
+            Self::Character { character, label } => {
+                let roster = &game.pack.character_catalog;
+                let entry = roster.get(roster.index(character)?)?;
+                let style = entry.display_name().into_spans().into_iter().next()?.style;
+                Text::styled(label, style)
+            }
+            Self::Spell { spell } => {
+                let spell = game.pack.magic_catalog.spells.get(spell)?;
+                Text::colored(&spell.name, spell.color)
+            }
+            Self::Value { value } => Text::literal(value.number().to_string()),
+            Self::Cost { cost: true } => cost_text(game, tooltip.cost.as_ref()?.cost()),
+            Self::Cost { cost: false } => return None,
+        })
+    }
+}
+
+pub(super) fn item_lines(game: &Game<'_>, item: &str) -> Vec<(Text, u32)> {
+    if !game.on("lunatic") {
+        return Vec::new();
+    }
+    let catalog = catalog(game);
+    let Some(tooltip) = catalog.tooltips.items.get(item) else {
+        return Vec::new();
+    };
+    tooltip
+        .lines
+        .iter()
+        .filter_map(|line| {
+            line.iter()
+                .map(|part| part.render(game, &catalog, tooltip))
+                .try_fold(Text::empty(), |text, part| Some(text.append(part?)))
+                .map(|text| (text, GRAY))
+        })
+        .collect()
+}
+
+pub(super) fn ranked_description(game: &Game<'_>, spell: &str, level: u8) -> Option<String> {
+    let catalog = catalog(game);
+    let index = usize::from(level.checked_sub(1)?);
+    Some(
+        catalog
+            .tooltips
+            .spells
+            .get(spell)?
+            .levels
+            .get(index)?
+            .description
+            .clone(),
+    )
+}

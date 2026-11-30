@@ -1,0 +1,201 @@
+{
+  "items": {
+    "lunatic:purification_rod": {
+      "lines": [
+        [
+          "Primary fire as ",
+          {
+            "faith": "shintoist"
+          },
+          ": Fire a volley of ",
+          {
+            "value": "rod_volley"
+          },
+          " Yin-Yang Orbs. Requires Yin-Yang Orbs as ammunition."
+        ],
+        [
+          "Secondary fire: Change ammo type based on Yin-Yang Orbs possessed."
+        ]
+      ]
+    },
+    "lunatic:ibuki_gourd": {
+      "lines": [
+        [
+          "Primary fire for ",
+          {
+            "race": "oni"
+          },
+          ": Hurl the gourd up to ",
+          {
+            "value": "gourd_range"
+          },
+          " blocks away as a flail, dealing great damage. Left click to pull back in. Cooldown: ",
+          {
+            "value": "gourd_cooldown"
+          },
+          "s"
+        ],
+        [
+          "Alt fire: Get drunk. For ",
+          {
+            "race": "oni"
+          },
+          ": Gain super strength for ",
+          {
+            "value": "oni_duration_min"
+          },
+          "–",
+          {
+            "value": "oni_duration_max"
+          },
+          " seconds before drunkenness sets in, empowering melee damage and providing explosive punches. Effect expiry consumes ",
+          {
+            "value": "oni_hunger_min"
+          },
+          "–",
+          {
+            "value": "oni_hunger_max"
+          },
+          " hunger."
+        ]
+      ]
+    },
+    "lunatic:yuuka_parasol": {
+      "lines": [
+        [
+          "Primary fire as ",
+          {
+            "character": "lunatic:kazami_yuuka",
+            "label": "Yuuka"
+          },
+          ": Fire a flower bullet volley. Each bullet deals ",
+          {
+            "value": "parasol_primary_damage"
+          },
+          " damage and travels up to ",
+          {
+            "value": "parasol_primary_range"
+          },
+          " blocks."
+        ],
+        [
+          "Alt fire as ",
+          {
+            "character": "lunatic:kazami_yuuka",
+            "label": "Yuuka"
+          },
+          ": Fire a stream of large flower bullets in front of you. Each bullet deals ",
+          {
+            "value": "parasol_alternate_damage"
+          },
+          " damage."
+        ],
+        [
+          {
+            "text": "Passive",
+            "color": "#FFAA00"
+          },
+          ": When falling more than ",
+          {
+            "value": "parasol_fall_distance"
+          },
+          " blocks while holding the parasol, activate slow fall."
+        ]
+      ]
+    },
+    "lunatic:koishi_knife": {
+      "lines": [
+        [
+          "Stone sword damage, swing cooldown is 50% lower, 25% chance to make enemies bleed."
+        ]
+      ]
+    },
+    "lunatic:koishi_phone": {
+      "lines": [
+        [
+          "Keep this in your hotbar or offhand to gain All-talk and broadcast voice chat to everyone."
+        ]
+      ]
+    },
+    "lunatic:wall_passing_chisel": {
+      "lines": [
+        [
+          {
+            "text": "Slot: Head",
+            "color": "#FF5555"
+          }
+        ],
+        [
+          "Alt fire as ",
+          {
+            "faith": "taoist"
+          },
+          ": Travel up to ",
+          {
+            "value": "chisel_range"
+          },
+          " blocks through a wall."
+        ],
+        [
+          {
+            "cost": true
+          }
+        ],
+        [
+          "Alt fire as other: Travel up to ",
+          {
+            "value": "chisel_other_range"
+          },
+          " blocks through a wall and take some damage."
+        ]
+      ],
+      "cost": {
+        "levels": 1
+      }
+    },
+    "lunatic:magic_broom_manual": {
+      "lines": [
+        [
+          "Consume to increase ",
+          {
+            "spell": "lunatic:broom_mastery"
+          },
+          " by ",
+          {
+            "text": "1",
+            "color": "#7F3FCC"
+          }
+        ],
+        [
+          {
+            "cost": true
+          }
+        ]
+      ],
+      "cost": {
+        "levels": 10
+      }
+    }
+  },
+  "spells": {
+    "lunatic:broom_mastery": {
+      "levels": [
+        {
+          "description": "Ride magic brooms indefinitely while experience remains, at 80% speed. Consumes 0.1 XP levels every 3 seconds of movement."
+        },
+        {
+          "description": "Ride magic brooms at full speed with special abilities, scroll casting and upgraded broom night vision. Consumes 0.1 XP levels every 4 seconds of movement."
+        },
+        {
+          "description": "Ride magic brooms at full speed with special abilities, scroll casting and upgraded broom night vision. Consumes 0.1 XP levels every 5 seconds of movement."
+        },
+        {
+          "description": "Ride magic brooms at full speed with special abilities, scroll casting and upgraded broom night vision. Consumes 0.1 XP levels every 6 seconds of movement."
+        },
+        {
+          "description": "Ride magic brooms at full speed with special abilities, scroll casting and upgraded broom night vision. Consumes 0.1 XP levels every 7 seconds of movement."
+        }
+      ]
+    }
+  }
+}

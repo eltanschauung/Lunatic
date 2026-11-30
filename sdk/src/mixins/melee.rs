@@ -16,14 +16,14 @@ impl GameLunaticMeleeExt for Game<'_> {
         if !self.on("lunatic") { return 0.0; }
         strength_bonus(
             self.potions.effects.get("lunatic:oni").is_some(),
-            self.lunatic_has_race("yuuka"),
+            self.lunatic_is_character(crate::game::lunatic_races::YUUKA),
             self.held().is_none(),
             self.potions.effects.amplifier("strength"),
         )
     }
      fn lunatic_punch_effects(&mut self, index: usize) {
         if self.held().is_some() || !self.on("lunatic")
-            || !(self.potions.effects.get("lunatic:oni").is_some() || self.lunatic_has_race("yuuka")) {
+            || !(self.potions.effects.get("lunatic:oni").is_some() || self.lunatic_is_character(crate::game::lunatic_races::YUUKA)) {
             return;
         }
         let Some((origin, height)) = self.mobs.get(index)

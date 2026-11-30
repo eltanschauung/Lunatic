@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Per-tick spring/damper integration. Collision and replication use Horizon's projectile APIs.
+pub const COOLDOWN_TICKS: i32 = 80;
+pub const ONI_DURATION: (i32, i32) = (12, 20);
+pub const ONI_HUNGER: (i32, i32) = (2, 5);
 pub const LENGTH: f64 = 16.0;
 pub const LIMIT: f64 = 17.4;
 pub const NOZZLE: f64 = 10.3 / 16.0;

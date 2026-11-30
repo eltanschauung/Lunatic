@@ -23,6 +23,7 @@ use std::{
     hash::{Hash, Hasher},
     time::{Duration, Instant},
 };
+pub(super) const ROD_SHOT_DELAYS: [i64; 2] = [3, 6];
 const ROD: &str = weapons::PURIFICATION_ROD.item;
 const CHANNEL: &str = "lunatic:rod_fire";
 const ITEM_COLORS: [u32; 3] = [0xdc143c, 0x800080, 0x00ff00];
@@ -67,20 +68,6 @@ fn array(v: Vec3) -> [f64; 3] {
 fn vec(v: [f64; 3]) -> Vec3 {
     Vec3::new(v[0], v[1], v[2])
 }
-fn lunatic_item_color(item: &str) -> Option<u32> {
-    weapons::weapon(item).map(|weapon| weapon.color).or_else(|| {
-        motion::ITEMS.iter().position(|id| *id == item).map(|index| ITEM_COLORS[index])
-    })
-}
-pub(super) fn item_cost_line(game: &Game<'_>, item: &str) -> Option<(Text, u32)> {
-    let levels = match item {
-        super::lunatic_chisel::ITEM => super::lunatic_chisel::LEVEL_COST,
-        super::lunatic_broom_manual::ITEM => super::lunatic_broom_manual::COST,
-        _ => return None,
-    };
-    Some((game.xp_cost_tooltip(levels), 0xffaaaaaa))
-}
-
 impl GameLunaticRuntimeExt for Game<'_> {
      fn lunatic_phone_effect(&mut self) {
         const EFFECT: &str = "lunatic:all_talk";
@@ -98,61 +85,6 @@ impl GameLunaticRuntimeExt for Game<'_> {
         }
     }
 
-     fn lunatic_held_name(&self) -> Option<horizon_client::hud_overlays::HeldName> {
-        if !self.on("lunatic") {
-            return None;
-        }
-        let stack = self.held()?;
-        if stack.custom_name().is_some() {
-            return None;
-        }
-        let color = lunatic_item_color(&stack.item)?;
-        let name = horizon_client::item_tooltip::styled_name(stack, || {
-            horizon_client::item_tooltip::name_line(stack, &|key| self.pack.names.display_get(key))
-        });
-        Some(horizon_client::hud_overlays::HeldName {
-            item: stack.item.to_string(),
-            hover_name: Text::colored(name.plain(), color),
-            rarity_color: color,
-            custom_name: false,
-        })
-    }
-     fn lunatic_tooltip(&self, stack: &ItemStack, lines: &mut Vec<(Text, u32)>) {
-        if !self.on("lunatic") {
-            return;
-        }
-        if stack.item.as_ref() == "lunatic:koishi_phone" {
-            lines.push((Text::literal("Keep this in your hotbar or offhand to gain All-talk and broadcast voice chat to everyone."), 0xffaaaaaa));
-        }
-        if stack.item.as_ref() == super::lunatic_broom_manual::ITEM {
-            let mastery = Text::translate("item.lunatic.magic_broom_manual.mastery", &[])
-                .with_style(&horizon_client::text::Style::color(0xffaa00));
-            lines.push((
-                Text::translate("item.lunatic.magic_broom_manual.description", &[
-                    mastery, Text::colored("1", 0x7f3fcc),
-                ]),
-                0xffaaaaaa,
-            ));
-            lines.extend(item_cost_line(self, &stack.item));
-        }
-        let Some(color) = lunatic_item_color(&stack.item) else { return; };
-        // The display name is the first line, before we add custom descriptions.
-        if stack.custom_name().is_none() {
-            if let Some((name, base)) = lines.first_mut() {
-                *base = u32::MAX;
-                let mut spans = name.clone().into_spans();
-                for span in &mut spans {
-                    span.style.color = Some(color);
-                }
-                *name = Text::from_spans(spans);
-            }
-        }
-        if let Some(weapon) = weapons::weapon(&stack.item)
-            && let Some(tooltip) = weapon.tooltip
-        {
-            tooltip(self, lines);
-        }
-    }
      fn lunatic_world_key(&self) -> u64 {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.world_dir().hash(&mut h);
@@ -421,7 +353,7 @@ impl GameLunaticRuntimeExt for Game<'_> {
         let now = self.world.game_time;
         let dimension = self.dim.id().to_owned();
         STATE.with_borrow_mut(|s| {
-            for delay in [3, 6] {
+            for delay in ROD_SHOT_DELAYS {
                 s.shots.push(Shot {
                     world,
                     dimension: dimension.clone(),
@@ -593,8 +525,6 @@ impl GameLunaticRuntimeExt for Game<'_> {
 
 pub trait GameLunaticRuntimeExt {
     fn lunatic_phone_effect(&mut self);
-    fn lunatic_held_name(&self) -> Option<horizon_client::hud_overlays::HeldName>;
-    fn lunatic_tooltip(&self, stack: &ItemStack, lines: &mut Vec<(Text, u32)>);
     fn lunatic_world_key(&self) -> u64;
     fn lunatic_counts(&self) -> [u32; 3];
     fn lunatic_parasol_publish(&mut self);

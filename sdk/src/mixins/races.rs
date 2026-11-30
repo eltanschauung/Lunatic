@@ -32,19 +32,16 @@ struct Stack {
     #[serde(default)]
     enchantments: std::collections::BTreeMap<String, u32>,
 }
+pub(super) const YUUKA: &str = "lunatic:kazami_yuuka";
+
 impl GameLunaticRacesExt for Game<'_> {
      fn lunatic_has_race(&self, race: &str) -> bool {
-        if !self.on("lunatic") {
-            return false;
-        }
-        let id = self
-            .lan_acting_uuid
-            .or_else(|| self.remote.as_ref().map(|remote| remote.profile()));
-        let character = match id {
-            Some(uuid) => self.character_for(uuid),
-            None => self.character.as_ref(),
-        };
-        character.is_some_and(|c| c.has_race(race))
+        self.on("lunatic")
+            && super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.has_race(race))
+    }
+     fn lunatic_is_character(&self, id: &str) -> bool {
+        self.on("lunatic")
+            && super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.id == id)
     }
      fn lunatic_crow_tengu(&self) -> bool {
         self.lunatic_has_race("crow_tengu")
@@ -375,6 +372,7 @@ impl GameLunaticRacesExt for Game<'_> {
 
 pub trait GameLunaticRacesExt {
     fn lunatic_has_race(&self, race: &str) -> bool;
+    fn lunatic_is_character(&self, id: &str) -> bool;
     fn lunatic_crow_tengu(&self) -> bool;
     fn lunatic_racial_glider(&self) -> bool;
     fn lunatic_fan_boost(&mut self, stack: &crate::items::ItemStack) -> bool;

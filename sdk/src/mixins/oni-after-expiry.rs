@@ -11,7 +11,8 @@ fn after(game: &mut crate::game::Game<'_>) {
     {
         return;
     }
-    let loss = 2 + game.world.random.next_int_bound(4).unwrap_or(0);
+    let (min, max) = mod_lunatic::gourd_physics::ONI_HUNGER;
+    let loss = min + game.world.random.next_int_bound(max - min + 1).unwrap_or(0);
     let food = &mut player.health.food;
     food.food = (food.food - loss).max(0);
     food.saturation = food.saturation.min(food.food as f32);

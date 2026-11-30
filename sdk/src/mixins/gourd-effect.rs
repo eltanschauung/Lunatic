@@ -5,10 +5,11 @@ fn drink(game: &mut crate::game::Game<'_>, kind: &str) {
     if game.on("lunatic") && game.remote.is_none() && kind == "lunatic:drink_gourd" {
         // Resolve the authoritative acting player's catalog traits, including LAN guests.
         let oni = game.lunatic_has_race("oni");
+        let (min, max) = mod_lunatic::gourd_physics::ONI_DURATION;
         let (effect, seconds) = if oni {
             (
                 "lunatic:oni",
-                12 + game.world.random.next_int_bound(9).unwrap_or(0),
+                min + game.world.random.next_int_bound(max - min + 1).unwrap_or(0),
             )
         } else {
             (

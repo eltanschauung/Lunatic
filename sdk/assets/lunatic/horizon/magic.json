@@ -7,7 +7,7 @@
   "spells": [
     {
       "id": "lunatic:broom_mastery",
-      "name": "Broom Mastery",
+      "name": "Magic Broom Mastery",
       "icon": "lunatic:gui/sprites/magic/broom_mastery",
       "color": 16755200,
       "kind": "effect",

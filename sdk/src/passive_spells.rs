@@ -9,7 +9,7 @@ pub const BROOM_MASTERY: &str = "lunatic:broom_mastery";
 const PASSIVES: &[&str] = &[BROOM_MASTERY];
 type Levels = BTreeMap<String, u8>;
 
-static LEVELS: AttachmentType<Levels> = AttachmentType {
+pub static LEVELS: AttachmentType<Levels> = AttachmentType {
     namespace: "lunatic",
     name: "passive_spells",
     default: Levels::new,

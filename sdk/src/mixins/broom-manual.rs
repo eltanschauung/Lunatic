@@ -5,7 +5,6 @@ use horizon_client::text::Text;
 use mod_lunatic::passive_spells::{BROOM_MASTERY, numeral, train_broom_mastery};
 
 pub(super) const ITEM: &str = "lunatic:magic_broom_manual";
-pub(super) const COST: i32 = 10;
 
 pub(super) fn read(game: &mut Game<'_>) -> bool {
     if game.remote.is_some() {
@@ -36,8 +35,11 @@ pub(super) fn read(game: &mut Game<'_>) -> bool {
         game.lunatic_notice_text(Text::tr("item.lunatic.magic_broom_manual.unavailable", &[]));
         return false;
     }
-    if game.experience.level < COST {
-        game.lunatic_notice_text(Text::tr("horizon.magic.requires_levels", &[&COST]));
+    let Some(cost) = super::lunatic_tooltip_data::item_xp_cost(game, ITEM) else {
+        return false;
+    };
+    if game.experience.level < cost {
+        game.lunatic_notice_text(Text::tr("horizon.magic.requires_levels", &[&cost]));
         return false;
     }
     let Some(player_ref) = game.player(player) else {
@@ -54,7 +56,7 @@ pub(super) fn read(game: &mut Game<'_>) -> bool {
             return false;
         }
     };
-    game.give_levels(-COST);
+    game.give_levels(-cost);
     game.edit_block_use_stack(|slot| {
         if let Some(stack) = slot.as_mut() {
             stack.count = stack.count.saturating_sub(1);

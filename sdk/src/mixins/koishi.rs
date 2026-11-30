@@ -3,6 +3,7 @@ use super::Game;
 use horizon_client::{mobs::Mob, particles::ParticleOptions};
 use horizon_core::random::RandomSource;
 use std::cell::RefCell;
+const KOISHI: &str = "lunatic:komeiji_koishi";
 const KNIFE: &str = "lunatic:koishi_knife";
 #[derive(Clone)] struct Hit { dimension: String, id: u32, ticks: i32 }
 #[derive(Clone)] struct Tick { dimension: String, id: Option<i32>, owner: Option<u128>, hurt: bool }
@@ -12,7 +13,7 @@ thread_local! {
 }
 impl GameLunaticKoishiExt for Game<'_> {
   fn koishi_concealed(&self, uuid:u128)->bool {
-  self.on("lunatic") && self.character_for(uuid).is_some_and(|c| c.has_race("koishi"))
+  self.on("lunatic") && self.character_for(uuid).is_some_and(|c| c.id == KOISHI)
    && super::lunatic_orbs::player_living(self, uuid)
        .zip(self.effect_key("lunatic:revealed"))
        .and_then(|(living, effect)| self.living_effect(living, effect))
@@ -22,9 +23,9 @@ impl GameLunaticKoishiExt for Game<'_> {
   if !self.on("lunatic") || m.kind.id!="minecraft:player" {return 1.0;}
   let local = self.player_model.as_ref().is_some_and(|own| own.id == m.id);
   let Some(c)=self.remote_player_uuid(m.id).and_then(|u|self.character_for(u)).or_else(||local.then_some(self.character.as_ref()).flatten()) else{return 1.0;};
-  if !c.has_race("koishi") {return 1.0;}
+  if c.id != KOISHI {return 1.0;}
   let viewer=self.remote.as_ref().and_then(|r|self.character_for(r.profile())).or(self.character.as_ref());
-  let exempt=viewer.is_some_and(|c|c.has_race("satori")||c.has_race("koishi")||c.id.contains("satori")||c.id.contains("koishi"));
+  let exempt=viewer.is_some_and(|c|c.has_race("satori")||c.id == KOISHI);
   let from=self.player.as_ref().map_or(camera,|p|glam::DVec3::new(p.position.x,p.position.y,p.position.z));
   let at=glam::DVec3::new(m.position.x,m.position.y,m.position.z);
   super::koishi_policy::opacity(from.distance(at),exempt,m.has_effect("lunatic:revealed"))

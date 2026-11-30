@@ -1,10 +1,8 @@
 {
   "item.lunatic.magic_broom_manual": "Magic Broom Manual",
-  "item.lunatic.magic_broom_manual.mastery": "Magic Broom Mastery",
-  "item.lunatic.magic_broom_manual.description": "Consume to increase %s by %s",
   "item.lunatic.magic_broom_manual.choose_character": "Choose a character before using the manual.",
   "item.lunatic.magic_broom_manual.unavailable": "There is no room for the spell, or your magic inventory is unavailable.",
-  "item.lunatic.magic_broom_manual.maximum": "You already have Broom Mastery V.",
+  "item.lunatic.magic_broom_manual.maximum": "You already have Magic Broom Mastery V.",
   "item.lunatic.magic_broom_manual.learned": "Learned %s",
   "item.lunatic.magic_broom_manual.increased": "%s increased to %s",
   "item.lunatic.magic_broom_manual.level": "Level %s",

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Wall traversal adapted from Arcadian Dream by Maxmani and contributors.
 use super::lunatic_orbs::{GameLunaticRuntimeExt as _, send_to_server};
-use super::lunatic_races::GameLunaticRacesExt as _;
 use super::{Game, Hit};
 use horizon_client::first_person::Hand;
 use horizon_core::random::RandomSource;
@@ -15,8 +14,8 @@ use mod_api::{
 
 pub(super) const ITEM: &str = "lunatic:wall_passing_chisel";
 pub(super) const REQUEST: &str = "lunatic:use_head_chisel";
-const RANGE: i32 = 16;
-pub(super) const LEVEL_COST: i32 = 1;
+pub(super) const RANGE: i32 = 16;
+pub(super) const OTHER_RANGE: i32 = 2;
 const HEAD: usize = 1;
 
 // Curios Horizon's public attachment schema. A missing attachment means no equipped chisel.
@@ -81,8 +80,8 @@ impl Chisel for Game<'_> {
         let Some(stack) = stack.filter(|stack| stack.item().id(self) == ITEM) else {
             return false;
         };
-        let taoist = self.lunatic_has_race("taoist");
-        let range = if taoist { RANGE } else { 2 };
+        let taoist = super::lunatic_tooltip_data::has_faith(self, "taoist");
+        let range = if taoist { RANGE } else { OTHER_RANGE };
         let Some(from) = player.entity().position(self) else { return false };
         let mut destination = None;
         let mut traversed = Vec::new();
@@ -117,14 +116,17 @@ impl Chisel for Game<'_> {
         if !self.border.contains(at[0], at[2]) {
             return false;
         }
+        let Some(cost) = super::lunatic_tooltip_data::item_xp_cost(self, ITEM) else {
+            return false;
+        };
         let creative = self.creative;
         let max_damage = self.max_damage(stack.item()).unwrap_or(u32::MAX);
         let wear = stack.damage().saturating_add(1);
         let broke = !creative && wear >= max_damage;
         if !creative
-            && self.player_experience(player).is_none_or(|xp| xp.level < LEVEL_COST)
+            && self.player_experience(player).is_none_or(|xp| xp.level < cost)
         {
-            self.lunatic_notice(&horizon_client::lang::get("horizon.magic.requires_one_level"));
+            self.lunatic_notice_text(horizon_client::text::Text::tr("horizon.magic.requires_levels", &[&cost]));
             return false;
         }
         let Ok(()) = self.transaction(|host, tx| {
@@ -164,7 +166,7 @@ impl Chisel for Game<'_> {
             return false;
         };
         if !creative {
-            self.player_give_levels(player, -LEVEL_COST);
+            self.player_give_levels(player, -cost);
         }
         if broke && super::lunatic_weapons::break_effects(ITEM) {
             mod_lunatic::item_effects::break_item(self, level, at, Some(&stack));

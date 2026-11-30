@@ -178,7 +178,7 @@ impl GameLunaticYuukaExt for Game<'_> {
 
      fn lunatic_yuuka_spell(&mut self) {
         if self.spectator()
-            || !self.lunatic_has_race("yuuka")
+            || !self.lunatic_is_character(crate::game::lunatic_races::YUUKA)
             || self.potions.effects.get(SPELL).is_none()
         {
             return;

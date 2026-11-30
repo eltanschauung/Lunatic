@@ -7,7 +7,7 @@ fn knockback(
     use crate::game::lunatic_races::GameLunaticRacesExt as _;
     let minimum = if game.potions.effects.get("lunatic:oni").is_some() {
         2.0
-    } else if game.lunatic_has_race("yuuka") {
+    } else if game.lunatic_is_character(crate::game::lunatic_races::YUUKA) {
         1.0
     } else { 0.0 };
     if !game.on("lunatic") || minimum == 0.0 {

@@ -13,14 +13,6 @@ game = "26.3"
 horizon = "1db5e591ac6d5dad91bd32cc7050ce58fddbaa31"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
 
-[[native.mixin]]
-id = "held-orb-name-colors"
-kind = "HEAD"
-cancellable = true
-target = "horizon_client::game::titles::Game::held_name"
-helper = "src/mixins/held-name.rs"
-bindings = [{name="game",ty="&crate::game::Game<'_>",value="&*self"}]
-
 [[native.module]]
 id = "visuals"
 file = "crates/horizon-client/src/game.rs"
@@ -914,18 +906,6 @@ helper = "src/mixins/passive-remote-request.rs"
 bindings = [{name="bytes",ty="&[u8]",value="bytes"}]
 
 [[native.mixin]]
-id = "passive-spell-tooltip"
-kind = "OVERWRITE"
-target = "horizon_client::game::magic::Game::draw_magic_page"
-helper = "src/mixins/magic-page.rs"
-bindings = [
-    {name="game",ty="&mut Game<'_>",value="&mut *self"},
-    {name="batch",ty="&mut HudBatch",value="&mut *batch"},
-    {name="ox",ty="f32",value="ox"},
-    {name="oy",ty="f32",value="oy"},
-]
-
-[[native.mixin]]
 id = "chisel-trail-tick"
 kind = "HEAD"
 target = "horizon_client::game::native_hooks::base::Game::native_level_tick_post"
@@ -954,26 +934,50 @@ file = "crates/horizon-client/src/game.rs"
 name = "lunatic_broom_manual"
 source = "src/mixins/broom-manual.rs"
 
+[[native.module]]
+id = "tooltip-data"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_tooltip_data"
+source = "src/mixins/tooltip-data.rs"
+
 [[native.mixin]]
-id = "item-cost-tooltip-style"
+id = "item-tooltip-render-style"
 kind = "MODIFY_EXPRESSION_VALUE"
-selector = "self.gather_tooltip_components(stack, lines, images, (batch.width, batch.height),)"
+target = "horizon_client::game::stations::tooltip::Game::gather_tooltip_components"
+selector = "text.resolve_legacy()"
 ordinal = 0
-require = 1
-target = "horizon_client::game::stations::tooltip::Game::draw_stack_tooltip_with"
+require = 2
 helper = "src/mixins/item-cost-tooltip.rs"
 bindings = [
-    { name = "elements", ty = "Option<Vec<Element>>", value = "$value" },
+    { name = "converted", ty = "horizon_client::text::Text", value = "$value" },
     { name = "game", ty = "&Game<'_>", value = "&*self" },
     { name = "stack", ty = "&ItemStack", value = "stack" },
 ]
 
 [[native.mixin]]
-id = "spell-tooltip-description-width"
-kind = "MODIFY_CONSTANT"
+id = "spell-tooltip"
+kind = "OVERWRITE"
 target = "horizon_client::game::magic::Game::draw_spell_tooltip"
-selector = "250.0"
+helper = "src/mixins/spell-tooltip.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "spell", ty = "&Spell", value = "spell" },
+]
+
+[[native.mixin]]
+id = "character-hunger-icons"
+kind = "HEAD"
+target = "horizon_client::game::render_settings::Game::follow_frame"
+helper = "src/mixins/hunger-icons.rs"
+bindings = [{name = "game", ty = "&mut Game<'_>", value = "&mut *self"}]
+
+[[native.mixin]]
+id = "hide-magic-loading-label"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::magic::Game::draw_magic_page"
+selector = "!self.magic.ui.ready"
 ordinal = 0
 require = 1
-helper = "src/mixins/spell-tooltip-width.rs"
-bindings = [{ name = "_width", ty = "f32", value = "$value" }]
+helper = "src/mixins/magic-loading.rs"
+bindings = [{name = "_loading", ty = "bool", value = "$value"}]

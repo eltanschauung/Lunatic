@@ -8,7 +8,7 @@ fn heart_icons(atlas: &mut HudAtlas) {
     // Preserve complete source UVs; the existing HUD draws every heart at 9x9.
     let aliases: Vec<_> = atlas.sprites.iter().filter_map(|(key, rect)| {
         let name = key.strip_prefix("lunatic:gui/sprites/hud/")?;
-        if !name.starts_with("heart/") && !name.starts_with("food_") {
+        if !name.starts_with("heart/") {
             return None;
         }
         let vanilla = format!("gui/sprites/hud/{name}");

@@ -168,12 +168,12 @@ impl GameLunaticGourdExt for Game<'_> {
             landed: false,
         };
         STATE.with_borrow_mut(|s| {
-            s.ready.insert(key, now + 80);
+            s.ready.insert(key, now + i64::from(mod_lunatic::gourd_physics::COOLDOWN_TICKS));
             s.reeling.remove(&key);
             s.attacks.push(attack);
         });
         self.lunatic_wear_weapon(&IBUKI_GOURD, IBUKI_GOURD.primary, false);
-        self.add_cooldown(std::sync::Arc::from("lunatic:ibuki_gourd/action/primary"), 80);
+        self.add_cooldown(std::sync::Arc::from("lunatic:ibuki_gourd/action/primary"), mod_lunatic::gourd_physics::COOLDOWN_TICKS);
         self.lunatic_action_sound(IBUKI_GOURD.primary, motion::vec(self.aim().unwrap().0));
     }
     fn gourd_reward(&mut self, attack: &Attack) {
@@ -233,7 +233,7 @@ impl GameLunaticGourdExt for Game<'_> {
                         self.lunatic_weapon_sound(GOURD_REEL, motion::vec(at));
                     }
                     let end = STATE.with_borrow_mut(|s| {
-                        let ready = s.ready.entry((world,a.owner)).or_insert(a.started+80);
+                        let ready = s.ready.entry((world,a.owner)).or_insert(a.started + i64::from(mod_lunatic::gourd_physics::COOLDOWN_TICKS));
                         let duration=(*ready-a.started).max(0);
                         *ready=a.started+(duration*6+4)/5;
                         *ready
