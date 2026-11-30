@@ -955,13 +955,13 @@ name = "lunatic_broom_manual"
 source = "src/mixins/broom-manual.rs"
 
 [[native.mixin]]
-id = "chisel-xp-tooltip-style"
+id = "item-cost-tooltip-style"
 kind = "MODIFY_EXPRESSION_VALUE"
 selector = "self.gather_tooltip_components(stack, lines, images, (batch.width, batch.height),)"
 ordinal = 0
 require = 1
 target = "horizon_client::game::stations::tooltip::Game::draw_stack_tooltip_with"
-helper = "src/mixins/chisel-xp-tooltip.rs"
+helper = "src/mixins/item-cost-tooltip.rs"
 bindings = [
     { name = "elements", ty = "Option<Vec<Element>>", value = "$value" },
     { name = "game", ty = "&Game<'_>", value = "&*self" },

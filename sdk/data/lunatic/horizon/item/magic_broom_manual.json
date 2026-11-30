@@ -7,5 +7,6 @@
       "italic": true
     },
     "minecraft:enchantment_glint_override": true
-  }
+  },
+  "max_stack_size": 1
 }

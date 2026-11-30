@@ -136,10 +136,7 @@ const WALL_PASSING_CHISEL: Weapon = Weapon {
         lines.push((Text::literal("Slot: Head"), 0xffff5555));
         lines.push(description("Alt fire as ", "Taoist", 0xff55ffff,
             ": Travel up to 16 blocks through a wall."));
-        lines.push((
-            game.xp_cost_tooltip(super::lunatic_chisel::LEVEL_COST),
-            DESCRIPTION_COLOR,
-        ));
+        lines.extend(super::lunatic_orbs::item_cost_line(game, super::lunatic_chisel::ITEM));
         lines.push((Text::literal("Alt fire as other: Travel up to 2 blocks through a wall and take some damage."), DESCRIPTION_COLOR));
     }),
     ..Weapon::new(super::lunatic_chisel::ITEM, 0xff5555ff)

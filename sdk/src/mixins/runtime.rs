@@ -72,6 +72,15 @@ fn lunatic_item_color(item: &str) -> Option<u32> {
         motion::ITEMS.iter().position(|id| *id == item).map(|index| ITEM_COLORS[index])
     })
 }
+pub(super) fn item_cost_line(game: &Game<'_>, item: &str) -> Option<(Text, u32)> {
+    let levels = match item {
+        super::lunatic_chisel::ITEM => super::lunatic_chisel::LEVEL_COST,
+        super::lunatic_broom_manual::ITEM => super::lunatic_broom_manual::COST,
+        _ => return None,
+    };
+    Some((game.xp_cost_tooltip(levels), 0xffaaaaaa))
+}
+
 impl GameLunaticRuntimeExt for Game<'_> {
      fn lunatic_phone_effect(&mut self) {
         const EFFECT: &str = "lunatic:all_talk";
@@ -124,7 +133,7 @@ impl GameLunaticRuntimeExt for Game<'_> {
                 ]),
                 0xffaaaaaa,
             ));
-            lines.push((self.xp_cost_tooltip(super::lunatic_broom_manual::COST), 0xffaaaaaa));
+            lines.extend(item_cost_line(self, &stack.item));
         }
         let Some(color) = lunatic_item_color(&stack.item) else { return; };
         // The display name is the first line, before we add custom descriptions.
