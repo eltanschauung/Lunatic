@@ -25,8 +25,16 @@ impl GameLunaticParasolFloatExt for Game<'_> {
     }
 
      fn lunatic_parasol_attack_hand(&self, alternate: bool) -> Option<u8> {
-        self.lunatic_parasol_hand()
-            .filter(|_| self.lunatic_action_allowed(YUUKA_PARASOL.attack(alternate)))
+        let hand = self.lunatic_parasol_hand()?;
+        if alternate
+            && self.pick().is_some_and(|hit| {
+                matches!(self.block_name(hit.pos).as_ref(), "yukari_gap:yukari_gap" | "yukari_gap:giga_gap")
+            })
+            && !self.entity_targeted()
+        {
+            return None;
+        }
+        self.lunatic_action_allowed(YUUKA_PARASOL.attack(alternate)).then_some(hand)
     }
 
      fn lunatic_parasol_key(&mut self, key: &str, pressed: bool) {
