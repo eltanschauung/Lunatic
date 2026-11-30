@@ -67,10 +67,10 @@ pub(super) fn read(game: &mut Game<'_>) -> bool {
     game.swing_arm();
     game.player_play_sound(
         player_ref,
-        "minecraft:item.book.page_turn",
-        mod_api::SoundSource::Players,
-        1.0,
-        0.85,
+        "minecraft:block.enchantment_table.use",
+        mod_api::SoundSource::Master,
+        0.6,
+        1.10,
     );
     game.lunatic_notice_text(Text::tr(
         "item.lunatic.magic_broom_manual.learned",
