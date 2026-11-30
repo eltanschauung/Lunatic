@@ -5,6 +5,12 @@ fn sync(game: &mut Game<'_>) {
     }
     let uuid = game.native_acting_id();
     if let Some(player) = game.player(uuid) {
+        // Starting mastery belongs to the selected character. Clear the effective
+        // attachment while selection is pending, just as the spell ledger waits.
+        if !game.character_choice_confirmed(uuid) {
+            mod_lunatic::passive_spells::sync(game, player, None);
+            return;
+        }
         let character = game
             .character_for(uuid)
             .or_else(|| {

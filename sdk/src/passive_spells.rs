@@ -144,6 +144,8 @@ pub fn sync(host: &mut dyn Host, player: PlayerRef, character: Option<&str>) -> 
                 .and_then(|levels| levels.get(id).copied())
         })
     });
+    // Rebuild the effective set from this character's Soulbound grants and
+    // training. Nothing from the previous character's attachment carries over.
     let mut want = character.and_then(known).cloned().unwrap_or_default();
     if let Some(learned) = learned {
         let level = want.entry(BROOM_MASTERY.into()).or_default();
