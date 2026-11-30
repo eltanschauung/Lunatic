@@ -5,7 +5,7 @@
   "item.lunatic.magic_broom_manual.choose_character": "Choose a character before using the manual.",
   "item.lunatic.magic_broom_manual.unavailable": "There is no room for the spell, or your magic inventory is unavailable.",
   "item.lunatic.magic_broom_manual.maximum": "You already have Broom Mastery V.",
-  "item.lunatic.magic_broom_manual.learned": "Broom Mastery %s learned.",
+  "item.lunatic.magic_broom_manual.learned": "Learned %s",
   "item.lunatic.wall_passing_chisel": "Wall-Passing Chisel",
   "item.lunatic.purification_rod": "§cPurification Rod§r",
   "item.lunatic.miko_stick": "§aMiko Stick§r",

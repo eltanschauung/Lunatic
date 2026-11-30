@@ -2,7 +2,7 @@
 use super::Game;
 use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
 use horizon_client::text::Text;
-use mod_lunatic::passive_spells::{BROOM_MASTERY, numeral, train_broom_mastery};
+use mod_lunatic::passive_spells::{BROOM_MASTERY, train_broom_mastery};
 
 pub(super) const ITEM: &str = "lunatic:magic_broom_manual";
 pub(super) const COST: i32 = 10;
@@ -43,7 +43,7 @@ pub(super) fn read(game: &mut Game<'_>) -> bool {
     let Some(player_ref) = game.player(player) else {
         return false;
     };
-    let level = match train_broom_mastery(game, player_ref, &character) {
+    let _level = match train_broom_mastery(game, player_ref, &character) {
         Ok(Some(level)) => level,
         Ok(None) => {
             game.lunatic_notice_text(Text::tr("item.lunatic.magic_broom_manual.maximum", &[]));
@@ -72,9 +72,8 @@ pub(super) fn read(game: &mut Game<'_>) -> bool {
         0.6,
         1.10,
     );
-    game.lunatic_notice_text(Text::tr(
-        "item.lunatic.magic_broom_manual.learned",
-        &[&numeral(level).unwrap_or("V")],
-    ));
+    let spell = &game.pack.magic_catalog.spells[BROOM_MASTERY];
+    let name = Text::colored(&spell.name, spell.color);
+    game.lunatic_notice_text(Text::translate("item.lunatic.magic_broom_manual.learned", &[name]));
     true
 }
