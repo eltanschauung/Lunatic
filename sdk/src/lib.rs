@@ -5,7 +5,7 @@ mod manual_loot;
 use mod_api::{
     ClientHost, ClientResourcesReloadedEvent, ClientSetupEvent, DataLoadContext, Hooks,
     LootTableLoadEvent, LoopContext, ModContainer,
-    PlaySoundEvent, Registrar, RegistrationContext,
+    PlaySoundEvent, PlayerCloneEvent, Registrar, RegistrationContext,
 };
 use mod_api::{ClientDisconnectingEvent, HostSide, IPayloadContext, IPayloadHandler, PayloadBytes, PayloadHandleError, PayloadId, PlayerLoggedOutEvent, PlayerRef, PlayerTickPostEvent, ServerHost, ServerStoppingEvent};
 use std::{cell::RefCell, collections::VecDeque, sync::Arc};
@@ -99,6 +99,16 @@ impl Lunatic {
 
 #[mod_api::horizon_mod]
 impl Hooks for Lunatic {
+    fn player_clone(&self, host: &mut dyn ServerHost, event: &mut PlayerCloneEvent<'_>) {
+        if event.was_death
+            && let Some(experience) = event.original.experience(host)
+            && let Some(player) = host.player(event.player)
+        {
+            player.set_experience_levels(host, experience.level.max(0) / 4);
+            player.set_experience_points(host, 0);
+        }
+    }
+
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         item_effects::register(registrar);
         let mut registration = registrar.payload_handlers();
