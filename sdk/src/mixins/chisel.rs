@@ -174,7 +174,7 @@ impl Chisel for Game<'_> {
             let _ = self.entity_hurt(player.entity(), "minecraft:magic", damage, None, None);
         }
         mod_lunatic::item_effects::smoke(self, level, [at[0], at[1] + 1.0, at[2]], 20);
-        start_trail(self, level, from, hit.face, &traversed, taoist);
+        start_trail(self, level, from, at, hit.face, &traversed, taoist);
         level.play_sound(
             self,
             "minecraft:entity.item_frame.remove_item",
@@ -213,6 +213,7 @@ struct Cell {
     pos: [i32; 3],
     restore_at: i64,
     gold: bool,
+    keep_collision: bool,
 }
 
 struct Trail {
@@ -237,7 +238,7 @@ fn squared_distance(a: [f64; 3], b: [f64; 3]) -> f64 {
 }
 
 fn start_trail(
-    game: &mut Game<'_>, level: LevelRef, from: [f64; 3], face: [i32; 3],
+    game: &mut Game<'_>, level: LevelRef, from: [f64; 3], exit: [f64; 3], face: [i32; 3],
     path: &[[i32; 3]], taoist: bool,
 ) {
     let viewers: Vec<_> = level.online_players(game).unwrap_or_default().into_iter()
@@ -279,9 +280,19 @@ fn start_trail(
         let same_level = |trail: &&Trail| trail.world == game.world_root && trail.dimension == level.dimension_id();
         let occupied: HashSet<_> = trails.iter().filter(same_level)
             .flat_map(|trail| trail.cells.iter().map(|cell| cell.pos)).collect();
+        cells.retain(|pos| !occupied.contains(pos));
+        let exit_block = cells.iter().copied()
+            .filter(|&pos| !game.block_collision_shape(pos).is_empty())
+            .min_by(|a, b| squared_distance(exit, center(*a)).total_cmp(&squared_distance(exit, center(*b)))
+                .then_with(|| a.cmp(b)));
         let mut restore_at = start + slow(8);
-        let cells: VecDeque<_> = cells.into_iter().filter(|pos| !occupied.contains(pos)).map(|pos| {
-            let cell = Cell { pos, restore_at, gold: game.world.random.next_int_bound(3).expect("positive bound") == 0 };
+        let cells: VecDeque<_> = cells.into_iter().map(|pos| {
+            let cell = Cell {
+                pos,
+                restore_at,
+                gold: game.world.random.next_int_bound(3).expect("positive bound") == 0,
+                keep_collision: exit_block == Some(pos),
+            };
             restore_at += slow(i64::from(3 + game.world.random.next_int_bound(4).expect("positive bound")));
             cell
         }).collect();
@@ -316,8 +327,20 @@ pub(super) fn tick_trails(game: &mut Game<'_>, level: LevelRef) {
                 // Preview packets avoid editing the authoritative terrain, triggering
                 // adjacent blocks, or saving a temporary hole if the server stops.
                 let air = game.res.facts().air.0;
+                let barrier = game.pack.assets.registry.default_state("minecraft:barrier");
                 for cell in &trail.cells {
-                    show_block(game, level, &trail.viewers, cell.pos, air);
+                    let state = if cell.keep_collision {
+                        let shape = game.block_collision_shape(cell.pos);
+                        if shape.boxes() != horizon_core::geometry::VoxelShape::block().boxes() {
+                            // Keep partial shapes in place so a slab or stair never becomes a cube.
+                            continue;
+                        }
+                        let Some(barrier) = barrier else { continue };
+                        barrier.0
+                    } else {
+                        air
+                    };
+                    show_block(game, level, &trail.viewers, cell.pos, state);
                 }
                 trail.hidden = true;
             }
