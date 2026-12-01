@@ -84,6 +84,8 @@ struct CharacterOptions {
     id: String,
     #[serde(default)]
     vanilla_hunger: bool,
+    #[serde(default)]
+    hourai_immortal: bool,
     #[serde(default = "no_faith")]
     faith: String,
 }
@@ -241,6 +243,36 @@ pub(super) fn require_faith(game: &mut Game<'_>, faith: &str) -> bool {
 
 pub(super) fn has_item_tooltip(game: &Game<'_>, item: &str) -> bool {
     game.on("lunatic") && catalog(game).tooltips.items.contains_key(item)
+}
+
+/// Character-owned entitlement consumed by Arcadian Dream. Keep it separate from
+/// the elixir doses the player actually drank and saved.
+pub(super) fn sync_hourai_immortality(game: &mut Game<'_>) {
+    use mod_api::{AttachmentType, Holder};
+
+    static TRAIT: AttachmentType<()> = AttachmentType {
+        namespace: "lunatic",
+        name: "hourai_immortal",
+        default: || (),
+        codec: None,
+        copy_on_death: false,
+        sync: false,
+    };
+    if game.remote.is_some() {
+        return;
+    }
+    let uuid = game.native_acting_id();
+    let holder = Holder::Player(uuid);
+    let enabled = game.on("lunatic")
+        && game.character_choice_confirmed(uuid)
+        && acting_character(game).is_some_and(|character| {
+            catalog(game).characters.get(&character.id).is_some_and(|options| options.hourai_immortal)
+        });
+    match TRAIT.has(game, holder) {
+        Ok(false) if enabled => { let _ = TRAIT.set(game, holder, ()); }
+        Ok(true) if !enabled => { let _ = TRAIT.remove(game, holder); }
+        _ => {}
+    }
 }
 
 pub(super) fn vanilla_hunger(game: &Game<'_>) -> bool {

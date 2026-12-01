@@ -422,7 +422,19 @@
       "starting_spells": []
     },
     {
+      "id": "lunatic:yagokoro_eirin",
+      "name": "Yagokoro Eirin",
+      "race": "hourai_immortal",
+      "hourai_immortal": true,
+      "color": "dark_blue",
+      "model": "slim",
+      "chest": "2.0",
+      "starting_items": [],
+      "starting_spells": []
+    },
+    {
       "id": "lunatic:houraisan_kaguya",
+      "hourai_immortal": true,
       "name": "Houraisan Kaguya",
       "race": "hourai_immortal",
       "color": "dark_purple",
@@ -433,6 +445,7 @@
     },
     {
       "id": "lunatic:fujiwara_no_mokou",
+      "hourai_immortal": true,
       "name": "Fujiwara no Mokou",
       "race": "hourai_immortal",
       "color": "red",

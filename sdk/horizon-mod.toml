@@ -1027,15 +1027,13 @@ bindings = [
 
 [[native.mixin]]
 id = "rumia-until-dawn-label"
-kind = "OVERWRITE"
+kind = "MODIFY_EXPRESSION_VALUE"
 target = "horizon_client::game::potions::Game::draw_inventory_effects"
+selector = "self.effect_panels(&space, &layout)"
+ordinal = 0
+require = 1
 helper = "src/mixins/rumia-duration.rs"
-bindings = [
- {name="game",ty="&Game<'_>",value="&*self"},
- {name="batch",ty="&mut HudBatch",value="&mut *batch"},
- {name="origin",ty="(f32, f32)",value="origin"},
- {name="image_width",ty="i32",value="image_width"},
-]
+bindings = [{ name = "panels", ty = "Vec<inventory_effects::EffectPanel<'_>>", value = "$value" }]
 
 [[native.mixin]]
 id = "soulbound-tooltip-last"
