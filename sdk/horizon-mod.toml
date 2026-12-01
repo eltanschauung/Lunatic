@@ -1058,3 +1058,14 @@ helper = "src/mixins/magic-recipe-book-exclusion.rs"
 bindings = [
     { name = "game", ty = "&Game<'_>", value = "&*self" },
 ]
+
+[[native.mixin]]
+id = "rumia-eat-raw-meat-at-full-hunger"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game::native_can_eat"
+helper = "src/mixins/rumia-can-eat.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "stack", ty = "Option<&ItemStack>", value = "stack" },
+    { name = "can_eat", ty = "&mut Option<bool>", value = "&mut *can_eat" },
+]
