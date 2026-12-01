@@ -943,16 +943,16 @@ source = "src/mixins/tooltip-data.rs"
 
 [[native.mixin]]
 id = "item-tooltip-render-style"
-kind = "MODIFY_EXPRESSION_VALUE"
+kind = "OVERWRITE"
 target = "horizon_client::game::stations::tooltip::Game::gather_tooltip_components"
-selector = "text.resolve_legacy()"
-ordinal = 0
-require = 2
 helper = "src/mixins/item-cost-tooltip.rs"
 bindings = [
-    { name = "converted", ty = "horizon_client::text::Text", value = "$value" },
-    { name = "game", ty = "&Game<'_>", value = "&*self" },
-    { name = "stack", ty = "&ItemStack", value = "stack" },
+ {name="game",ty="&Game<'_>",value="&*self"},
+ {name="stack",ty="&ItemStack",value="stack"},
+ {name="lines",ty="Vec<(horizon_client::text::Text, u32)>",value="lines"},
+ {name="images",ty="Vec<TooltipImage>",value="images"},
+ {name="width",ty="f32",value="width"},
+ {name="height",ty="f32",value="height"},
 ]
 
 [[native.mixin]]
