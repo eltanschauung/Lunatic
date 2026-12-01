@@ -59,7 +59,7 @@
     "subtitle": "subtitles.lunatic.entity.yin_yang_orb.close_detonation",
     "sounds": [
       {
-        "name": "lunatic:danmaku/mcl_tnt_tnt_explode",
+        "name": "lunatic:item/old_tnt_explode",
         "attenuation_distance": 64
       }
     ]
@@ -100,7 +100,7 @@
   "entity.explosion_old": {
     "sounds": [
       {
-        "name": "lunatic:danmaku/mcl_tnt_tnt_explode",
+        "name": "lunatic:item/old_tnt_explode",
         "attenuation_distance": 64
       }
     ]
