@@ -10,6 +10,9 @@ fn cycle_block(
         return std::ops::ControlFlow::Continue(());
     }
     if let Some(stack) = stack {
+        if crate::game::lunatic_point_item::use_point(game, stack) {
+            return std::ops::ControlFlow::Break(Some(mod_api::InteractionResult::Consume));
+        }
         let mut claimed = game.lunatic_fan_boost(stack);
         if !claimed {
             game.lunatic_cycle(stack, &mut claimed);

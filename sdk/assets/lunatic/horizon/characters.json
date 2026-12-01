@@ -49,7 +49,7 @@
       "spellbook_name": "Western Magic",
       "name": "Kirisame Marisa",
       "race": "human,magician,western_magician",
-      "xp_mult": 2.00,
+      "xp_mult": 2.0,
       "color": "yellow",
       "size": 0.8,
       "starting_items": [
@@ -68,7 +68,9 @@
           }
         }
       ],
-      "passive_spells": {"lunatic:broom_mastery": 3},
+      "passive_spells": {
+        "lunatic:broom_mastery": 3
+      },
       "starting_spells": [
         "lunatic:broom_mastery"
       ]
@@ -89,17 +91,21 @@
           }
         }
       ],
-      "starting_spells": ["lunatic:sunflower_uprising"]
+      "starting_spells": [
+        "lunatic:sunflower_uprising"
+      ]
     },
     {
       "id": "lunatic:alice_margatroid",
       "name": "Alice Margatroid",
       "race": "magician,youkai,puppeteer,former_human",
-      "xp_mult": 2.00,
+      "xp_mult": 2.0,
       "color": "gold",
       "size": 0.9,
       "starting_items": [],
-      "passive_spells": {"lunatic:broom_mastery": 1},
+      "passive_spells": {
+        "lunatic:broom_mastery": 1
+      },
       "starting_spells": [
         "lunatic:broom_mastery"
       ]
@@ -145,6 +151,37 @@
         }
       ],
       "starting_spells": []
+    },
+    {
+      "id": "lunatic:rumia",
+      "name": "Rumia",
+      "race": "youkai",
+      "vanilla_hunger": true,
+      "color": "red",
+      "size": 0.78,
+      "starting_items": [
+        {
+          "item": "minecraft:leather",
+          "min_count": 2,
+          "max_count": 4
+        },
+        {
+          "item": "minecraft:beef",
+          "min_count": 2,
+          "max_count": 4
+        },
+        {
+          "item": "minecraft:chicken",
+          "min_count": 2,
+          "max_count": 4
+        },
+        {
+          "item": "minecraft:feather",
+          "min_count": 2,
+          "max_count": 4
+        }
+      ],
+      "hunger": 30
     },
     {
       "id": "lunatic:cirno",
@@ -202,12 +239,14 @@
       "id": "lunatic:koakuma",
       "name": "Koakuma",
       "race": "youkai,devil,magician",
-      "xp_mult": 2.00,
+      "xp_mult": 2.0,
       "color": "red",
       "size": 0.85,
       "chest": "1.25",
       "starting_items": [],
-      "passive_spells": {"lunatic:broom_mastery": 1},
+      "passive_spells": {
+        "lunatic:broom_mastery": 1
+      },
       "starting_spells": [
         "lunatic:broom_mastery"
       ]
@@ -216,12 +255,14 @@
       "id": "lunatic:patchouli_knowledge",
       "name": "Patchouli Knowledge",
       "race": "youkai,magician",
-      "xp_mult": 2.00,
+      "xp_mult": 2.0,
       "color": "light_purple",
       "size": 0.9,
       "chest": "1.85",
       "starting_items": [],
-      "passive_spells": {"lunatic:broom_mastery": 1},
+      "passive_spells": {
+        "lunatic:broom_mastery": 1
+      },
       "starting_spells": [
         "lunatic:broom_mastery"
       ]
@@ -244,7 +285,10 @@
       "size": 0.8,
       "health": "16",
       "starting_items": [],
-      "starting_spells": ["lunatic:remilia_bat_transformation", "lunatic:remilia_bat_cancel"]
+      "starting_spells": [
+        "lunatic:remilia_bat_transformation",
+        "lunatic:remilia_bat_cancel"
+      ]
     },
     {
       "id": "lunatic:flandre_scarlet",
@@ -254,7 +298,10 @@
       "size": 0.8,
       "health": "16",
       "starting_items": [],
-      "starting_spells": ["lunatic:flandre_bat_transformation", "lunatic:flandre_bat_cancel"]
+      "starting_spells": [
+        "lunatic:flandre_bat_transformation",
+        "lunatic:flandre_bat_cancel"
+      ]
     },
     {
       "id": "lunatic:letty_whiterock",
@@ -469,6 +516,14 @@
       "starting_spells": []
     },
     {
+      "id": "lunatic:moriya_suwako",
+      "name": "Moriya Suwako",
+      "race": "god,lake_mountain_god",
+      "faith": "Shintoist,moriya",
+      "color": "yellow",
+      "size": 0.68
+    },
+    {
       "id": "lunatic:nagae_iku",
       "name": "Nagae Iku",
       "race": "youkai",
@@ -515,7 +570,9 @@
         {
           "item": "lunatic:koishi_knife",
           "count": 1,
-          "enchantments": {"lunatic:soulbound": 1}
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
         }
       ],
       "starting_spells": [
@@ -562,6 +619,14 @@
       "starting_items": [],
       "starting_spells": [],
       "hunger": 30
+    },
+    {
+      "id": "lunatic:tatara_kogasa",
+      "name": "Tatara Kogasa",
+      "race": "youkai,karakase_obake",
+      "color": "blue",
+      "size": 0.85,
+      "chest": "1.4"
     },
     {
       "id": "lunatic:houjuu_nue",
@@ -644,44 +709,6 @@
       "chest": "1.2",
       "starting_items": [],
       "starting_spells": []
-    },
-    {
-      "id": "lunatic:rumia",
-      "name": "Rumia",
-      "race": "youkai",
-      "vanilla_hunger": true,
-      "color": "red",
-      "size": 0.78,
-      "starting_items": [
-        {
-          "item": "minecraft:leather",
-          "min_count": 2,
-          "max_count": 4
-        },
-        {
-          "item": "minecraft:beef",
-          "min_count": 2,
-          "max_count": 4
-        },
-        {
-          "item": "minecraft:chicken",
-          "min_count": 2,
-          "max_count": 4
-        },
-        {
-          "item": "minecraft:feather",
-          "min_count": 2,
-          "max_count": 4
-        }
-      ]
-    },
-    {
-      "id": "lunatic:moriya_suwako",
-      "name": "Moriya Suwako",
-      "race": "god,lake_mountain_god",
-      "faith": "Shintoist,moriya",
-      "color": "yellow",
-      "size": 0.68
     }
   ]
 }

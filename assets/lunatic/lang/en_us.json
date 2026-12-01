@@ -1,4 +1,6 @@
 {
+  "effect.lunatic.rumia_night_vision": "Night Vision (Rumia)",
+  "effect.lunatic.rumia_until_dawn": "Until Dawn",
   "item.lunatic.magic_broom_manual": "Magic Broom Manual",
   "item.lunatic.magic_broom_manual.choose_character": "Choose a character before using the manual.",
   "item.lunatic.magic_broom_manual.unavailable": "There is no room for the spell, or your magic inventory is unavailable.",

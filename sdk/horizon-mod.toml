@@ -1006,3 +1006,101 @@ ordinal = 0
 require = 1
 helper = "src/mixins/chisel-click-end.rs"
 bindings = [{name="repeat",ty="bool",value="$value"}]
+
+[[native.module]]
+id = "rumia"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_rumia"
+source = "src/mixins/rumia.rs"
+
+[[native.module]]
+id = "point-item"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_point_item"
+source = "src/mixins/point-item.rs"
+
+[[native.mixin]]
+id = "rumia-diet"
+kind = "OVERWRITE"
+target = "horizon_client::game::consume::Game::finish_consuming"
+helper = "src/mixins/rumia-consume.rs"
+bindings = [
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="info",ty="&ItemInfo",value="info"},
+ {name="consumable",ty="&ItemConsumable",value="consumable"},
+ {name="stack",ty="&ItemStack",value="stack"},
+]
+
+[[native.mixin]]
+id = "rumia-eat-sound"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::consume::Game::emit_consume"
+helper = "src/mixins/rumia-emission.rs"
+bindings = [
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="consumable",ty="&ItemConsumable",value="consumable"},
+ {name="stack",ty="&ItemStack",value="stack"},
+ {name="count",ty="i32",value="count"},
+]
+
+[[native.mixin]]
+id = "rumia-night-vision"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::sculk::Game::night_vision_effect_intensity"
+helper = "src/mixins/rumia-vision.rs"
+bindings = [{name="game",ty="&Game<'_>",value="&*self"}]
+
+[[native.mixin]]
+id = "rumia-dawn"
+kind = "HEAD"
+target = "horizon_client::game::potions::Game::tick_mob_effects"
+helper = "src/mixins/rumia-dawn.rs"
+bindings = [{name="game",ty="&mut Game<'_>",value="&mut *self"}]
+
+
+[[native.mixin]]
+id = "rumia-night-swiftness"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::potions::Game::apply_effect_status"
+selector = "self.potions.effects.modifiers()"
+ordinal = 0
+require = 1
+helper = "src/mixins/rumia-speed.rs"
+bindings = [
+ {name="modifiers",ty="Vec<(&'static str, &'static str, f64, &'static str)>",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"},
+]
+
+[[native.mixin]]
+id = "food-regeneration-thresholds"
+kind = "HEAD"
+target = "horizon_client::game::potions::Game::tick_mob_effects"
+helper = "src/mixins/food-regeneration.rs"
+bindings = [{name="game",ty="&mut Game<'_>",value="&mut *self"}]
+
+[[native.mixin]]
+id = "center-partial-capacity-rows"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game::native_health_hud"
+helper = "src/mixins/capacity-hud.rs"
+bindings = [
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="inputs",ty="&mod_api::client::hud_layout::HealthInputs",value="inputs"},
+ {name="width",ty="i32",value="wi"},
+ {name="height",ty="i32",value="hi"},
+ {name="result",ty="&mut Option<Vec<GuiDraw>>",value="&mut *draws"},
+]
+
+[[native.mixin]]
+id = "rumia-until-dawn-label"
+kind = "OVERWRITE"
+target = "horizon_client::game::potions::Game::draw_inventory_effects"
+helper = "src/mixins/rumia-duration.rs"
+bindings = [
+ {name="game",ty="&Game<'_>",value="&*self"},
+ {name="batch",ty="&mut HudBatch",value="&mut *batch"},
+ {name="origin",ty="(f32, f32)",value="origin"},
+ {name="image_width",ty="i32",value="image_width"},
+]

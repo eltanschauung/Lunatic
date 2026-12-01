@@ -6,6 +6,9 @@ fn cycle(game: &mut crate::game::Game<'_>, stack: &ItemStack) -> std::ops::Contr
     if game.on("lunatic") && stack.item.as_ref() == lunatic_broom_manual::ITEM {
         return std::ops::ControlFlow::Break(Some(lunatic_broom_manual::read(game)));
     }
+    if crate::game::lunatic_point_item::use_point(game, stack) {
+        return std::ops::ControlFlow::Break(Some(true));
+    }
     let mut claimed = game.lunatic_fan_boost(stack);
     if !claimed {
         game.lunatic_cycle(stack, &mut claimed);

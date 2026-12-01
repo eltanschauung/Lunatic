@@ -1,4 +1,14 @@
 {
+  "item.point_item.use": {
+    "sounds": [
+      "lunatic:danmaku/se_select00"
+    ]
+  },
+  "item.point_item.bonus": {
+    "sounds": [
+      "lunatic:danmaku/se_bonus"
+    ]
+  },
   "item.purification_rod.activate": {
     "subtitle": "subtitles.lunatic.item.purification_rod.activate",
     "sounds": [
