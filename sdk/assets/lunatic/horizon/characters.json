@@ -5,6 +5,7 @@
       "spellbook": "reimu_spellbook.png",
       "spellbook_name": "Youkai Extermination",
       "name": "Hakurei Reimu",
+      "factions": "",
       "race": "human,miko",
       "faith": "hakurei",
       "color": "red",
@@ -48,6 +49,7 @@
       "spellbook": "marisa_spellbook.png",
       "spellbook_name": "Western Magic",
       "name": "Kirisame Marisa",
+      "factions": "",
       "race": "human,magician,western_magician",
       "xp_mult": 2.0,
       "color": "yellow",
@@ -78,6 +80,7 @@
     {
       "id": "lunatic:kazami_yuuka",
       "name": "Kazami Yuuka",
+      "factions": "",
       "race": "youkai",
       "color": "dark_green",
       "chest": "2.0",
@@ -98,6 +101,7 @@
     {
       "id": "lunatic:alice_margatroid",
       "name": "Alice Margatroid",
+      "factions": "",
       "race": "magician,youkai,puppeteer,former_human",
       "xp_mult": 2.0,
       "color": "gold",
@@ -113,6 +117,7 @@
     {
       "id": "lunatic:daiyousei",
       "name": "Daiyousei",
+      "factions": "",
       "race": "fairy,flower_fairy,youkai",
       "color": "green",
       "size": 0.77,
@@ -155,6 +160,7 @@
     {
       "id": "lunatic:rumia",
       "name": "Rumia",
+      "factions": "",
       "race": "youkai",
       "vanilla_hunger": true,
       "color": "red",
@@ -186,6 +192,7 @@
     {
       "id": "lunatic:cirno",
       "name": "Cirno",
+      "factions": "",
       "race": "fairy,ice_fairy,youkai",
       "color": "aqua",
       "size": 0.75,
@@ -228,6 +235,7 @@
     {
       "id": "lunatic:hong_meiling",
       "name": "Hong Meiling",
+      "factions": "",
       "race": "youkai",
       "color": "dark_green",
       "size": 0.95,
@@ -238,6 +246,7 @@
     {
       "id": "lunatic:koakuma",
       "name": "Koakuma",
+      "factions": "",
       "race": "youkai,devil,magician",
       "xp_mult": 2.0,
       "color": "red",
@@ -254,6 +263,7 @@
     {
       "id": "lunatic:patchouli_knowledge",
       "name": "Patchouli Knowledge",
+      "factions": "",
       "race": "youkai,magician",
       "xp_mult": 2.0,
       "color": "light_purple",
@@ -270,6 +280,7 @@
     {
       "id": "lunatic:izayoi_sakuya",
       "name": "Izayoi Sakuya",
+      "factions": "",
       "race": "human",
       "color": "gray",
       "size": 0.95,
@@ -280,6 +291,7 @@
     {
       "id": "lunatic:remilia_scarlet",
       "name": "Remilia Scarlet",
+      "factions": "",
       "race": "vampire,youkai",
       "color": "dark_red",
       "size": 0.8,
@@ -293,6 +305,7 @@
     {
       "id": "lunatic:flandre_scarlet",
       "name": "Flandre Scarlet",
+      "factions": "",
       "race": "vampire,youkai",
       "color": "red",
       "size": 0.8,
@@ -306,6 +319,7 @@
     {
       "id": "lunatic:letty_whiterock",
       "name": "Letty Whiterock",
+      "factions": "",
       "race": "youkai,yuki_onna",
       "color": "light_blue",
       "size": 0.92,
@@ -316,6 +330,7 @@
     {
       "id": "lunatic:chen",
       "name": "Chen",
+      "factions": "",
       "race": "youkai,nekomata,shikigami",
       "color": "green",
       "size": 0.75,
@@ -325,6 +340,7 @@
     {
       "id": "lunatic:konpaku_youmu",
       "name": "Konpaku Youmu",
+      "factions": "",
       "race": "half_phantom",
       "color": "green",
       "size": 0.85,
@@ -334,6 +350,7 @@
     {
       "id": "lunatic:saigyouji_yuyuko",
       "name": "Saigyouji Yuyuko",
+      "factions": "",
       "race": "ghost",
       "color": "light_purple",
       "size": 0.95,
@@ -344,6 +361,7 @@
     {
       "id": "lunatic:yakumo_ran",
       "name": "Yakumo Ran",
+      "factions": "",
       "race": "shikigami,youkai",
       "color": "yellow",
       "size": 1.0,
@@ -354,6 +372,7 @@
     {
       "id": "lunatic:yakumo_yukari",
       "name": "Yakumo Yukari",
+      "factions": "",
       "race": "youkai",
       "color": "#800080",
       "size": 1.0,
@@ -364,6 +383,7 @@
     {
       "id": "lunatic:wriggle_nightbug",
       "name": "Wriggle Nightbug",
+      "factions": "",
       "race": "youkai,nightbug",
       "color": "dark_green",
       "size": 0.75,
@@ -373,6 +393,7 @@
     {
       "id": "lunatic:inaba_tewi",
       "name": "Inaba Tewi",
+      "factions": "",
       "race": "earth_rabbit,youkai",
       "color": "light_purple",
       "size": 0.8,
@@ -390,6 +411,7 @@
     {
       "id": "lunatic:reisen_udongein_inaba",
       "name": "Reisen Udongein Inaba",
+      "factions": "",
       "race": "earth_rabbit,former_moon_rabbit",
       "color": "dark_purple",
       "size": 0.92,
@@ -408,6 +430,7 @@
     {
       "id": "lunatic:yagokoro_eirin",
       "name": "Yagokoro Eirin",
+      "factions": "",
       "race": "hourai_immortal",
       "hourai_immortal": true,
       "color": "dark_blue",
@@ -420,6 +443,7 @@
       "id": "lunatic:houraisan_kaguya",
       "hourai_immortal": true,
       "name": "Houraisan Kaguya",
+      "factions": "",
       "race": "hourai_immortal",
       "color": "dark_purple",
       "size": 0.9,
@@ -431,6 +455,7 @@
       "id": "lunatic:fujiwara_no_mokou",
       "hourai_immortal": true,
       "name": "Fujiwara no Mokou",
+      "factions": "",
       "race": "hourai_immortal",
       "color": "red",
       "size": 0.93,
@@ -441,6 +466,7 @@
     {
       "id": "lunatic:ibuki_suika",
       "name": "Ibuki Suika",
+      "factions": "",
       "race": "youkai,oni",
       "vanilla_hunger": true,
       "color": "gold",
@@ -463,6 +489,7 @@
     {
       "id": "lunatic:shameimaru_aya",
       "name": "Shameimaru Aya",
+      "factions": "",
       "race": "youkai,tengu,crow_tengu",
       "health": "16",
       "color": "dark_red",
@@ -494,6 +521,7 @@
     {
       "id": "lunatic:kawashiro_nitori",
       "name": "Kawashiro Nitori",
+      "factions": "",
       "race": "youkai,kappa",
       "color": "aqua",
       "size": 0.75,
@@ -503,6 +531,7 @@
     {
       "id": "lunatic:inubashiri_momiji",
       "name": "Inubashiri Momiji",
+      "factions": "",
       "race": "youkai,tengu,wolf_tengu",
       "color": "white",
       "size": 0.96,
@@ -513,6 +542,7 @@
     {
       "id": "lunatic:kochiya_sanae",
       "name": "Kochiya Sanae",
+      "factions": "",
       "race": "human,living_god,miko",
       "faith": "moriya",
       "color": "green",
@@ -531,6 +561,7 @@
     {
       "id": "lunatic:moriya_suwako",
       "name": "Moriya Suwako",
+      "factions": "",
       "race": "god,lake_mountain_god",
       "faith": "moriya",
       "color": "yellow",
@@ -539,6 +570,7 @@
     {
       "id": "lunatic:nagae_iku",
       "name": "Nagae Iku",
+      "factions": "",
       "race": "youkai",
       "color": "dark_purple",
       "size": 0.95,
@@ -549,6 +581,7 @@
     {
       "id": "lunatic:hinanawi_tenshi",
       "name": "Hinanawi Tenshi",
+      "factions": "",
       "race": "celestial",
       "color": "blue",
       "size": 0.85,
@@ -559,6 +592,7 @@
     {
       "id": "lunatic:komeiji_satori",
       "name": "Komeiji Satori",
+      "factions": "",
       "race": "satori,youkai",
       "color": "light_purple",
       "size": 0.82,
@@ -569,6 +603,7 @@
     {
       "id": "lunatic:komeiji_koishi",
       "name": "Komeiji Koishi",
+      "factions": "",
       "race": "satori,youkai",
       "color": "green",
       "size": 0.82,
@@ -595,6 +630,7 @@
     {
       "id": "lunatic:miyako_yoshika",
       "name": "Miyako Yoshika",
+      "factions": "",
       "race": "youkai,jiangshi",
       "faith": "Taoist",
       "color": "dark_blue",
@@ -605,6 +641,7 @@
     {
       "id": "lunatic:kaku_seiga",
       "name": "Kaku Seiga",
+      "factions": "",
       "race": "youkai,hermit",
       "faith": "Taoist",
       "color": "blue",
@@ -624,6 +661,7 @@
     {
       "id": "lunatic:ibaraki_kasen",
       "name": "Ibaraki Kasen",
+      "factions": "",
       "race": "youkai,oni,hermit",
       "vanilla_hunger": true,
       "color": "#ffc0cb",
@@ -636,6 +674,7 @@
     {
       "id": "lunatic:tatara_kogasa",
       "name": "Tatara Kogasa",
+      "factions": "",
       "race": "youkai,karakase_obake",
       "color": "blue",
       "size": 0.85,
@@ -644,6 +683,7 @@
     {
       "id": "lunatic:houjuu_nue",
       "name": "Houjuu Nue",
+      "factions": "",
       "race": "youkai",
       "color": "dark_red",
       "size": 0.9,
@@ -654,6 +694,7 @@
     {
       "id": "lunatic:minamitsu_murasa",
       "name": "Minamitsu Murasa",
+      "factions": "",
       "race": "ship_phantom,youkai",
       "color": "dark_blue",
       "size": 0.9,
@@ -664,6 +705,7 @@
     {
       "id": "lunatic:yorigami_shion",
       "name": "Yorigami Shion",
+      "factions": "",
       "race": "youkai,poverty_god",
       "color": "dark_blue",
       "size": 0.85,
@@ -673,6 +715,7 @@
     {
       "id": "lunatic:yorigami_joon",
       "name": "Yorigami Jo'on",
+      "factions": "",
       "race": "youkai,pestilence_god",
       "color": "gold",
       "size": 0.88,
@@ -683,6 +726,7 @@
     {
       "id": "lunatic:clownpiece",
       "name": "Clownpiece",
+      "factions": "",
       "race": "fairy,lampad_fairy,youkai",
       "color": "dark_blue",
       "size": 0.75,
@@ -706,6 +750,7 @@
     {
       "id": "lunatic:junko",
       "name": "Junko",
+      "factions": "",
       "race": "divine_spirit",
       "color": "#ffa500",
       "size": 1.0,
@@ -716,6 +761,7 @@
     {
       "id": "lunatic:kudamaki_tsukasa",
       "name": "Kudamaki Tsukasa",
+      "factions": "",
       "race": "tube_fox,youkai",
       "color": "#008080",
       "size": 0.88,

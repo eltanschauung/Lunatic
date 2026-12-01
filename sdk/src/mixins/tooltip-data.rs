@@ -19,6 +19,7 @@ pub(super) struct Catalog {
     tooltips: Tooltips,
     races: BTreeMap<String, Label>,
     faiths: BTreeMap<String, Label>,
+    factions: BTreeMap<String, Label>,
     characters: BTreeMap<String, CharacterOptions>,
 }
 
@@ -88,6 +89,8 @@ struct CharacterOptions {
     hourai_immortal: bool,
     #[serde(default = "no_faith")]
     faith: String,
+    #[serde(default)]
+    factions: String,
 }
 
 fn no_faith() -> String {
@@ -101,6 +104,7 @@ enum Part {
     Styled { text: String, color: String },
     Race { race: String },
     Faith { faith: String },
+    Faction { faction: String },
     Character { character: String, label: String },
     Spell { spell: String },
     Value { value: Value },
@@ -186,6 +190,7 @@ pub(super) fn catalog(game: &Game<'_>) -> Rc<Catalog> {
             tooltips: read(source, "tooltips").unwrap_or_default(),
             races: read(source, "race").unwrap_or_default(),
             faiths: read(source, "faith").unwrap_or_default(),
+            factions: read(source, "faction").unwrap_or_default(),
         });
         *cache = Some((source.clone(), Rc::clone(&catalog)));
         catalog
@@ -202,43 +207,74 @@ pub(super) fn acting_character<'a>(game: &'a Game<'_>) -> Option<&'a Character> 
     }
 }
 
+fn has_group(tags: &str, groups: &BTreeMap<String, Label>, required: &str) -> bool {
+    tags.split(',')
+        .map(str::trim)
+        .filter(|tag| !tag.is_empty())
+        .any(|tag| {
+            let tag = tag.to_ascii_lowercase();
+            let mut current = tag.as_str();
+            for _ in 0..=groups.len() {
+                if current.eq_ignore_ascii_case(required) {
+                    return true;
+                }
+                let Some(parent) = groups
+                    .get(current)
+                    .and_then(|label| label.parent.as_deref())
+                else {
+                    break;
+                };
+                current = parent;
+            }
+            false
+        })
+}
+
 pub(super) fn has_faith(game: &Game<'_>, faith: &str) -> bool {
     let catalog = catalog(game);
     let tags = acting_character(game)
         .and_then(|character| catalog.characters.get(&character.id))
         .map_or("none", |options| options.faith.as_str());
-    tags.split(',').any(|tag| {
-        let tag = tag.trim().to_ascii_lowercase();
-        let mut current = tag.as_str();
-        for _ in 0..=catalog.faiths.len() {
-            if current.eq_ignore_ascii_case(faith) {
-                return true;
-            }
-            let Some(parent) = catalog
-                .faiths
-                .get(current)
-                .and_then(|entry| entry.parent.as_deref())
-            else {
-                break;
-            };
-            current = parent;
-        }
-        false
-    })
+    has_group(tags, &catalog.faiths, faith)
+}
+
+/// Check a comma-separated faction ID on the acting character, including inherited factions.
+pub(super) fn has_faction(game: &Game<'_>, faction: &str) -> bool {
+    let catalog = catalog(game);
+    let tags = acting_character(game)
+        .and_then(|character| catalog.characters.get(&character.id))
+        .map_or("", |options| options.factions.as_str());
+    has_group(tags, &catalog.factions, faction)
+}
+
+fn group_label(groups: &BTreeMap<String, Label>, id: &str) -> Text {
+    groups.get(&id.to_ascii_lowercase()).map_or_else(
+        || Text::literal(id),
+        |entry| styled(&entry.name, &entry.color),
+    )
+}
+
+fn group_required(game: &mut Game<'_>, translation: &str, label: Text) -> bool {
+    use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
+    game.lunatic_notice_text(Text::translate(translation, &[label]));
+    false
 }
 
 pub(super) fn require_faith(game: &mut Game<'_>, faith: &str) -> bool {
-    use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
     if has_faith(game, faith) {
         return true;
     }
-    let catalog = catalog(game);
-    let label = catalog.faiths.get(faith).map_or_else(
-        || Text::literal(faith),
-        |entry| styled(&entry.name, &entry.color),
-    );
-    game.lunatic_notice_text(Text::translate("lunatic.faith.required", &[label]));
-    false
+    let label = group_label(&catalog(game).faiths, faith);
+    group_required(game, "lunatic.faith.required", label)
+}
+
+/// Gate an action and tell the player which faction it requires.
+pub(super) fn require_faction(game: &mut Game<'_>, faction: &str) -> bool {
+    if has_faction(game, faction) {
+        return true;
+    }
+    let label = group_label(&catalog(game).factions, faction);
+    group_required(game, "lunatic.faction.required", label)
 }
 
 pub(super) fn has_item_tooltip(game: &Game<'_>, item: &str) -> bool {
@@ -348,6 +384,7 @@ impl Part {
             Self::Styled { text, color } => styled(text, color),
             Self::Race { race } => label(catalog.races.get(race)?),
             Self::Faith { faith } => label(catalog.faiths.get(faith)?),
+            Self::Faction { faction } => group_label(&catalog.factions, faction),
             Self::Character { character, label } => {
                 let roster = &game.pack.character_catalog;
                 let entry = roster.get(roster.index(character)?)?;
