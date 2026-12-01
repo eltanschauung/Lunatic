@@ -67,7 +67,7 @@
   "entity.fairy.jump": {
     "sounds": [
       {
-        "name": "lunatic:entity/fairy/jump",
+        "name": "lunatic:danmaku/kira02",
         "attenuation_distance": 24
       }
     ]

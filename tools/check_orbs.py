@@ -74,7 +74,7 @@ def main():
         'entity/yin_yang_orb/bounce':'se_graze.ogg',
         'entity/yin_yang_orb/impact':'se_kira00.ogg',
         'entity/explosion_old':'mcl_tnt_tnt_explode.ogg',
-        'entity/fairy/jump':'se_kira02.ogg',
+        'danmaku/kira02':'se_kira02.ogg',
         'entity/fairy/cancel':'se_ophide.ogg',
     }
     events=json.loads((ROOT/'assets/lunatic/sounds.json').read_text())
