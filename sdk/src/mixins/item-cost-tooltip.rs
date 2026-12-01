@@ -7,8 +7,16 @@ fn gather_tooltip_components(
     width: f32,
     height: f32,
 ) -> Option<Vec<Element>> {
-    // The SDK text projection omits renderer-only styling such as XP outlines.
-    // Keep each original beside its projection and reuse it if the hook leaves it intact.
+    use crate::game::lunatic_tooltip_data::{MAX_WIDTH, has_item_tooltip, item_lines};
+
+    // ItemTooltip already projected these lines through the SDK before gathering.
+    // Recover Lunatic's renderer-only styles by matching the data-driven originals
+    // against their projections. Keep any lines that tooltip hooks changed.
+    let mut styled: Vec<_> = item_lines(game, &stack.item)
+        .into_iter()
+        .filter(|(text, _)| text.spans.iter().any(|span| span.style.outline_color.is_some()))
+        .filter_map(|(text, tint)| Some((text.try_into_api().ok()?, tint, text)))
+        .collect();
     let mut originals = Vec::with_capacity(lines.len());
     let mut elements = Vec::with_capacity(lines.len());
     for (text, color) in lines {
@@ -50,7 +58,6 @@ fn gather_tooltip_components(
     if cancel {
         return None;
     }
-    use crate::game::lunatic_tooltip_data::{MAX_WIDTH, has_item_tooltip};
     if has_item_tooltip(game, &stack.item) {
         let available = (width as i32 - 16).clamp(1, MAX_WIDTH);
         max_width = if max_width < 0 {
@@ -64,9 +71,14 @@ fn gather_tooltip_components(
     for element in elements {
         match element {
             TooltipElement::Text(text, color) => {
-                let text = if let Some(index) = originals
+                let matches = |(original, tint, _): &(mod_api::Text, u32, _)| {
+                    *tint == color && *original == text
+                };
+                let text = if let Some(index) = styled.iter().position(matches) {
+                    styled.remove(index).2
+                } else if let Some(index) = originals
                     .iter()
-                    .position(|(original, tint, _)| *tint == color && *original == text)
+                    .position(matches)
                 {
                     originals.remove(index).2
                 } else {

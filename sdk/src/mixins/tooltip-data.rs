@@ -57,12 +57,7 @@ impl Price {
         match *self {
             Self::Levels(value) => cost_text(game, Cost::Levels(value)),
             Self::Hunger(value) => cost_text(game, Cost::Hunger(value)),
-            Self::FractionalLevels(value) => {
-                Text::tr("horizon.magic.cost", &[]).append(Text::styled(
-                    value.to_string(),
-                    horizon_client::hud_layout::xp_level_style(game.pack.polytone_colors.xp_bar),
-                ))
-            }
+            Self::FractionalLevels(value) => xp_price(game, value),
         }
     }
 }
@@ -279,9 +274,16 @@ pub(super) fn action_xp_cost(game: &Game<'_>, item: &str, secondary: bool) -> Op
     }
 }
 
+fn xp_price(game: &Game<'_>, value: impl ToString) -> Text {
+    let mut style = horizon_client::hud_layout::xp_level_style(game.pack.polytone_colors.xp_bar);
+    // Component colors serialize as RGB. The HUD supplies an opaque ARGB tint.
+    style.color = style.color.map(|color| color & 0x00ff_ffff);
+    Text::tr("horizon.magic.cost", &[]).append(Text::styled(value.to_string(), style))
+}
+
 pub(super) fn cost_text(game: &Game<'_>, cost: Cost) -> Text {
     match cost {
-        Cost::Levels(levels) => game.xp_cost_tooltip(levels),
+        Cost::Levels(levels) => xp_price(game, levels),
         Cost::Hunger(points) => Text::tr("horizon.magic.cost", &[])
             .append(Text::literal(format!("{points} ")))
             .append(Text::styled(
