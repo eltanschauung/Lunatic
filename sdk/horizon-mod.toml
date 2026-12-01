@@ -1050,3 +1050,13 @@ bindings = [
  {name="game",ty="&Game<'_>",value="&*self"},
  {name="stack",ty="&ItemStack",value="stack"},
 ]
+
+[[native.mixin]]
+id = "magic-hidden-recipe-book-exclusion"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::recipe_book::Game::recipe_book_rect"
+helper = "src/mixins/magic-recipe-book-exclusion.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
