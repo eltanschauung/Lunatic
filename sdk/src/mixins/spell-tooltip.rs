@@ -35,7 +35,8 @@ fn draw_spell_tooltip(game: &Game<'_>, batch: &mut HudBatch, spell: &Spell) {
     if !passive {
         lines.push((cost_text(game, spell.price()), GRAY));
     }
-    let width = (batch.width - 24.0).min(188.0).max(80.0);
+    let width =
+        (batch.width - 24.0).clamp(1.0, crate::game::lunatic_tooltip_data::MAX_WIDTH as f32);
     lines.extend(
         atlas
             .font

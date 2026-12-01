@@ -10,6 +10,8 @@ use horizon_client::{
 use serde::Deserialize;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 
+pub(super) const MAX_WIDTH: i32 = 188;
+
 pub(super) const GRAY: u32 = 0xffaaaaaa;
 
 #[derive(Default)]
@@ -63,6 +65,7 @@ struct Rank {
 struct Label {
     name: String,
     color: String,
+    parent: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -188,16 +191,46 @@ pub(super) fn acting_character<'a>(game: &'a Game<'_>) -> Option<&'a Character> 
 }
 
 pub(super) fn has_faith(game: &Game<'_>, faith: &str) -> bool {
-    acting_character(game)
-        .and_then(|character| {
-            catalog(game).characters.get(&character.id).map(|options| {
-                options
-                    .faith
-                    .split(',')
-                    .any(|tag| tag.trim().eq_ignore_ascii_case(faith))
-            })
-        })
-        .unwrap_or(faith == "none")
+    let catalog = catalog(game);
+    let tags = acting_character(game)
+        .and_then(|character| catalog.characters.get(&character.id))
+        .map_or("none", |options| options.faith.as_str());
+    tags.split(',').any(|tag| {
+        let tag = tag.trim().to_ascii_lowercase();
+        let mut current = tag.as_str();
+        for _ in 0..=catalog.faiths.len() {
+            if current.eq_ignore_ascii_case(faith) {
+                return true;
+            }
+            let Some(parent) = catalog
+                .faiths
+                .get(current)
+                .and_then(|entry| entry.parent.as_deref())
+            else {
+                break;
+            };
+            current = parent;
+        }
+        false
+    })
+}
+
+pub(super) fn require_faith(game: &mut Game<'_>, faith: &str) -> bool {
+    use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
+    if has_faith(game, faith) {
+        return true;
+    }
+    let catalog = catalog(game);
+    let label = catalog.faiths.get(faith).map_or_else(
+        || Text::literal(faith),
+        |entry| styled(&entry.name, &entry.color),
+    );
+    game.lunatic_notice_text(Text::translate("lunatic.faith.required", &[label]));
+    false
+}
+
+pub(super) fn has_item_tooltip(game: &Game<'_>, item: &str) -> bool {
+    game.on("lunatic") && catalog(game).tooltips.items.contains_key(item)
 }
 
 pub(super) fn vanilla_hunger(game: &Game<'_>) -> bool {

@@ -5,7 +5,8 @@
   },
   "hakurei": {
     "name": "Hakurei",
-    "color": "#FF5555"
+    "color": "#FF5555",
+    "parent": "shintoist"
   },
   "taoist": {
     "name": "Taoist",
@@ -13,6 +14,7 @@
   },
   "moriya": {
     "name": "Moriya",
-    "color": "#55FF55"
+    "color": "#55FF55",
+    "parent": "shintoist"
   }
 }

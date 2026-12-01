@@ -301,6 +301,9 @@ impl GameLunaticRuntimeExt for Game<'_> {
         if self.held().is_none_or(|s| s.item.as_ref() != ROD) || self.spectator() {
             return;
         }
+        if !super::lunatic_tooltip_data::require_faith(self, "shintoist") {
+            return;
+        }
         let owner = self.native_acting_id();
         let world = self.lunatic_world_key();
         let counts = self.lunatic_counts();
@@ -323,7 +326,7 @@ impl GameLunaticRuntimeExt for Game<'_> {
             return;
         };
         let Some(kind) = kind else {
-            self.lunatic_notice("No Yin-Yang orbs available.");
+            self.lunatic_notice("No Yin-Yang Orbs available.");
             return;
         };
         let Some((eye, _)) = self.aim() else {

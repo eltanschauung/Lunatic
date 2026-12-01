@@ -16,6 +16,19 @@ fn finish_consuming(
         }
         if matches!(meal, Meal::Rotten) {
             adjusted.effects.clear();
+        } else if meal.raw() {
+            adjusted.effects.retain_mut(|effect| {
+                if let ConsumeEffect::ApplyEffects { effects, .. } = effect {
+                    effects.retain(|spec| {
+                        !matches!(
+                            spec.id.strip_prefix("minecraft:").unwrap_or(&spec.id),
+                            "nausea" | "hunger"
+                        )
+                    });
+                    return !effects.is_empty();
+                }
+                true
+            });
         }
         &adjusted
     } else {

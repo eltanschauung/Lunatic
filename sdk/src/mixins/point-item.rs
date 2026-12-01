@@ -5,8 +5,8 @@ use horizon_client::items::ItemStack;
 
 pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     let levels = match stack.item.as_ref() {
-        "arcadiandream:point_item" => 1,
-        "arcadiandream:max_point_item" => 9,
+        "arcadiandream:point_item" => 0.25,
+        "arcadiandream:max_point_item" => 3.0,
         _ => return false,
     };
     if !game.on("lunatic") || game.spectator() || game.magic_is_bat() {
@@ -14,10 +14,13 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     }
     if game.remote.is_none() {
         let old = game.experience.level;
-        game.experience.add_levels(levels);
+        let progress = game.experience.progress + levels;
+        let crossed = progress.floor() as i32;
+        game.experience.add_levels(crossed);
+        game.experience.progress = progress - crossed as f32;
         game.native_player_level_changed(old);
         game.consume_held();
-        let bonus = levels == 9 || game.experience.level % 5 == 0;
+        let bonus = game.experience.level / 5 > old / 5;
         let (sound, volume) = if bonus {
             ("lunatic:item.point_item.bonus", 0.5)
         } else {

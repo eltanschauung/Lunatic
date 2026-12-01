@@ -50,6 +50,15 @@ fn gather_tooltip_components(
     if cancel {
         return None;
     }
+    use crate::game::lunatic_tooltip_data::{MAX_WIDTH, has_item_tooltip};
+    if has_item_tooltip(game, &stack.item) {
+        let available = (width as i32 - 16).clamp(1, MAX_WIDTH);
+        max_width = if max_width < 0 {
+            available
+        } else {
+            max_width.min(available)
+        };
+    }
     let font = &game.gui.atlas.font;
     let mut result = Vec::new();
     for element in elements {

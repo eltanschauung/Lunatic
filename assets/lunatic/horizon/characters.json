@@ -6,7 +6,7 @@
       "spellbook_name": "Youkai Extermination",
       "name": "Hakurei Reimu",
       "race": "human,miko",
-      "faith": "Shintoist,hakurei",
+      "faith": "hakurei",
       "color": "red",
       "size": 0.9,
       "starting_items": [
@@ -517,7 +517,7 @@
       "id": "lunatic:kochiya_sanae",
       "name": "Kochiya Sanae",
       "race": "human,living_god,miko",
-      "faith": "Shintoist,moriya",
+      "faith": "moriya",
       "color": "green",
       "size": 0.9,
       "chest": "1.6",
@@ -535,7 +535,7 @@
       "id": "lunatic:moriya_suwako",
       "name": "Moriya Suwako",
       "race": "god,lake_mountain_god",
-      "faith": "Shintoist,moriya",
+      "faith": "moriya",
       "color": "yellow",
       "size": 0.68
     },
