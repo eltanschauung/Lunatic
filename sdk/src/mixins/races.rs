@@ -265,6 +265,13 @@ impl GameLunaticRacesExt for Game<'_> {
         let previous = kits.character.as_ref().or_else(|| kits.awarded.last());
         let switched = previous.is_some_and(|previous| previous != current);
         if switched {
+            let expired: Vec<_> = self.potions.effects.list.iter()
+                .filter(|effect| effect.id.starts_with("lunatic:"))
+                .filter_map(|effect| effect.registry_index)
+                .collect();
+            for index in expired {
+                self.remove_player_effects(Some(index));
+            }
             for slot in self.inventory.iter_mut().chain(self.armor.iter_mut())
                 .chain(std::iter::once(&mut self.offhand)) {
                 if slot.as_ref().is_some_and(|item| item.enchantments().iter()

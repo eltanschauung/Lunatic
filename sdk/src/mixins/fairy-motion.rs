@@ -147,6 +147,9 @@ impl PlayerMotionLunaticFairyMotionExt for PlayerMotion {
         // Exactly the status consumed by LivingEntity.calculateEffectiveGravity and
         // Player.checkFallDamage for the vanilla Slow Falling potion; no custom gravity.
         self.status.slow_falling = slowfall;
+        if self.lunatic_fairy().parasol {
+            self.velocity.y = self.velocity.y.max(-4.0 / 20.0);
+        }
     }
 }
 

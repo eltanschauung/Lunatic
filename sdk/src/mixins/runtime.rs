@@ -188,8 +188,8 @@ impl GameLunaticRuntimeExt for Game<'_> {
         }
         self.gourd_request(player,channel,data);
         if channel == super::lunatic_parasol::REQUEST {
-            if let [hand @ 0..=1, alternate @ 0..=1] = data {
-                self.lunatic_as_player(player, |game| game.lunatic_yuuka_fire(*hand, *alternate == 1));
+            if let [hand @ 0..=1, 0] = data {
+                self.lunatic_as_player(player, |game| game.lunatic_yuuka_fire(*hand, false));
             }
             return;
         }

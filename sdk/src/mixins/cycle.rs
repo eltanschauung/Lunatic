@@ -9,6 +9,16 @@ fn cycle(game: &mut crate::game::Game<'_>, stack: &ItemStack) -> std::ops::Contr
     if crate::game::lunatic_point_item::use_point(game, stack) {
         return std::ops::ControlFlow::Break(Some(true));
     }
+    use crate::game::lunatic_parasol::GameLunaticParasolFloatExt as _;
+    if game.on("lunatic") && stack.item.as_ref() == "lunatic:yuuka_parasol"
+        && let Some(hand) = game.lunatic_parasol_attack_hand(true)
+    {
+        use crate::game::lunatic_yuuka::GameLunaticYuukaExt as _;
+        if game.remote.is_none() {
+            game.lunatic_yuuka_fire(hand, true);
+        }
+        return std::ops::ControlFlow::Break(Some(true));
+    }
     let mut claimed = game.lunatic_fan_boost(stack);
     if !claimed {
         game.lunatic_cycle(stack, &mut claimed);

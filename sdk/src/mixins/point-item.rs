@@ -5,8 +5,8 @@ use horizon_client::items::ItemStack;
 
 pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     let levels = match stack.item.as_ref() {
-        "arcadiandream:point_item" => 0.25,
-        "arcadiandream:max_point_item" => 3.0,
+        "arcadiandream:power_item" => 0.25,
+        "arcadiandream:big_power_item" => 3.0,
         _ => return false,
     };
     if !game.on("lunatic") || game.spectator() || game.magic_is_bat() {
@@ -14,23 +14,31 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     }
     if game.remote.is_none() {
         let old = game.experience.level;
-        let progress = game.experience.progress + levels;
-        let crossed = progress.floor() as i32;
-        game.experience.add_levels(crossed);
-        game.experience.progress = progress - crossed as f32;
-        game.native_player_level_changed(old);
-        game.consume_held();
-        let bonus = game.experience.level / 5 > old / 5;
-        let (sound, volume) = if bonus {
-            ("lunatic:item.point_item.bonus", 0.5)
+        let (sound, volume) = if old >= 15 {
+            ("lunatic:item.point_item.capped", 0.5)
         } else {
-            ("lunatic:item.point_item.use", 0.3)
+            change_levels(game, levels);
+            game.consume_held();
+            game.swing_arm();
+            if game.experience.level / 5 > old / 5 {
+                ("lunatic:item.point_item.bonus", 0.5)
+            } else {
+                ("lunatic:item.point_item.use", 0.3)
+            }
         };
         let id = game.native_acting_id();
         if let Some(player) = game.player(id) {
             game.player_play_sound(player, sound, mod_api::SoundSource::Master, volume, 1.0);
         }
-        game.swing_arm();
     }
     true
+}
+
+pub(super) fn change_levels(game: &mut Game<'_>, delta: f32) {
+    let old = game.experience.level;
+    let progress = game.experience.progress + delta;
+    let crossed = (progress + 1e-6).floor() as i32;
+    game.experience.add_levels(crossed);
+    game.experience.progress = (progress - crossed as f32).max(0.0);
+    game.native_player_level_changed(old);
 }

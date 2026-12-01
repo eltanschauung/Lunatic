@@ -442,54 +442,6 @@ target="horizon_client::game::mace::Game::weapon_hit"
 helper="src/mixins/punch-effects.rs"
 bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},{name="index",ty="usize",value="index"}]
 
-[[native.module]]
-id="parasol-enchantment"
-file="crates/horizon-items/src/item_data.rs"
-name="lunatic_parasol"
-source="src/mixins/parasol.rs"
-visibility="pub"
-
-[[native.mixin]]
-id="parasol-tidy"
-kind="HEAD"
-target="horizon_items::item_data::ItemStack::tidy"
-helper="src/mixins/parasol-mutation.rs"
-bindings=[{name="stack",ty="&mut ItemStack",value="&mut *self"}]
-
-[[native.mixin]]
-id="parasol-enchant"
-kind="HEAD"
-cancellable=true
-target="horizon_items::item_data::ItemStack::enchant"
-helper="src/mixins/parasol-enchant.rs"
-bindings=[{name="stack",ty="&mut ItemStack",value="&mut *self"},{name="id",ty="&str",value="id"}]
-
-[[native.mixin]]
-id="parasol-nbt"
-kind="HEAD"
-cancellable=true
-target="horizon_items::item_nbt::item_from_nbt"
-helper="src/mixins/parasol-nbt.rs"
-bindings=[{name="tag",ty="&Tag",value="tag"}]
-
-[[native.mixin]]
-id="parasol-command"
-kind="MODIFY_VARIABLE"
-variable={name="stack",ordinal=0,at="STORE"}
-ordinal=0
-require=1
-target="horizon_client::game::commands::items::Game::command_item_stack"
-helper="src/mixins/parasol-command.rs"
-bindings=[{name="value",ty="ItemStack",value="$value"}]
-
-[[native.mixin]]
-id="parasol-grindstone"
-kind="HEAD"
-cancellable=true
-target="horizon_client_lib::stations::grindstone_result"
-helper="src/mixins/parasol-grindstone.rs"
-bindings=[{name="input",ty="Option<&ItemStack>",value="input"},{name="additional",ty="Option<&ItemStack>",value="additional"}]
-
 [[native.mixin]]
 id="parasol-inventory"
 kind="HEAD"
@@ -516,20 +468,6 @@ id="parasol-float"
 file="crates/horizon-client/src/game.rs"
 name="lunatic_parasol"
 source="src/mixins/parasol-float.rs"
-
-[[native.mixin]]
-id="parasol-press"
-kind="HEAD"
-target="horizon_client::game::native_hooks::input_key::Game::native_input_key"
-helper="src/mixins/parasol-key.rs"
-bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},{name="key",ty="&str",value="key"},{name="action",ty="mod_api::KeyAction",value="action"}]
-
-[[native.mixin]]
-id="parasol-use-repeat"
-kind="HEAD"
-target="horizon_client::game::native_hooks::interaction::Game::native_interaction_key_mapping_triggered"
-helper="src/mixins/parasol-use.rs"
-bindings=[{name="game",ty="&crate::game::Game<'_>",value="&*self"},{name="key",ty="InteractionKey",value="key"},{name="swing",ty="&mut bool",value="&mut *swing_hand"},{name="canceled",ty="&mut bool",value="&mut *canceled"}]
 
 [[native.mixin]]
 id="custom-default-heart-icons"
@@ -823,12 +761,6 @@ file = "crates/horizon-client/src/game.rs"
 name = "lunatic_parasol_item"
 source = "src/mixins/parasol.rs"
 
-[[native.module]]
-id = "stations-parasol"
-file = "crates/horizon-client/src/stations.rs"
-name = "lunatic_parasol_item"
-source = "src/mixins/parasol.rs"
-
 [[native.mixin]]
 id = "character-locator-colors"
 kind = "HEAD"
@@ -1103,4 +1035,18 @@ bindings = [
  {name="batch",ty="&mut HudBatch",value="&mut *batch"},
  {name="origin",ty="(f32, f32)",value="origin"},
  {name="image_width",ty="i32",value="image_width"},
+]
+
+[[native.mixin]]
+id = "soulbound-tooltip-last"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::stations::Game::build_stack_tooltip_lines"
+selector = "e.tooltip(stack.enchantments())"
+ordinal = 0
+require = 1
+helper = "src/mixins/tooltip-enchant-order.rs"
+bindings = [
+ {name="lines",ty="Vec<(String,bool)>",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"},
+ {name="stack",ty="&ItemStack",value="stack"},
 ]

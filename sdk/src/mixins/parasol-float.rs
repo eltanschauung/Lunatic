@@ -5,6 +5,7 @@ use crate::game::lunatic_fairy_motion::PlayerMotionLunaticFairyMotionExt as _;
 use super::{Game, lunatic_weapons::YUUKA_PARASOL};
 pub(super) const REQUEST: &str = "lunatic:parasol_fire";
 pub(super) const STATE: &str = "lunatic:parasol_state";
+const EFFECT: &str = "lunatic:parasol_slow_fall";
 pub(super) const FALL_DISTANCE: f64 = 2.0;
 const ITEM: &str = YUUKA_PARASOL.item;
 
@@ -35,18 +36,6 @@ impl GameLunaticParasolFloatExt for Game<'_> {
             return None;
         }
         self.lunatic_action_allowed(YUUKA_PARASOL.attack(alternate)).then_some(hand)
-    }
-
-     fn lunatic_parasol_key(&mut self, key: &str, pressed: bool) {
-        if pressed
-            && self
-                .settings
-                .keys
-                .mappings_for(key)
-                .any(|mapping| mapping == "key.use")
-        {
-            self.lunatic_parasol_input(true);
-        }
     }
 
      fn lunatic_parasol_input(&mut self, alternate: bool) -> bool {
@@ -91,10 +80,21 @@ impl GameLunaticParasolFloatExt for Game<'_> {
             && !player.is_in_lava()
             && !player.health.dead_or_dying()
             && (was_active || (player.velocity.y < 0.0 && player.fall_distance > FALL_DISTANCE));
+        let at = player.position;
+        let showing = self.potions.effects.get(EFFECT).is_some();
+        if active != showing {
+            if active {
+                let mut effect = horizon_client::effects::EffectInstance::new(EFFECT, -1, 0);
+                effect.show_icon = true;
+                self.add_player_effect(effect);
+            } else if let Some(index) = self.potions.effects.get(EFFECT).and_then(|effect| effect.registry_index) {
+                self.remove_player_effects(Some(index));
+            }
+        }
         if active != was_active {
+            let Some(player) = self.player.as_mut() else { return };
             player.lunatic_parasol_set(active);
             if active && let Some(hand) = hand {
-                let at = player.position;
                 self.lunatic_wear_weapon(&YUUKA_PARASOL, YUUKA_PARASOL.passive, hand == 1);
                 self.lunatic_action_sound(YUUKA_PARASOL.passive, at);
             }
@@ -119,7 +119,6 @@ impl GameLunaticParasolFloatExt for Game<'_> {
 pub trait GameLunaticParasolFloatExt {
     fn lunatic_parasol_hand(&self) -> Option<u8>;
     fn lunatic_parasol_attack_hand(&self, alternate: bool) -> Option<u8>;
-    fn lunatic_parasol_key(&mut self, key: &str, pressed: bool);
     fn lunatic_parasol_input(&mut self, alternate: bool) -> bool;
     fn lunatic_parasol_tick(&mut self);
     fn lunatic_receive_parasol(&mut self, channel: &str, data: &[u8]);

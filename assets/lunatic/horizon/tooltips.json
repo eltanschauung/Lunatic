@@ -1,7 +1,7 @@
 {
   "items": {
     "lunatic:purification_rod": {
-      "lines": [
+      "primary": [
         [
           "Primary fire as ",
           {
@@ -12,14 +12,16 @@
             "value": "rod_volley"
           },
           " Yin-Yang Orbs. Requires Yin-Yang Orbs as ammunition."
-        ],
+        ]
+      ],
+      "secondary": [
         [
           "Secondary fire: Change ammo type based on Yin-Yang Orbs possessed."
         ]
       ]
     },
     "lunatic:ibuki_gourd": {
-      "lines": [
+      "primary": [
         [
           "Primary fire for ",
           {
@@ -34,9 +36,11 @@
             "value": "gourd_cooldown"
           },
           "s"
-        ],
+        ]
+      ],
+      "secondary": [
         [
-          "Alt fire: Get drunk. For ",
+          "Secondary fire: Get drunk. For ",
           {
             "race": "oni"
           },
@@ -61,7 +65,7 @@
       ]
     },
     "lunatic:yuuka_parasol": {
-      "lines": [
+      "primary": [
         [
           "Primary fire as ",
           {
@@ -77,9 +81,11 @@
             "value": "parasol_primary_range"
           },
           " blocks."
-        ],
+        ]
+      ],
+      "secondary": [
         [
-          "Alt fire as ",
+          "Secondary fire as ",
           {
             "character": "lunatic:kazami_yuuka",
             "label": "Yuuka"
@@ -89,44 +95,46 @@
             "value": "parasol_alternate_damage"
           },
           " damage."
-        ],
+        ]
+      ],
+      "passive": [
         [
-          {
-            "text": "Passive",
-            "color": "#FFAA00"
-          },
-          ": When falling more than ",
+          "When falling more than ",
           {
             "value": "parasol_fall_distance"
           },
           " blocks while holding the parasol, activate slow fall."
         ]
-      ]
+      ],
+      "primary_cost": {
+        "fractional_levels": 0.4
+      },
+      "secondary_cost": {
+        "fractional_levels": 0.25
+      }
     },
     "lunatic:koishi_knife": {
-      "lines": [
+      "description": [
         [
           "Stone sword damage, swing cooldown is 50% lower, 25% chance to make enemies bleed."
         ]
       ]
     },
     "lunatic:koishi_phone": {
-      "lines": [
+      "description": [
         [
           "Keep this in your hotbar or offhand to gain All-talk and broadcast voice chat to everyone."
         ]
       ]
     },
     "lunatic:wall_passing_chisel": {
-      "lines": [
+      "cost": {
+        "levels": 1
+      },
+      "slot": "Head",
+      "secondary": [
         [
-          {
-            "text": "Slot: Head",
-            "color": "#FF5555"
-          }
-        ],
-        [
-          "Alt fire as ",
+          "Secondary fire as ",
           {
             "faith": "taoist"
           },
@@ -137,24 +145,19 @@
           " blocks through a wall."
         ],
         [
-          {
-            "cost": true
-          }
-        ],
-        [
-          "Alt fire as other: Travel up to ",
+          "Secondary fire as other: Travel up to ",
           {
             "value": "chisel_other_range"
           },
           " blocks through a wall and take some damage."
         ]
-      ],
-      "cost": {
-        "levels": 1
-      }
+      ]
     },
     "lunatic:magic_broom_manual": {
-      "lines": [
+      "cost": {
+        "levels": 10
+      },
+      "description": [
         [
           "Consume to increase ",
           {
@@ -165,16 +168,8 @@
             "text": "1",
             "color": "#7F3FCC"
           }
-        ],
-        [
-          {
-            "cost": true
-          }
         ]
-      ],
-      "cost": {
-        "levels": 10
-      }
+      ]
     }
   },
   "spells": {

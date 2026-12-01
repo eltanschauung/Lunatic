@@ -30,9 +30,18 @@ struct Tooltips {
 
 #[derive(Deserialize)]
 struct ItemTooltip {
+    slot: Option<String>,
     #[serde(default)]
-    lines: Vec<Vec<Part>>,
+    primary: Vec<Vec<Part>>,
+    primary_cost: Option<Price>,
+    #[serde(default)]
+    secondary: Vec<Vec<Part>>,
+    secondary_cost: Option<Price>,
+    #[serde(default)]
+    description: Vec<Vec<Part>>,
     cost: Option<Price>,
+    #[serde(default)]
+    passive: Vec<Vec<Part>>,
 }
 
 #[derive(Deserialize)]
@@ -40,13 +49,20 @@ struct ItemTooltip {
 enum Price {
     Levels(i32),
     Hunger(i32),
+    FractionalLevels(f32),
 }
 
 impl Price {
-    fn cost(&self) -> Cost {
+    fn render(&self, game: &Game<'_>) -> Text {
         match *self {
-            Self::Levels(value) => Cost::Levels(value),
-            Self::Hunger(value) => Cost::Hunger(value),
+            Self::Levels(value) => cost_text(game, Cost::Levels(value)),
+            Self::Hunger(value) => cost_text(game, Cost::Hunger(value)),
+            Self::FractionalLevels(value) => {
+                Text::tr("horizon.magic.cost", &[]).append(Text::styled(
+                    value.to_string(),
+                    horizon_client::hud_layout::xp_level_style(game.pack.polytone_colors.xp_bar),
+                ))
+            }
         }
     }
 }
@@ -91,7 +107,6 @@ enum Part {
     Character { character: String, label: String },
     Spell { spell: String },
     Value { value: Value },
-    Cost { cost: bool },
 }
 
 #[derive(Deserialize)]
@@ -243,15 +258,23 @@ pub(super) fn vanilla_hunger(game: &Game<'_>) -> bool {
 }
 
 pub(super) fn item_xp_cost(game: &Game<'_>, item: &str) -> Option<i32> {
-    match catalog(game)
-        .tooltips
-        .items
-        .get(item)?
-        .cost
-        .as_ref()?
-        .cost()
-    {
-        Cost::Levels(levels) if levels > 0 => Some(levels),
+    match catalog(game).tooltips.items.get(item)?.cost.as_ref()? {
+        Price::Levels(levels) if *levels > 0 => Some(*levels),
+        _ => None,
+    }
+}
+
+pub(super) fn action_xp_cost(game: &Game<'_>, item: &str, secondary: bool) -> Option<f32> {
+    let catalog = catalog(game);
+    let item = catalog.tooltips.items.get(item)?;
+    let price = if secondary {
+        &item.secondary_cost
+    } else {
+        &item.primary_cost
+    };
+    match price.as_ref()? {
+        Price::FractionalLevels(value) if value.is_finite() && *value >= 0.0 => Some(*value),
+        Price::Levels(value) if *value >= 0 => Some(*value as f32),
         _ => None,
     }
 }
@@ -284,7 +307,7 @@ fn styled(text: &str, color: &str) -> Text {
 }
 
 impl Part {
-    fn render(&self, game: &Game<'_>, catalog: &Catalog, tooltip: &ItemTooltip) -> Option<Text> {
+    fn render(&self, game: &Game<'_>, catalog: &Catalog) -> Option<Text> {
         let label = |entry: &Label| styled(&entry.name, &entry.color);
         Some(match self {
             Self::Literal(text) => Text::literal(text),
@@ -302,8 +325,6 @@ impl Part {
                 Text::colored(&spell.name, spell.color)
             }
             Self::Value { value } => Text::literal(value.number().to_string()),
-            Self::Cost { cost: true } => cost_text(game, tooltip.cost.as_ref()?.cost()),
-            Self::Cost { cost: false } => return None,
         })
     }
 }
@@ -316,16 +337,34 @@ pub(super) fn item_lines(game: &Game<'_>, item: &str) -> Vec<(Text, u32)> {
     let Some(tooltip) = catalog.tooltips.items.get(item) else {
         return Vec::new();
     };
-    tooltip
-        .lines
-        .iter()
-        .filter_map(|line| {
-            line.iter()
-                .map(|part| part.render(game, &catalog, tooltip))
-                .try_fold(Text::empty(), |text, part| Some(text.append(part?)))
-                .map(|text| (text, GRAY))
-        })
-        .collect()
+    let render = |lines: &[Vec<Part>], prefix: &Text| {
+        lines
+            .iter()
+            .filter_map(|line| {
+                line.iter()
+                    .map(|part| part.render(game, &catalog))
+                    .try_fold(prefix.clone(), |text, part| Some(text.append(part?)))
+                    .map(|text| (text, GRAY))
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut lines = Vec::new();
+    if let Some(slot) = &tooltip.slot {
+        lines.push((Text::literal(format!("Slot: {slot}")), GRAY));
+    }
+    for (action, cost) in [
+        (&tooltip.primary, &tooltip.primary_cost),
+        (&tooltip.secondary, &tooltip.secondary_cost),
+        (&tooltip.description, &tooltip.cost),
+    ] {
+        lines.extend(render(action, &Text::empty()));
+        if let Some(cost) = cost {
+            lines.push((cost.render(game), GRAY));
+        }
+    }
+    let passive = Text::colored("Passive", 0xffaa00).append(Text::literal(": "));
+    lines.extend(render(&tooltip.passive, &passive));
+    lines
 }
 
 pub(super) fn ranked_description(game: &Game<'_>, spell: &str, level: u8) -> Option<String> {
