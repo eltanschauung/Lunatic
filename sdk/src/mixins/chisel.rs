@@ -210,6 +210,29 @@ impl Chisel for Game<'_> {
     }
 }
 
+pub(super) fn handle_head_request(game: &mut Game<'_>, uuid: u128) {
+    let Some(level) = game.player(uuid).and_then(|player| player.level(game)) else {
+        return;
+    };
+    let dimension = super::Dim::from_id(level.dimension_id());
+    // Custom payloads can arrive while a different level is being ticked.
+    // The server raycast and the trail must both use the player's level.
+    let previous = if dimension != game.dim {
+        let Some(previous) = game.enter_command_level(dimension) else {
+            return;
+        };
+        Some(previous)
+    } else {
+        None
+    };
+    game.lunatic_as_player(uuid, |game| {
+        game.head_chisel(false);
+    });
+    if let Some(previous) = previous {
+        game.enter_command_level(previous);
+    }
+}
+
 struct HeadClick {
     world: u64,
     dimension: &'static str,

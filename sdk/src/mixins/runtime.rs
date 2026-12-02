@@ -181,9 +181,9 @@ impl GameLunaticRuntimeExt for Game<'_> {
         self.lunatic_notice_text(ammo_notice(selected));
     }
      fn lunatic_message(&mut self, player: u128, channel: &str, data: &[u8]) {
-        use super::lunatic_chisel::{Chisel as _, REQUEST};
+        use super::lunatic_chisel::{REQUEST, handle_head_request};
         if channel == REQUEST && data.is_empty() {
-            self.lunatic_as_player(player, |game| { game.head_chisel(false); });
+            handle_head_request(self, player);
             return;
         }
         self.gourd_request(player,channel,data);
