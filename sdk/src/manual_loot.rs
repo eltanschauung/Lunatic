@@ -9,18 +9,20 @@ const HOUSES: [&str; 2] = [
 ];
 
 pub fn extend(id: &str, table: &mut Value) {
-    let base_percent: u32 = match id {
-        DUNGEON => 9,
-        "minecraft:chests/desert_pyramid" | "minecraft:chests/shipwreck_treasure" => 6,
-        "minecraft:chests/stronghold_library" => 14,
-        "minecraft:chests/woodland_mansion" | "arcadiandream:chests/abandoned_shrine_supply" => 7,
-        "minecraft:chests/pillager_outpost" => 8,
-        "minecraft:chests/end_city_treasure" => 10,
-        "arcadiandream:chests/abandoned_shrine_treasure" => 12,
-        id if HOUSES.contains(&id) => 18,
+    // A manual is slightly more common than a golden apple in the vanilla
+    // chests that contain both, with better odds at specialist locations.
+    let percent = match id {
+        DUNGEON | "arcadiandream:chests/abandoned_shrine_supply" => 22,
+        "minecraft:chests/shipwreck_treasure" => 21,
+        "minecraft:chests/pillager_outpost" => 23,
+        "minecraft:chests/desert_pyramid" => 24,
+        "minecraft:chests/end_city_treasure" => 25,
+        "arcadiandream:chests/abandoned_shrine_treasure" => 26,
+        "minecraft:chests/stronghold_library" | "minecraft:chests/woodland_mansion" => 28,
+        id if HOUSES.contains(&id) => 30,
         _ => return,
     };
-    let chance = f64::from((base_percent * 33 / 100).max(1)) / 100.0;
+    let chance = f64::from(percent) / 100.0;
     let Some(table) = table.as_object_mut() else {
         return;
     };
@@ -55,7 +57,7 @@ pub fn extend(id: &str, table: &mut Value) {
     }
     pools.push(json!({
         "rolls": 1,
-        "conditions": [{ "type": "minecraft:random_chance", "chance": chance }],
+        "condition": { "type": "minecraft:random_chance", "chance": chance },
         "entries": [{ "type": "minecraft:item", "name": MANUAL }]
     }));
 }
