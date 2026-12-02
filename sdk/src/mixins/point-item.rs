@@ -18,7 +18,6 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
         let taper = ((current - 15.0) / 15.0).clamp(0.0, 1.0);
         change_levels(game, levels * (1.0 - 0.66 * taper));
         game.consume_held();
-        game.swing_arm();
         let (sound, volume) = if game.experience.level / 5 > old / 5 {
             ("lunatic:item.point_item.bonus", 0.5)
         } else {
@@ -29,6 +28,7 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
             game.player_play_sound(player, sound, mod_api::SoundSource::Master, volume, 1.0);
         }
     }
+    game.heights.item_used(game.hand);
     true
 }
 
