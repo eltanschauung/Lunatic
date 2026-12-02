@@ -14,17 +14,15 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     }
     if game.remote.is_none() {
         let old = game.experience.level;
-        let (sound, volume) = if old >= 15 {
-            ("lunatic:item.point_item.capped", 0.5)
+        let current = old as f32 + game.experience.progress;
+        let taper = ((current - 15.0) / 15.0).clamp(0.0, 1.0);
+        change_levels(game, levels * (1.0 - 0.66 * taper));
+        game.consume_held();
+        game.swing_arm();
+        let (sound, volume) = if game.experience.level / 5 > old / 5 {
+            ("lunatic:item.point_item.bonus", 0.5)
         } else {
-            change_levels(game, levels);
-            game.consume_held();
-            game.swing_arm();
-            if game.experience.level / 5 > old / 5 {
-                ("lunatic:item.point_item.bonus", 0.5)
-            } else {
-                ("lunatic:item.point_item.use", 0.3)
-            }
+            ("lunatic:item.point_item.use", 0.3)
         };
         let id = game.native_acting_id();
         if let Some(player) = game.player(id) {
