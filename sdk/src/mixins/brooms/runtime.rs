@@ -93,7 +93,7 @@ pub(in crate::game) fn use_bench_broom(game: &mut Game<'_>, index: usize) -> boo
     let mut stack = broom_stack(broom);
     let max = game.items().stack_max_damage(&stack);
     let Some((damage, percent)) = repair(stack.damage, max, mastery) else {
-        game.broom_notice("Broom Repair: 100%/100%");
+        game.broom_notice("Broom Repair: 100/100");
         return true;
     };
     let at = broom.center();
@@ -118,7 +118,7 @@ pub(in crate::game) fn use_bench_broom(game: &mut Game<'_>, index: usize) -> boo
         randomization: 0,
     });
     game.broom_sound(at, sound, 1.05);
-    game.broom_notice(&format!("Broom Repair: {percent}%/100%"));
+    game.broom_notice(&format!("Broom Repair: {percent}/100"));
     game.swing_arm();
     true
 }
