@@ -1,3 +1,4 @@
+pub mod broom_move;
 pub mod passive_spells;
 pub mod item_effects;
 mod manual_loot;
@@ -99,6 +100,19 @@ impl Lunatic {
 
 #[mod_api::horizon_mod]
 impl Hooks for Lunatic {
+    fn entity_move(
+        &self,
+        _: &dyn LoopContext,
+        event: &mut mod_api::EntityMoveEvent<'_>,
+    ) -> mod_api::Flow {
+        if event.kind.starts_with("horizon_magic_brooms:")
+            && event.cause == mod_api::MoveCause::SelfMovement
+        {
+            broom_move::modify_delta(event.entity, event.delta);
+        }
+        mod_api::Flow::Continue
+    }
+
     fn player_clone(&self, host: &mut dyn ServerHost, event: &mut PlayerCloneEvent<'_>) {
         if event.was_death
             && let Some(experience) = event.original.experience(host)

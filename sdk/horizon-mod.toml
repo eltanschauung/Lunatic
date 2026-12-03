@@ -1069,3 +1069,94 @@ bindings = [
     { name = "stack", ty = "Option<&ItemStack>", value = "stack" },
     { name = "can_eat", ty = "&mut Option<bool>", value = "&mut *can_eat" },
 ]
+
+[[native.module]]
+id = "broom-rules"
+file = "crates/horizon-client/src/game/items/magic_brooms.rs"
+name = "broom_sdk_rules"
+source = "src/mixins/brooms/rules.rs"
+
+[[native.module]]
+id = "broom-runtime"
+file = "crates/horizon-client/src/game/items/magic_brooms.rs"
+name = "broom_sdk"
+source = "src/mixins/brooms/runtime.rs"
+
+[[native.mixin]]
+id = "broom-bench-block-use"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::magic_brooms::Game::use_broom_station"
+helper = "src/mixins/brooms/bench-block.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "hit", ty = "&Hit", value = "hit" },
+]
+
+[[native.mixin]]
+id = "broom-bench-entity-use"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::magic_brooms::Game::interact_magic_broom"
+helper = "src/mixins/brooms/bench-entity.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "index", ty = "usize", value = "index" },
+]
+
+[[native.mixin]]
+id = "broom-hover-input"
+kind = "BEFORE_CALL"
+target = "horizon_client::game::mounts::Game::tick_mount_riding"
+selector = "self.magic_broom_passives"
+require = 1
+ordinal = 0
+helper = "src/mixins/brooms/hover-input.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "keys", ty = "Keys", value = "keys" },
+]
+
+[[native.mixin]]
+id = "broom-reset-hover-on-mount"
+kind = "HEAD"
+target = "horizon_client::game::boarding::Game::start_riding"
+helper = "src/mixins/brooms/mount.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "vehicle", ty = "u32", value = "vehicle" },
+]
+
+[[native.mixin]]
+id = "broom-tick-listener"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game::native_entity_tick_listened"
+helper = "src/mixins/brooms/tick-listener.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "listened", ty = "&mut bool", value = "&mut *listened" },
+]
+
+[[native.mixin]]
+id = "broom-tick-pre"
+kind = "RETURN"
+target = "horizon_client::game::native_hooks::base::Game::native_entity_tick_pre"
+helper = "src/mixins/brooms/tick-pre.rs"
+bindings = [
+    { name = "_value", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "entity", ty = "u32", value = "entity" },
+    { name = "kind", ty = "&str", value = "kind" },
+    { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[native.mixin]]
+id = "broom-tick-post"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game::native_entity_tick_post"
+helper = "src/mixins/brooms/tick-post.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "entity", ty = "u32", value = "entity" },
+    { name = "kind", ty = "&str", value = "kind" },
+]
