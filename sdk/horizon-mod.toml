@@ -1239,3 +1239,13 @@ bindings = [
   { name = "view", ty = "&mod_api::WorldRenderView", value = "view" },
   { name = "draw", ty = "&mut horizon_client::world_geometry::WorldGeometry", value = "draw" },
 ]
+
+[[native.mixin]]
+id = "skip-craft-result-split-feedback"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::menu_clicks::Game::split_click"
+helper = "src/mixins/craft-result-split-feedback.rs"
+bindings = [
+  { name = "ops", ty = "&[(Option<usize>, i32, horizon_client::menu::Input)]", value = "ops" },
+]
