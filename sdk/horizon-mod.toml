@@ -1222,11 +1222,12 @@ bindings = [{ name = "content", ty = "horizon_client::text::Text", value = "$val
 id = "mods-search-text-routing"
 kind = "HEAD"
 cancellable = true
-target = "horizon_client::game::control::Game::type_chars_into_screen"
+target = "horizon_client::game::agent::Game::agent_command"
 helper = "src/mixins/mods-search-text.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "self" },
-  { name = "text", ty = "&str", value = "text" },
+  { name = "words", ty = "&[&str]", value = "words" },
+  { name = "line", ty = "&str", value = "line" },
 ]
 
 [[native.mixin]]
