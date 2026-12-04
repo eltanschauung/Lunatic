@@ -52,8 +52,14 @@ fn end_portal_view(
         for axis in 0..3 {
             let u = (axis + 1) % 3;
             let v = (axis + 2) % 3;
-            let positive = view.camera[axis] > origin[axis] + 0.5;
-            let face = if positive { 0.999 } else { 0.001 };
+            let camera = view.camera[axis] - origin[axis];
+            if (0.0..=1.0).contains(&camera) {
+                continue;
+            }
+            let positive = camera > 1.0;
+            // The base planes meet exactly at the edges. Only the stars
+            // sit off the surface, to avoid depth fighting.
+            let face = if positive { 1.0 } else { 0.0 };
             let quad = |a, b, size, layer, color| {
                 let mut corners = [(a, b), (a + size, b), (a + size, b + size), (a, b + size)]
                     .map(|(a, b)| {
