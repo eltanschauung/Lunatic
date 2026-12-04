@@ -1195,3 +1195,47 @@ bindings = [
   {name="initialized",ty="bool",value="$value"},
   {name="guest",ty="&mut horizon_client::lan::guest::Guest",value="&mut *guest"},
 ]
+
+[[native.mixin]]
+id = "chat-url-add-signed"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::remote::Game::signed_chat_line"
+selector = "self.ui.chat.add_signed"
+ordinal = 0
+require = 1
+argument = 1
+helper = "src/mixins/chat-url.rs"
+bindings = [{ name = "content", ty = "horizon_client::text::Text", value = "$value" }]
+
+[[native.mixin]]
+id = "chat-url-add"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::remote::Game::signed_chat_line"
+selector = "self.ui.chat.add"
+ordinal = 0
+require = 1
+argument = 1
+helper = "src/mixins/chat-url.rs"
+bindings = [{ name = "content", ty = "horizon_client::text::Text", value = "$value" }]
+
+[[native.mixin]]
+id = "mods-search-text-routing"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::control::Game::type_chars_into_screen"
+helper = "src/mixins/mods-search-text.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "self" },
+  { name = "text", ty = "&str", value = "text" },
+]
+
+[[native.mixin]]
+id = "end-portal-visibility"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::submit_custom_geometry::Game::native_submit_custom_geometry"
+helper = "src/mixins/end-portal-view.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+  { name = "view", ty = "&mod_api::WorldRenderView", value = "view" },
+  { name = "draw", ty = "&mut horizon_client::world_geometry::WorldGeometry", value = "draw" },
+]
