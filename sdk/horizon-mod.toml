@@ -1283,3 +1283,22 @@ bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "self" },
   { name = "text", ty = "Option<&str>", value = "text" },
 ]
+
+[[native.mixin]]
+id = "end-gateway-pearl-ticket"
+kind = "HEAD"
+target = "horizon_client::game::end::Game::keep_gateway_destinations"
+helper = "src/mixins/end-gateway-pearl-ticket.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "end-gateway-player-entry"
+kind = "RETURN"
+target = "horizon_client::game::end::Game::inside_end_portals"
+helper = "src/mixins/end-gateway-player-entry.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "self" },
+  { name = "position", ty = "Vec3", value = "position" },
+  { name = "height", ty = "f64", value = "height" },
+  { name = "found", ty = "(bool, Option<[i32; 3]>)", value = "$value" },
+]
