@@ -1,9 +1,9 @@
-fn scale_guest_seat(value: (), game: &mut Game<'_>, conn: u32) {
+fn scale_guest_seat(game: &mut Game<'_>, conn: u32) {
     let Some(guest) = game.lan.as_ref().and_then(|host| host.hub.guest(conn)) else {
-        return value;
+        return;
     };
     let Some(vehicle) = guest.vehicle else {
-        return value;
+        return;
     };
 
     let seat = game
@@ -13,7 +13,7 @@ fn scale_guest_seat(value: (), game: &mut Game<'_>, conn: u32) {
         .map(|c| c.seat());
 
     let Some(seat) = seat else {
-        return value;
+        return;
     };
     let scale = guest.motion.as_ref().map_or(1.0, |motion| motion.scale);
     let offset = 0.6 * (1.0 - f64::from(scale));
@@ -22,5 +22,4 @@ fn scale_guest_seat(value: (), game: &mut Game<'_>, conn: u32) {
     {
         host.hub.update_guest(conn, |guest| guest.position[1] = seat.y + offset);
     }
-    value
 }
