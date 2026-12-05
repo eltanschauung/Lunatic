@@ -21,7 +21,7 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
         let (sound, volume) = if game.experience.level / 5 > old / 5 {
             ("lunatic:item.point_item.bonus", 0.5)
         } else {
-            ("lunatic:item.point_item.use", 0.3)
+            ("lunatic:item.point_item.use", 0.25)
         };
         let id = game.native_acting_id();
         if let Some(player) = game.player(id) {
