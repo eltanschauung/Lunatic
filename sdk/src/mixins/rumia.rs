@@ -87,7 +87,7 @@ impl Meal {
         let time = game.world.day_time.rem_euclid(24000);
         if game.world.shape.sky_light && time >= 13000 {
             let new = game.potions.effects.get(VISION).is_none();
-            let mut effect = EffectInstance::new(VISION, (24000 - time) as i32, 0);
+            let mut effect = EffectInstance::new(VISION, -1, 0);
             effect.show_icon = true;
             game.add_player_effect(effect);
             if new {
