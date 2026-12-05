@@ -1302,3 +1302,77 @@ bindings = [
   { name = "height", ty = "f64", value = "height" },
   { name = "found", ty = "(bool, Option<[i32; 3]>)", value = "$value" },
 ]
+
+[[native.mixin]]
+id = "board-scaled-display-seat"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::seats::Game::board_seat"
+selector = "seat.player_seat()"
+ordinal = 0
+require = 1
+helper = "src/mixins/scaled-seat.rs"
+bindings = [
+    { name = "at", ty = "horizon_core::geometry::Vec3", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "tick-scaled-display-seat"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::seats::Game::tick_seat_riding"
+selector = "seat.player_seat()"
+ordinal = 0
+require = 1
+helper = "src/mixins/scaled-seat.rs"
+bindings = [
+    { name = "at", ty = "horizon_core::geometry::Vec3", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "tick-scaled-cushion"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::cushions::Game::tick_cushion_riding"
+selector = "c.seat()"
+ordinal = 0
+require = 1
+helper = "src/mixins/scaled-seat.rs"
+bindings = [
+    { name = "at", ty = "horizon_core::geometry::Vec3", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "predict-scaled-cushion"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::remote_vehicles::Game::remote_ride"
+selector = "c.seat()"
+ordinal = 0
+require = 1
+helper = "src/mixins/scaled-seat.rs"
+bindings = [
+    { name = "at", ty = "horizon_core::geometry::Vec3", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "scaled-guest-boarded"
+kind = "RETURN"
+target = "horizon_client::game::lan_vehicles::Game::guest_boarded"
+helper = "src/mixins/scaled-guest-boarded.rs"
+bindings = [
+    { name = "value", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "conn", ty = "u32", value = "conn" },
+]
+
+[[native.mixin]]
+id = "scaled-guest-vehicle-tick"
+kind = "RETURN"
+target = "horizon_client::game::lan_vehicles::Game::guest_vehicle_tick"
+helper = "src/mixins/scaled-guest-vehicle-tick.rs"
+bindings = [
+    { name = "value", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "conn", ty = "u32", value = "conn" },
+]
