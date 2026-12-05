@@ -1382,3 +1382,27 @@ bindings = [
     { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
     { name = "conn", ty = "u32", value = "conn" },
 ]
+
+[[native.mixin]]
+id = "keep-local-chat-links"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client_render::chat::Chat::add_lines"
+selector = "line.with_component_fields(fields)"
+ordinal = 0
+require = 1
+helper = "src/mixins/keep-local-chat-links.rs"
+bindings = [
+    { name = "line", ty = "Text", value = "$value" },
+    { name = "message", ty = "&Message", value = "message" },
+    { name = "font", ty = "&crate::font::Font", value = "font" },
+    { name = "content", ty = "&Text", value = "$local_ref:content:0" },
+    { name = "width", ty = "i32", value = "$local:width:0" },
+]
+
+[[native.mixin]]
+id = "keep-queued-screenshot"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::chat::Game::take_screenshot"
+helper = "src/mixins/keep-queued-screenshot.rs"
+bindings = [{ name = "game", ty = "&crate::game::Game<'_>", value = "&*self" }]
