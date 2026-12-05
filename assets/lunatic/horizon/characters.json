@@ -725,6 +725,17 @@
       "starting_spells": []
     },
     {
+      "id": "lunatic:kijin_seija",
+      "name": "Kijin Seija",
+      "factions": "",
+      "race": "youkai,amanojaku",
+      "color": "white",
+      "size": 0.85,
+      "chest": "1.15",
+      "starting_items": [],
+      "starting_spells": []
+    },
+    {
       "id": "lunatic:yorigami_shion",
       "name": "Yorigami Shion",
       "factions": "",
