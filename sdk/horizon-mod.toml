@@ -1,12 +1,15 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.6"
+version = "0.14.7"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
 namespaces = ["curios"]
+
+[dependencies]
+custom_books_api = "^0.1"
 
 [native]
 game = "26.3"
@@ -1050,16 +1053,6 @@ bindings = [
 ]
 
 [[native.mixin]]
-id = "magic-hidden-recipe-book-exclusion"
-kind = "HEAD"
-cancellable = true
-target = "horizon_client::game::recipe_book::Game::recipe_book_rect"
-helper = "src/mixins/magic-recipe-book-exclusion.rs"
-bindings = [
-    { name = "game", ty = "&Game<'_>", value = "&*self" },
-]
-
-[[native.mixin]]
 id = "rumia-eat-raw-meat-at-full-hunger"
 kind = "HEAD"
 target = "horizon_client::game::native_hooks::base::Game::native_can_eat"
@@ -1406,3 +1399,60 @@ cancellable = true
 target = "horizon_client::game::chat::Game::take_screenshot"
 helper = "src/mixins/keep-queued-screenshot.rs"
 bindings = [{ name = "game", ty = "&crate::game::Game<'_>", value = "&*self" }]
+
+[[native.module]]
+id = "magic-book-api"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_magic_book"
+source = "src/mixins/magic-book.rs"
+
+[[native.mixin]]
+id = "register-magic-book"
+kind = "HEAD"
+priority = 200
+target = "horizon_client::game::recipe_book::Game::draw_recipe_book"
+helper = "src/mixins/register-magic-book.rs"
+
+[[native.mixin]]
+id = "magic-book-page-arrow-magic_press-0"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::magic::Game::magic_press"
+selector = "inside"
+argument = 2
+ordinal = 0
+require = 2
+helper = "src/mixins/magic-book-page-arrow.rs"
+bindings = [{ name = "y", ty = "f32", value = "$value" }]
+
+[[native.mixin]]
+id = "magic-book-page-arrow-magic_press-1"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::magic::Game::magic_press"
+selector = "inside"
+argument = 2
+ordinal = 1
+require = 2
+helper = "src/mixins/magic-book-page-arrow.rs"
+bindings = [{ name = "y", ty = "f32", value = "$value" }]
+
+[[native.mixin]]
+id = "magic-book-page-arrow-draw_magic_page-2"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::magic::Game::draw_magic_page"
+selector = "batch.text"
+argument = 3
+ordinal = 2
+require = 5
+helper = "src/mixins/magic-book-page-arrow.rs"
+bindings = [{ name = "y", ty = "f32", value = "$value" }]
+
+[[native.mixin]]
+id = "magic-book-page-arrow-draw_magic_page-3"
+kind = "MODIFY_ARG"
+target = "horizon_client::game::magic::Game::draw_magic_page"
+selector = "batch.text"
+argument = 3
+ordinal = 3
+require = 5
+helper = "src/mixins/magic-book-page-arrow.rs"
+bindings = [{ name = "y", ty = "f32", value = "$value" }]
