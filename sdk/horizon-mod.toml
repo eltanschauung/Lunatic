@@ -1456,10 +1456,3 @@ ordinal = 3
 require = 5
 helper = "src/mixins/magic-book-page-arrow.rs"
 bindings = [{ name = "y", ty = "f32", value = "$value" }]
-
-[[native.mixin]]
-id = "hide-gourd-projectile"
-kind = "HEAD"
-target = "horizon_client::creative::Creative::rebuild"
-helper = "src/mixins/hide-gourd-projectile.rs"
-bindings = [{name="creative",ty="&mut Creative",value="&mut *self"}]
