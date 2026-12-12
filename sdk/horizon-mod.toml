@@ -1,6 +1,6 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.8"
+version = "0.14.9"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
@@ -1456,3 +1456,20 @@ ordinal = 3
 require = 5
 helper = "src/mixins/magic-book-page-arrow.rs"
 bindings = [{ name = "y", ty = "f32", value = "$value" }]
+
+[[native.module]]
+id = "name-promotion"
+file = "crates/horizon-client/src/game/network/character_sync.rs"
+name = "lunatic_promotion"
+source = "src/mixins/promotion.rs"
+
+[[native.mixin]]
+id = "promote-command"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::native_server::Game::run_native_command"
+helper = "src/mixins/promote-command.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="context",ty="&Context",value="&context"}
+]

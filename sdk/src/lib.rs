@@ -123,6 +123,11 @@ impl Hooks for Lunatic {
         }
     }
 
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut mod_api::RegisterCommandsEvent<'_>) {
+        // Greedy text preserves underscores and parenthesized character suffixes.
+        event.commands.push(mod_api::Command::op("lunatic promote <player:text>", 3));
+    }
+
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         item_effects::register(registrar);
         let mut registration = registrar.payload_handlers();
