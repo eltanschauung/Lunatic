@@ -1473,3 +1473,17 @@ bindings = [
  {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
  {name="context",ty="&Context",value="&context"}
 ]
+
+[[native.mixin]]
+id = "broom-seat-clearance"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::magic_brooms::Game::interact_magic_broom"
+selector = "self.broom_space(broom.position, 1.7)"
+ordinal = 0
+require = 1
+helper = "src/mixins/brooms/seat.rs"
+bindings = [
+    { name = "clear", ty = "bool", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "index", ty = "usize", value = "index" },
+]
