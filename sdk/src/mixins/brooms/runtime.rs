@@ -151,7 +151,7 @@ pub(in crate::game) fn reset_hover(game: &Game<'_>, vehicle: u32) {
     }
 }
 
-pub(in crate::game) fn hover_input(game: &mut Game<'_>, index: usize, jumping: bool) {
+pub(in crate::game) fn hover_input(game: &mut Game<'_>, index: usize, sprinting: bool) {
     let broom = &game.mobs[index];
     if game.remote.is_some() || Variant::of(&broom.kind.id).is_none() {
         return;
@@ -177,13 +177,13 @@ pub(in crate::game) fn hover_input(game: &mut Game<'_>, index: usize, jumping: b
                 RideHover {
                     rider,
                     seen: now,
-                    hover: Hover::new(jumping),
+                    hover: Hover::new(sprinting),
                 },
             );
         }
         let ride = rides.get_mut(&join)?;
         ride.seen = now;
-        ride.hover.input(flight.mastery, jumping, now)
+        ride.hover.input(flight.mastery, sprinting, now)
     });
     if let Some(enabled) = mode {
         game.send_overlay_message(Text::literal(if enabled {

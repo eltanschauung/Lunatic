@@ -14,21 +14,21 @@ pub enum Hover {
 }
 
 impl Hover {
-    pub fn new(jumping: bool) -> Self {
-        if jumping {
+    pub fn new(sprinting: bool) -> Self {
+        if sprinting {
             Self::AwaitingRelease
         } else {
             Self::Ready
         }
     }
 
-    /// Observe the rider's jump key. A transition returns the new mode for rider feedback.
-    pub fn input(&mut self, mastery: u8, jumping: bool, now: Instant) -> Option<bool> {
+    /// Observe the rider's sprint key. A transition returns the new mode for rider feedback.
+    pub fn input(&mut self, mastery: u8, sprinting: bool, now: Instant) -> Option<bool> {
         if mastery < 3 {
-            *self = Self::new(jumping);
+            *self = Self::new(sprinting);
             return None;
         }
-        match (*self, jumping) {
+        match (*self, sprinting) {
             (Self::Ready, true) => *self = Self::Pressed(now),
             (Self::Pressed(pressed), false) => {
                 if now.saturating_duration_since(pressed) < TAP_WINDOW {
@@ -108,7 +108,7 @@ mod tests {
     }
 
     #[test]
-    fn jump_exits_braking_or_holding_and_its_release_does_not_reenable_hover() {
+    fn sprint_exits_braking_or_holding_and_its_release_does_not_reenable_hover() {
         let start = Instant::now();
         for since_release in [Duration::from_millis(150), Duration::from_secs(1)] {
             let mut hover = Hover::new(false);
