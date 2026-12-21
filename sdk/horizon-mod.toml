@@ -13,8 +13,8 @@ custom_books_api = "^0.1"
 
 [native]
 game = "26.3"
-horizon = "1db5e591ac6d5dad91bd32cc7050ce58fddbaa31"
-mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.module]]
 id = "visuals"
@@ -880,6 +880,7 @@ source = "src/mixins/tooltip-data.rs"
 id = "item-tooltip-render-style"
 kind = "OVERWRITE"
 target = "horizon_client::game::stations::tooltip::Game::gather_tooltip_components"
+fingerprint = "faba48f3011c5e746d27e7749234ddb91f430f495a2c97489947a499296d1ccd"
 helper = "src/mixins/item-cost-tooltip.rs"
 bindings = [
  {name="game",ty="&Game<'_>",value="&*self"},
@@ -888,17 +889,6 @@ bindings = [
  {name="images",ty="Vec<TooltipImage>",value="images"},
  {name="width",ty="f32",value="width"},
  {name="height",ty="f32",value="height"},
-]
-
-[[native.mixin]]
-id = "spell-tooltip"
-kind = "OVERWRITE"
-target = "horizon_client::game::magic::Game::draw_spell_tooltip"
-helper = "src/mixins/spell-tooltip.rs"
-bindings = [
-    { name = "game", ty = "&Game<'_>", value = "&*self" },
-    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
-    { name = "spell", ty = "&Spell", value = "spell" },
 ]
 
 [[native.mixin]]
@@ -958,6 +948,7 @@ source = "src/mixins/point-item.rs"
 id = "rumia-diet"
 kind = "OVERWRITE"
 target = "horizon_client::game::consume::Game::finish_consuming"
+fingerprint = "1c1f22de5e12aee6c120140da77455ae48d32da0f892ddee8c762870ad94cca4"
 helper = "src/mixins/rumia-consume.rs"
 bindings = [
  {name="game",ty="&mut Game<'_>",value="&mut *self"},

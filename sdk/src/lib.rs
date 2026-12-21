@@ -146,7 +146,7 @@ impl Hooks for Lunatic {
         let slots: Vec<_> = (0..DONATION_BOX_SLOTS).collect();
         registrar.block_container(
             &block,
-            ModContainer {
+            ModContainer { facing: None,
                 slots: DONATION_BOX_SLOTS,
                 faces: std::array::from_fn(|_| slots.clone()),
                 inputs: slots.clone(),

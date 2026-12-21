@@ -49,7 +49,7 @@ fn finish_consuming(
         if let Some(p) = game.player.as_mut() {
             // FoodData.eat(nutrition, saturation)
             let food = &mut p.health.food;
-            food.food = (food.food + nutrition).clamp(0, food.max_food);
+            food.food = (food.food + nutrition).clamp(0, 20);
             food.saturation = (food.saturation + saturation).clamp(0.0, food.food as f32);
         }
         if let Some(meal) = &meal {
