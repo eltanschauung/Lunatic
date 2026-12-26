@@ -472,13 +472,6 @@ file="crates/horizon-client/src/game.rs"
 name="lunatic_parasol"
 source="src/mixins/parasol-float.rs"
 
-[[native.mixin]]
-id="custom-default-heart-icons"
-kind="HEAD"
-target="horizon_client_render::hud::HudAtlas::pack_pixels"
-helper="src/mixins/heart-icons.rs"
-bindings=[{name="atlas",ty="&mut HudAtlas",value="&mut *self"}]
-
 [[native.module]]
 id="confirmed-join-identity"
 file="crates/horizon-client/src/game/network/character_sync.rs"

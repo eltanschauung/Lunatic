@@ -100,6 +100,24 @@ impl Lunatic {
 
 #[mod_api::horizon_mod]
 impl Hooks for Lunatic {
+    fn add_pack_finders(&self, _: mod_api::HostSide<'_>, event: &mut mod_api::AddPackFindersEvent<'_>) {
+        use mod_api::{Identifier, PackPosition, PackRegistration, PackType, Text};
+        if event.packs.pack_type() != PackType::ClientResources {
+            return;
+        }
+        let mut pack = PackRegistration::new(
+            Identifier::parse("lunatic:assets/lunatic/resourcepacks/hearts").unwrap(),
+            PackType::ClientResources,
+            Text::literal("Lunatic Hearts"),
+        );
+        pack.always_active = true;
+        pack.position = PackPosition::Top;
+        pack.hidden = true;
+        if let Err(err) = event.packs.add_pack_finders(pack) {
+            eprintln!("Lunatic Hearts pack registration failed: {err:?}");
+        }
+    }
+
     fn entity_move(
         &self,
         _: &dyn LoopContext,
