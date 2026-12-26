@@ -4,11 +4,9 @@ use horizon_client::{mobs::Mob, particles::ParticleOptions};
 use horizon_core::random::RandomSource;
 use std::cell::RefCell;
 const KOISHI: &str = "lunatic:komeiji_koishi";
-const KNIFE: &str = "lunatic:koishi_knife";
-#[derive(Clone)] struct Hit { dimension: String, id: u32, ticks: i32 }
 #[derive(Clone)] struct Tick { dimension: String, id: Option<i32>, owner: Option<u128>, hurt: bool }
 thread_local! {
- static HITS: RefCell<Vec<Hit>> = const {RefCell::new(Vec::new())};
+
  static TICKS: RefCell<Vec<Tick>> = const {RefCell::new(Vec::new())};
 }
 impl GameLunaticKoishiExt for Game<'_> {
@@ -30,21 +28,15 @@ impl GameLunaticKoishiExt for Game<'_> {
   let at=glam::DVec3::new(m.position.x,m.position.y,m.position.z);
   super::koishi_policy::opacity(from.distance(at),exempt,m.has_effect("lunatic:revealed"))
  }
-  fn koishi_knife_hit(&mut self,id:u32) {
-  if self.remote.is_some()||!self.on("lunatic")||!self.held().is_some_and(|s|s.item.as_ref()==KNIFE) {return;}
-  if self.world.random.next_int_bound(4).unwrap_or(1)!=0 {return;}
-  let ticks=20*(2+self.world.random.next_int_bound(3).unwrap_or(0));
-  HITS.with_borrow_mut(|q|q.push(Hit{dimension:self.dim.id().into(),id,ticks}));
- }
   fn koishi_bleed_tick(&self,dimension:&str,id:Option<i32>, ticks:i32) {
   TICKS.with_borrow_mut(|q|q.push(Tick{dimension:dimension.into(),id,owner:self.lan_acting_uuid,hurt:ticks%20==0}));
  }
-  fn koishi_stop(&self) {HITS.with_borrow_mut(Vec::clear);TICKS.with_borrow_mut(Vec::clear);}
+  fn koishi_stop(&self) {super::koishi_knife::clear();TICKS.with_borrow_mut(Vec::clear);}
   fn koishi_post(&mut self) {
   if self.remote.is_some()||!self.on("lunatic") {return;}
   let dim=self.dim.id();
   let players=super::lunatic_orbs::player_views(self);
-  let hits=HITS.with_borrow_mut(|q| {let (mine,other):(Vec<_>,Vec<_>)=q.drain(..).partition(|h|h.dimension==dim);*q=other;mine});
+  let hits=super::koishi_knife::take(dim);
   for hit in hits {
    if let Some(p)=players.iter().find(|p|p.entity_id==hit.id as i32 && p.dimension==dim) {
     if let Some(living) = super::lunatic_orbs::player_living(self, p.uuid)
@@ -79,7 +71,6 @@ impl GameLunaticKoishiExt for Game<'_> {
 pub trait GameLunaticKoishiExt {
     fn koishi_concealed(&self, uuid: u128) -> bool;
     fn koishi_opacity(&self, m: &Mob, camera: glam::DVec3) -> f32;
-    fn koishi_knife_hit(&mut self, id: u32);
     fn koishi_bleed_tick(&self, dimension: &str, id: Option<i32>, ticks: i32);
     fn koishi_stop(&self);
     fn koishi_post(&mut self);

@@ -592,6 +592,12 @@ bindings=[
 ]
 
 [[native.module]]
+id="koishi-knife"
+file="crates/horizon-client/src/game.rs"
+name="koishi_knife"
+source="src/mixins/koishi-knife.rs"
+
+[[native.module]]
 id="koishi"
 file="crates/horizon-client/src/game.rs"
 name="koishi"
@@ -638,11 +644,11 @@ bindings=[
 [[native.mixin]]
 id="koishi-player-hit"
 kind="HEAD"
-target="horizon_client::game::mace::Game::accepted_player_melee"
+target="horizon_client::game::mace::Game::pvp_hit_after"
 helper="src/mixins/koishi-player-hit.rs"
 bindings=[
  {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
- {name="id",ty="u32",value="_id"}
+ {name="dealt",ty="&super::lan_pvp::Dealt",value="dealt"}
 ]
 
 [[native.mixin]]
