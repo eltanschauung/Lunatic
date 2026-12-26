@@ -967,8 +967,16 @@ bindings = [
 id = "rumia-night-vision"
 kind = "HEAD"
 cancellable = true
-target = "horizon_client::game::sculk::Game::night_vision_effect_intensity"
+target = "horizon_client::game::sculk::Game::night_vision_intensity"
 helper = "src/mixins/rumia-vision.rs"
+bindings = [{name="game",ty="&Game<'_>",value="&*self"}]
+
+[[native.mixin]]
+id = "rumia-night-vision-fog"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::render_tick::Game::fog_night_vision"
+helper = "src/mixins/rumia-vision-fog.rs"
 bindings = [{name="game",ty="&Game<'_>",value="&*self"}]
 
 [[native.mixin]]
