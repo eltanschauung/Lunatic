@@ -136,6 +136,7 @@ pub fn starting_level(character: &str, spell: &str) -> u8 {
 }
 
 pub fn sync(host: &mut dyn Host, player: PlayerRef, character: Option<&str>) -> bool {
+    crate::concealment::select(player.uuid(), character);
     let holder = Holder::Player(player.uuid());
     let learned = character.and_then(|id| {
         let trained = |levels: Option<&Levels>| levels.and_then(|levels| levels.get(id)).copied();

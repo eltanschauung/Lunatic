@@ -1,3 +1,4 @@
+mod concealment;
 pub mod broom_move;
 pub mod passive_spells;
 pub mod item_effects;
@@ -196,16 +197,35 @@ impl Hooks for Lunatic {
         mod_api::Flow::Cancel
     }
 
-    fn player_tick_post(&self, _: HostSide<'_>, _: &mut PlayerTickPostEvent) {
-        // Subscribe to the player turn. The replacement runs here with the
-        // engine's existing character, inventory, and replay state in scope.
+    fn server_starting(&self, host: &mut dyn ServerHost, _: &mut mod_api::ServerStartingEvent) {
+        concealment::start(host);
+    }
+
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut mod_api::PlayerLoggedInEvent<'_>) {
+        if let Some(player) = host.player(event.player) {
+            concealment::update(host, player);
+        }
+    }
+
+    fn player_tick_post(&self, host: HostSide<'_>, event: &mut PlayerTickPostEvent) {
+        if let HostSide::Server(host) = host {
+            concealment::update(host, event.player);
+        }
+    }
+
+    fn living_change_target(&self, _: &dyn mod_api::Host, event: &mut mod_api::LivingChangeTargetEvent<'_>) -> mod_api::Flow {
+        // Cancel would retain the old target. Clear the current proposal instead.
+        concealment::filter(event.new_target);
+        mod_api::Flow::Continue
     }
 
     fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        concealment::logout(event.player);
         REQUESTS.with_borrow_mut(|queue| queue.retain(|(player, _, _)| player.uuid() != event.player));
     }
 
     fn server_stopping(&self, _: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        concealment::stop();
         REQUESTS.with_borrow_mut(|queue| queue.clear());
     }
 

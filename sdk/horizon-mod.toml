@@ -700,17 +700,6 @@ bindings=[
 ]
 
 [[native.mixin]]
-id="koishi-senses"
-kind="RETURN"
-target="horizon_client::game::player_presentation::Game::player_sensory_visible"
-helper="src/mixins/koishi-senses.rs"
-bindings=[
- {name="value",ty="bool",value="$value"},
- {name="game",ty="&crate::game::Game<'_>",value="&*self"},
- {name="uuid",ty="u128",value="_uuid"}
-]
-
-[[native.mixin]]
 id="koishi-mob-hit"
 kind="HEAD"
 target="horizon_client::game::mace::Game::weapon_hit"
