@@ -1,34 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-fn drunk_effect(
-    effects: &PlayerEffects,
-    id: &str,
-) -> core::ops::ControlFlow<Option<usize>> {
-    if !matches!(id, "darkness" | "nausea") {
-        return core::ops::ControlFlow::Continue(());
-    }
-    let Some(drunk) = effects
-        .list
-        .iter()
-        .position(|effect| effect.id == "lunatic:drunk")
-    else {
-        return core::ops::ControlFlow::Continue(());
+use horizon_client::effects::{EffectInstance, PlayerEffects};
+
+// Only redirect the visual readers. Keep the actual effect list, packets,
+// save data and HUD untouched. An equally strong vanilla effect wins ties.
+pub(super) fn key(effects: &PlayerEffects, name: &'static str) -> &'static str {
+    let vanilla = match name {
+        "darkness" => "darkness",
+        "nausea" => "nausea",
+        _ => return name,
     };
-    let active = effects.list.iter().position(|effect| effect.id == id);
-    let priority = |effect: &EffectInstance| {
+    let Some(drunk) = effects.get("lunatic:drunk") else {
+        return vanilla;
+    };
+    let priority = |e: &EffectInstance| {
         (
-            effect.amplifier,
-            if effect.duration == -1 {
+            e.amplifier,
+            if e.duration == -1 {
                 i32::MAX
             } else {
-                effect.duration
+                e.duration
             },
         )
     };
-    let effective = match active {
-        Some(active) if priority(&effects.list[active]) >= priority(&effects.list[drunk]) => active,
-        _ => drunk,
-    };
-    // The standard darkness/fog and nausea/distortion readers share get().
-    // Keep only the actual Drunk instance for ticking, saving, HUD and packets.
-    core::ops::ControlFlow::Break(Some(effective))
+    if effects
+        .get(vanilla)
+        .is_some_and(|e| priority(e) >= priority(drunk))
+    {
+        vanilla
+    } else {
+        "lunatic:drunk"
+    }
 }

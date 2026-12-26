@@ -414,15 +414,94 @@ target="horizon_client::game::potions::Game::apply_effect_status"
 helper="src/mixins/oni-after-expiry.rs"
 bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
 
+[[native.module]]
+id="drunk"
+file="crates/horizon-client/src/game.rs"
+name="lunatic_drunk"
+source="src/mixins/drunk-effects.rs"
+
 [[native.mixin]]
-id="drunk-vanilla-effects"
-kind="HEAD"
-cancellable=true
-target="horizon_client_render::effects::PlayerEffects::native_effect_index"
-helper="src/mixins/drunk-effects.rs"
+id="drunk-darkness-blend-tick"
+kind="MODIFY_ARG"
+target="horizon_client::game::sculk::darkness_blend_tick"
+selector='effects.get'
+ordinal=0
+require=1
+argument=0
+helper="src/mixins/drunk-blend.rs"
 bindings=[
- {name="effects",ty="&PlayerEffects",value="&*self"},
- {name="id",ty="&str",value="_id"},
+ {name="key",ty="&'static str",value="$value"},
+ {name="effects",ty="&PlayerEffects",value="effects"}
+]
+
+[[native.mixin]]
+id="drunk-darkness-fog"
+kind="MODIFY_ARG"
+target="horizon_client::game::sculk::Game::darkness_fog"
+selector='self.potions.effects.get'
+ordinal=0
+require=1
+argument=0
+helper="src/mixins/drunk-game.rs"
+bindings=[
+ {name="key",ty="&'static str",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"}
+]
+
+[[native.mixin]]
+id="drunk-darkness-on-player"
+kind="MODIFY_ARG"
+target="horizon_client::game::sculk::Game::darkness_on_player"
+selector='self.potions.effects.get'
+ordinal=0
+require=1
+argument=0
+helper="src/mixins/drunk-game.rs"
+bindings=[
+ {name="key",ty="&'static str",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"}
+]
+
+[[native.mixin]]
+id="drunk-fog-night-vision"
+kind="MODIFY_ARG"
+target="horizon_client::game::render_tick::Game::fog_night_vision"
+selector='self.potions.effects.get'
+ordinal=1
+require=2
+argument=0
+helper="src/mixins/drunk-game.rs"
+bindings=[
+ {name="key",ty="&'static str",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"}
+]
+
+[[native.mixin]]
+id="drunk-nausea-blend"
+kind="MODIFY_ARG"
+target="horizon_client::game::fov::Game::nausea_blend"
+selector='self.potions.effects.get'
+ordinal=0
+require=1
+argument=0
+helper="src/mixins/drunk-game.rs"
+bindings=[
+ {name="key",ty="&'static str",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"}
+]
+
+[[native.mixin]]
+id="drunk-tick-particle-spawns"
+kind="MODIFY_ARG"
+target="horizon_client::game::render_tick::Game::tick_particle_spawns"
+selector='self.potions.effects.get'
+ordinal=0
+require=1
+argument=0
+helper="src/mixins/drunk-game.rs"
+bindings=[
+ {name="key",ty="&'static str",value="$value"},
+ {name="game",ty="&Game<'_>",value="&*self"}
 ]
 
 [[native.module]]
