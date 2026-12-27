@@ -1,4 +1,16 @@
+pub mod all_mode;
+pub mod vexp;
+pub mod vexp_rest;
 pub mod broom_move;
+mod abilities;
+mod arts;
+mod sight;
+pub mod purse;
+mod kit_items;
+pub mod characters;
+mod perks;
+#[allow(dead_code)]
+mod value;
 pub mod passive_spells;
 pub mod item_effects;
 mod manual_loot;
@@ -113,6 +125,29 @@ impl Hooks for Lunatic {
         mod_api::Flow::Continue
     }
 
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut mod_api::ServerTickEvent<'_>) {
+        if matches!(event.phase, mod_api::ServerTickPhase::ServerTickEnd { world_running: true }) {
+            perks::server_tick(host);
+        }
+    }
+
+    fn living_incoming_damage(
+        &self,
+        _: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::LivingIncomingDamageEvent<'_>,
+    ) -> mod_api::Flow {
+        perks::damage(event);
+        mod_api::Flow::Continue
+    }
+
+    /// Yoshika's second chance (`perks::second_chance`).
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut mod_api::LivingDeathEvent<'_>) -> mod_api::Flow {
+        if event.kind == "minecraft:player" && perks::second_chance(host, event.entity, event.source.damage_type) {
+            return mod_api::Flow::Cancel;
+        }
+        mod_api::Flow::Continue
+    }
+
     fn player_clone(&self, host: &mut dyn ServerHost, event: &mut PlayerCloneEvent<'_>) {
         if event.was_death
             && let Some(experience) = event.original.experience(host)
@@ -126,10 +161,20 @@ impl Hooks for Lunatic {
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut mod_api::RegisterCommandsEvent<'_>) {
         // Greedy text preserves underscores and parenthesized character suffixes.
         event.commands.push(mod_api::Command::op("lunatic promote <player:text>", 3));
+        // Any character's spell into the runner's own book: an id, a short id, a name, or "all".
+        event.commands.push(mod_api::Command::op("lunatic spell <spell:text>", 2));
+        // Every character's abilities and passives at once, for the runner: on or off.
+        event.commands.push(mod_api::Command::op("lunatic all <state:text>", 2));
     }
 
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         item_effects::register(registrar);
+        let purse_item = registrar.item_key(purse::PURSE);
+        registrar.item_part(purse_item, purse::Purse);
+        let elixir_item = registrar.item_key(kit_items::ELIXIR);
+        registrar.item_part(elixir_item, kit_items::Elixir);
+        let tome_item = registrar.item_key(kit_items::TOME);
+        registrar.item_part(tome_item, kit_items::Tome);
         let mut registration = registrar.payload_handlers();
         let mut payloads = registration.registrar("1").optional();
         for &(channel, limit) in CLIENT_REQUESTS {
@@ -193,6 +238,14 @@ impl Hooks for Lunatic {
 
     fn client_disconnecting(&self, _: &dyn ClientHost, _: &mut ClientDisconnectingEvent) {
         REPLIES.with_borrow_mut(|queue| queue.clear());
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut mod_api::ClientTickPostEvent) {
+        sight::client_tick(host);
+    }
+
+    fn submit_custom_geometry(&self, host: &dyn ClientHost, event: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
+        sight::draw(host, &mut *event.draw);
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {

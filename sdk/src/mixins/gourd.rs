@@ -173,6 +173,7 @@ impl GameLunaticGourdExt for Game<'_> {
             s.attacks.push(attack);
         });
         self.lunatic_wear_weapon(&IBUKI_GOURD, IBUKI_GOURD.primary, false);
+        super::lunatic_point_item::pay_gourd_swing(self);
         self.add_cooldown(std::sync::Arc::from("lunatic:ibuki_gourd/action/primary"), mod_lunatic::gourd_physics::COOLDOWN_TICKS);
         self.lunatic_action_sound(IBUKI_GOURD.primary, motion::vec(self.aim().unwrap().0));
     }

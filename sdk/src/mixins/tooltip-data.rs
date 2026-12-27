@@ -231,6 +231,10 @@ fn has_group(tags: &str, groups: &BTreeMap<String, Label>, required: &str) -> bo
 }
 
 pub(super) fn has_faith(game: &Game<'_>, faith: &str) -> bool {
+    // `/lunatic all on`: every faith.
+    if super::lunatic_races::lunatic_all_acting(game) {
+        return true;
+    }
     let catalog = catalog(game);
     let tags = acting_character(game)
         .and_then(|character| catalog.characters.get(&character.id))
@@ -240,6 +244,10 @@ pub(super) fn has_faith(game: &Game<'_>, faith: &str) -> bool {
 
 /// Check a comma-separated faction ID on the acting character, including inherited factions.
 pub(super) fn has_faction(game: &Game<'_>, faction: &str) -> bool {
+    // `/lunatic all on`: every faction.
+    if super::lunatic_races::lunatic_all_acting(game) {
+        return true;
+    }
     let catalog = catalog(game);
     let tags = acting_character(game)
         .and_then(|character| catalog.characters.get(&character.id))

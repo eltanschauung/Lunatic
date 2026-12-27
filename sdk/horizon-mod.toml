@@ -1,6 +1,6 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.11"
+version = "0.14.12"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
@@ -1458,6 +1458,12 @@ helper = "src/mixins/magic-book-page-arrow.rs"
 bindings = [{ name = "y", ty = "f32", value = "$value" }]
 
 [[native.module]]
+id = "spell-grant"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_spell_grant"
+source = "src/mixins/spell-grant.rs"
+
+[[native.module]]
 id = "name-promotion"
 file = "crates/horizon-client/src/game/network/character_sync.rs"
 name = "lunatic_promotion"
@@ -1487,3 +1493,10 @@ bindings = [
     { name = "game", ty = "&Game<'_>", value = "&*self" },
     { name = "index", ty = "usize", value = "index" },
 ]
+
+[[native.mixin]]
+id = "server-characters"
+kind = "HEAD"
+target = "horizon_client::game::character_sync::Game::tick_character_sync"
+helper = "src/mixins/characters.rs"
+bindings = [{ name = "game", ty = "&crate::game::Game<'_>", value = "&*self" }]

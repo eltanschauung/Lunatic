@@ -14,7 +14,19 @@ fn hook(
         p.position = p.position.add_vector(p.velocity);
         return std::ops::ControlFlow::Break(true);
     }
-    if !p.kind.id().starts_with("lunatic:lampad_star_") {
+    let star = p.kind.id().starts_with("lunatic:lampad_star_");
+    if !star && !p.kind.id().starts_with("lunatic:lampad_flag_") {
+        return std::ops::ControlFlow::Continue(());
+    }
+    // The server is done with a star or flag well inside 5 seconds; a copy still here then missed
+    // its removal, so it is put out of sight below the world.
+    if p.age >= 100 {
+        p.set_old_pos_and_rot();
+        p.position = horizon_core::geometry::Vec3::new(p.position.x, -4096.0, p.position.z);
+        p.velocity = horizon_core::geometry::Vec3::ZERO;
+        return std::ops::ControlFlow::Break(true);
+    }
+    if !star {
         return std::ops::ControlFlow::Continue(());
     }
     // The server owns the accelerating curve and sends its velocity. Replaying

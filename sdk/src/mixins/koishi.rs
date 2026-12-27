@@ -50,7 +50,7 @@ impl GameLunaticKoishiExt for Game<'_> {
     if let Some(living) = super::lunatic_orbs::player_living(self, p.uuid)
         && let Some(effect) = self.effect_key("lunatic:bleeding")
     {
-        self.living_add_effect(living, &mod_api::ActiveEffect::new(effect, hit.ticks, 0, false, false, true));
+        self.living_add_effect(living, &mod_api::ActiveEffect::new(effect, hit.ticks, 0, false, true, true));
     }
    } else if let Some(m)=self.mobs.iter_mut().find(|m|m.id==hit.id) {m.add_effect("lunatic:bleeding",hit.ticks,0);}
   }

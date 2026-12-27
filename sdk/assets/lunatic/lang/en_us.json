@@ -1,4 +1,7 @@
 {
+  "item.lunatic.hourai_elixir": "Hourai Elixir",
+  "item.lunatic.patchouli_grimoire": "Patchouli's Grimoire",
+  "effect.lunatic.freezing_danmaku": "Freezing Danmaku",
   "effect.lunatic.parasol_slow_fall": "Parasol Slow Fall",
   "lunatic.faith.required": "Required faith: %s",
   "lunatic.faction.required": "Required faction: %s",
@@ -61,5 +64,16 @@
   "effect.lunatic.bleeding": "Bleeding",
   "effect.lunatic.revealed": "Revealed",
   "effect.lunatic.bat_transformation": "Bat Transformation",
-  "effect.lunatic.sunflower_uprising": "Sunflower Uprising"
+  "effect.lunatic.sunflower_uprising": "Sunflower Uprising",
+  "effect.lunatic.group_heal": "Group Heal",
+  "effect.lunatic.fujiyama_volcano": "Fujiyama Volcano",
+  "effect.lunatic.lucky_rush": "Lucky Rush",
+  "effect.lunatic.third_eye_sight": "Third Eye Sight",
+  "effect.lunatic.third_eye_open": "Third Eye Open",
+  "effect.lunatic.gap_pearl": "Gap Pearl",
+  "effect.lunatic.spend_wealth": "Spend Wealth",
+  "effect.lunatic.charged_leap": "Charged Leap",
+  "effect.lunatic.wolf_shield": "Wolf Shield",
+  "effect.lunatic.jiang_shi_danmaku": "Jiang Shi Danmaku",
+  "item.lunatic.joon_purse": "Jo'on's Purse"
 }

@@ -86,9 +86,6 @@ impl GameLunaticYuukaExt for Game<'_> {
         let Some(cost) = super::lunatic_tooltip_data::action_xp_cost(
             self, "lunatic:yuuka_parasol", alternate,
         ) else { return };
-        if self.experience.level as f32 + self.experience.progress + 1e-6 < cost {
-            return;
-        }
         let field = self.yuuka_field();
         let owner = self.native_acting_id();
         let now = self.world.game_time;
@@ -108,7 +105,9 @@ impl GameLunaticYuukaExt for Game<'_> {
             return;
         }
 
-        super::lunatic_point_item::change_levels(self, -cost);
+        if !super::lunatic_point_item::pay_levels(self, cost) || !super::lunatic_point_item::pay_hunger(self) {
+            return;
+        }
 
         // Use the regular weapon animation for accepted attacks. Guests receive
         // their own swing as well as the ordinary broadcast to nearby players.
@@ -186,7 +185,6 @@ impl GameLunaticYuukaExt for Game<'_> {
 
      fn lunatic_yuuka_spell(&mut self) {
         if self.spectator()
-            || !self.lunatic_is_character(crate::game::lunatic_races::YUUKA)
             || self.potions.effects.get(SPELL).is_none()
         {
             return;
