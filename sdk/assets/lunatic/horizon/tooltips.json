@@ -170,6 +170,22 @@
           }
         ]
       ]
+    },
+    "lunatic:lampad_torch": {
+      "primary_cost": {
+        "fractional_levels": 0.4
+      },
+      "secondary_cost": {
+        "fractional_levels": 0.25
+      }
+    },
+    "lunatic:hauchiwa_fan": {
+      "primary_cost": {
+        "fractional_levels": 0.4
+      },
+      "secondary_cost": {
+        "fractional_levels": 0.25
+      }
     }
   },
   "spells": {

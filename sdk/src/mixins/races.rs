@@ -38,14 +38,23 @@ struct Stack {
 }
 pub(super) const YUUKA: &str = "lunatic:kazami_yuuka";
 
+pub(super) fn lunatic_all_acting(game: &Game<'_>) -> bool {
+    game.lan_acting_uuid
+        .or_else(|| game.remote.as_ref().map(|remote| remote.profile()))
+        .or_else(|| game.level.player_uuid.map(horizon_client::lan::playerdata::ints_uuid))
+        .is_some_and(::mod_lunatic::all_mode::is)
+}
+
 impl GameLunaticRacesExt for Game<'_> {
      fn lunatic_has_race(&self, race: &str) -> bool {
         self.on("lunatic")
-            && super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.has_race(race))
+            && (lunatic_all_acting(self)
+                || super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.has_race(race)))
     }
      fn lunatic_is_character(&self, id: &str) -> bool {
         self.on("lunatic")
-            && super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.id == id)
+            && (lunatic_all_acting(self)
+                || super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.id == id))
     }
      fn lunatic_crow_tengu(&self) -> bool {
         self.lunatic_has_race("crow_tengu")
@@ -60,24 +69,44 @@ impl GameLunaticRacesExt for Game<'_> {
             || !self.lunatic_has_race("tengu")
             || self.spectator()
             || !self.player.as_ref().is_some_and(|p| {
-                p.fall_flying
-                    && !p.lunatic_fairy().racial_glide_armor_blocked
+                ((p.fall_flying && !p.lunatic_fairy().racial_glide_armor_blocked) || p.flying)
                     && !p.health.dead_or_dying()
             })
             || self.cooldowns.is_on_cooldown(FAN)
         {
             return false;
         }
-        // The normal duration-1, explosion-free rocket, attached to this player.
+        let cost = super::lunatic_tooltip_data::action_xp_cost(self, FAN, false).unwrap_or(0.0);
+        if !super::lunatic_point_item::pay_levels(self, cost) {
+            return false;
+        }
+        // Gliding: the normal duration-1, explosion-free rocket, attached to this player, every 10 s.
+        // Flying (Gensokyo Flight's heart, or creative): a gust the way she looks, half a quick
+        // boost's push, every 3 s.
         // Item use owns the arm swing; normal item damage handles fan wear/breakage.
-        let at = self.player.as_ref().unwrap().position;
-        let at = horizon_core::geometry::Vec3::new(at.x, at.y, at.z);
-        let item = crate::items::ItemStack::new("minecraft:firework_rocket", 1);
-        let mut rocket = self.new_rocket(at, &item, true, &mut horizon_client::random_source::entity());
-        rocket.owner = Some(crate::mobs::Who::Player);
-        rocket.guest = self.lan_acting;
-        self.rockets.push(rocket);
-        self.add_cooldown(std::sync::Arc::from(FAN), 200);
+        if self.player.as_ref().is_some_and(|p| p.fall_flying) {
+            let at = self.player.as_ref().unwrap().position;
+            let at = horizon_core::geometry::Vec3::new(at.x, at.y, at.z);
+            let item = crate::items::ItemStack::new("minecraft:firework_rocket", 1);
+            let mut rocket = self.new_rocket(at, &item, true, &mut horizon_client::random_source::entity());
+            rocket.owner = Some(crate::mobs::Who::Player);
+            rocket.guest = self.lan_acting;
+            self.rockets.push(rocket);
+            self.add_cooldown(std::sync::Arc::from(FAN), 200);
+        } else {
+            const FLIGHT_PUSH: f64 = 1.6;
+            if let Some((_, dir)) = self.aim()
+                && let Some(p) = self.player.as_mut()
+            {
+                let v = p.velocity;
+                p.velocity = horizon_core::geometry::Vec3::new(
+                    v.x + dir[0] * FLIGHT_PUSH,
+                    v.y + dir[1] * FLIGHT_PUSH,
+                    v.z + dir[2] * FLIGHT_PUSH,
+                );
+            }
+            self.add_cooldown(std::sync::Arc::from(FAN), 60);
+        }
         if !self.creative {
             let loss = self.wear(stack, 5);
             let max = self.items().get(FAN).map_or(250, |i| i.max_damage);

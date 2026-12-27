@@ -35,6 +35,8 @@ pub(super) fn meal(game: &Game<'_>, stack: &ItemStack) -> Option<Meal> {
         | "minecraft:cooked_rabbit"
         | "minecraft:cooked_cod"
         | "minecraft:cooked_salmon" => Meal::Cooked,
+        // Lunatic's all mode lends Rumia's diet without its price for other food.
+        _ if super::lunatic_tooltip_data::acting_character(game).is_none_or(|c| c.id != "lunatic:rumia") => Meal::Cooked,
         _ => Meal::Other,
     })
 }

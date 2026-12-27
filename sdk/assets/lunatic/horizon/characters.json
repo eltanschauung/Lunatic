@@ -230,7 +230,9 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:freezing_danmaku"
+      ]
     },
     {
       "id": "lunatic:hong_meiling",
@@ -269,7 +271,14 @@
       "color": "light_purple",
       "size": 0.9,
       "chest": "1.85",
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "lunatic:patchouli_grimoire",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "passive_spells": {
         "lunatic:broom_mastery": 1
       },
@@ -377,7 +386,15 @@
       "color": "#800080",
       "size": 1.0,
       "chest": "2.0",
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "thkaguyamod:gap_pearl",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "starting_spells": []
     },
     {
@@ -406,7 +423,9 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:charged_leap"
+      ]
     },
     {
       "id": "lunatic:reisen_udongein_inaba",
@@ -418,6 +437,13 @@
       "chest": "1.25",
       "starting_items": [
         {
+          "item": "thkaguyamod:reisen_gun",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        },
+        {
           "item": "minecraft:carrot",
           "count": 16,
           "enchantments": {
@@ -425,7 +451,9 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:charged_leap"
+      ]
     },
     {
       "id": "lunatic:yagokoro_eirin",
@@ -437,7 +465,9 @@
       "model": "slim",
       "chest": "2.0",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:group_heal"
+      ]
     },
     {
       "id": "lunatic:houraisan_kaguya",
@@ -448,7 +478,14 @@
       "color": "dark_purple",
       "size": 0.9,
       "chest": "1.4",
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "lunatic:hourai_elixir",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "starting_spells": []
     },
     {
@@ -461,7 +498,9 @@
       "size": 0.93,
       "chest": "1.2",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:fujiyama_volcano"
+      ]
     },
     {
       "id": "lunatic:ibuki_suika",
@@ -536,8 +575,17 @@
       "color": "white",
       "size": 0.96,
       "chest": "1.4",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "thkaguyamod:momiji_scimitar",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:wolf_shield"
+      ]
     },
     {
       "id": "lunatic:kochiya_sanae",
@@ -597,8 +645,17 @@
       "color": "light_purple",
       "size": 0.82,
       "chest": "1.15",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "thkaguyamod:third_eye",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:third_eye_sight"
+      ]
     },
     {
       "id": "lunatic:komeiji_koishi",
@@ -656,7 +713,9 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:jiang_shi_danmaku"
+      ]
     },
     {
       "id": "lunatic:ibaraki_kasen",
@@ -731,8 +790,15 @@
       "color": "gold",
       "size": 0.88,
       "chest": "1.9",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:joon_purse",
+          "count": 1
+        }
+      ],
+      "starting_spells": [
+        "lunatic:spend_wealth"
+      ]
     },
     {
       "id": "lunatic:clownpiece",
@@ -778,7 +844,9 @@
       "size": 0.88,
       "chest": "1.2",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:lucky_rush"
+      ]
     }
   ]
 }

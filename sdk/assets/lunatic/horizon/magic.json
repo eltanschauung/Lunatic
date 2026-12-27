@@ -190,6 +190,256 @@
         0.78,
         0.16
       ]
+    },
+    {
+      "id": "lunatic:group_heal",
+      "name": "Group Heal",
+      "icon": "lunatic:gui/sprites/magic/group_heal",
+      "color": 14696512,
+      "kind": "effect",
+      "cost": 4,
+      "costs_hunger": true,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:group_heal",
+        "lunatic:group_heal",
+        "lunatic:group_heal"
+      ],
+      "description": "Heal everyone within 10 blocks by 10 health: players, passive animals and dolls. Recharges for 60 seconds.",
+      "start_sound": "minecraft:block.beacon.power_select",
+      "particle_color": [
+        1.0,
+        0.35,
+        0.35
+      ]
+    },
+    {
+      "id": "lunatic:fujiyama_volcano",
+      "name": "Fujiyama Volcano",
+      "icon": "lunatic:gui/sprites/magic/fujiyama_volcano",
+      "color": 16734746,
+      "kind": "effect",
+      "cost": 3,
+      "costs_hunger": true,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:fujiyama_volcano",
+        "lunatic:fujiyama_volcano",
+        "lunatic:fujiyama_volcano"
+      ],
+      "description": "Three waves of fire danmaku where you look. What they hit catches fire.",
+      "start_sound": "minecraft:entity.blaze.shoot",
+      "particle_color": [
+        1.0,
+        0.45,
+        0.1
+      ]
+    },
+    {
+      "id": "lunatic:lucky_rush",
+      "name": "Lucky Rush",
+      "icon": "lunatic:gui/sprites/magic/lucky_rush",
+      "color": 15225898,
+      "kind": "effect",
+      "cost": 4,
+      "costs_hunger": true,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:lucky_rush",
+        "lunatic:lucky_rush",
+        "lunatic:lucky_rush"
+      ],
+      "description": "90 seconds of luckier hits that grow luckier the more you land. Weakness after, shorter the higher you got. Recharges for 5 minutes.",
+      "start_sound": "minecraft:entity.fox.screech",
+      "particle_color": [
+        0.95,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:third_eye_sight",
+      "name": "Third Eye Sight",
+      "icon": "lunatic:gui/sprites/magic/third_eye_sight",
+      "color": 12599424,
+      "kind": "effect",
+      "cost": 4,
+      "costs_hunger": true,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:third_eye_sight",
+        "lunatic:third_eye_sight",
+        "lunatic:third_eye_sight"
+      ],
+      "description": "See chests and mobs within 100 blocks and ores within 20, through walls, for 30 seconds. Recharges for 90 seconds.",
+      "start_sound": "minecraft:block.beacon.activate",
+      "particle_color": [
+        0.9,
+        0.3,
+        0.6
+      ]
+    },
+    {
+      "id": "lunatic:gap_pearl",
+      "name": "Gap Pearl",
+      "icon": "lunatic:gui/sprites/magic/gap_pearl",
+      "color": 8401088,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:gap_pearl",
+        "lunatic:gap_pearl",
+        "lunatic:gap_pearl"
+      ],
+      "description": "A gap flies straight where you look, far. You land where it hits; a mob in the way swaps places with you. Free, recharges in 5 seconds.",
+      "start_sound": "minecraft:entity.enderman.teleport",
+      "particle_color": [
+        0.6,
+        0.2,
+        0.9
+      ]
+    },
+    {
+      "id": "lunatic:spend_wealth",
+      "name": "Spend Wealth",
+      "icon": "lunatic:gui/sprites/magic/spend_wealth",
+      "color": 15777840,
+      "kind": "effect",
+      "cost": 2,
+      "costs_hunger": true,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:spend_wealth",
+        "lunatic:spend_wealth",
+        "lunatic:spend_wealth"
+      ],
+      "description": "Spend valuables you carry (not gear, dolls or modded things, apart from Kappa Tech alloys and upgrades) for wealth levels, up to 5: each one stronger, luckier and harder hitting. Levels cost 40, 100, 250, 600 and 1500 coins and wear off a minute after you last cast.",
+      "start_sound": "minecraft:entity.player.levelup",
+      "particle_color": [
+        1.0,
+        0.8,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:charged_leap",
+      "name": "Charged Leap",
+      "icon": "lunatic:gui/sprites/magic/charged_leap",
+      "color": 12887176,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:charged_leap",
+        "lunatic:charged_leap",
+        "lunatic:charged_leap"
+      ],
+      "description": "Turn the rabbits' charged leap on or off. On: hold jump on the ground half a second, then let go to leap. Free.",
+      "start_sound": "minecraft:entity.rabbit.jump",
+      "particle_color": [
+        0.8,
+        0.65,
+        0.45
+      ]
+    },
+    {
+      "id": "lunatic:wolf_shield",
+      "name": "Wolf Shield",
+      "icon": "lunatic:gui/sprites/magic/wolf_shield",
+      "color": 13421772,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:wolf_shield",
+        "lunatic:wolf_shield",
+        "lunatic:wolf_shield"
+      ],
+      "description": "Raise a shield that blocks all harm for 30 seconds, for half your heart's PE and two food points. While it is up, each hit you land costs a little PE; with none left you can't strike.",
+      "start_sound": "minecraft:item.shield.block",
+      "particle_color": [
+        0.85,
+        0.85,
+        0.9
+      ]
+    },
+    {
+      "id": "lunatic:jiang_shi_danmaku",
+      "name": "Jiang Shi Danmaku",
+      "icon": "lunatic:gui/sprites/magic/jiang_shi_danmaku",
+      "color": 3368652,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:jiang_shi_danmaku",
+        "lunatic:jiang_shi_danmaku",
+        "lunatic:jiang_shi_danmaku"
+      ],
+      "description": "Throw a fan of talismans: weak, but three times as strong on zombies. A zombie they kill rises as your jiang shi, follows you and fights for you until day turns to night or night to day. Costs 0.4 levels (VEXP first, at double) and half a food point; with PE in your heart, shots hit 5% harder for 0.5 PE.",
+      "start_sound": "minecraft:entity.evoker.cast_spell",
+      "particle_color": [
+        0.2,
+        0.4,
+        0.8
+      ]
+    },
+    {
+      "id": "lunatic:freezing_danmaku",
+      "name": "Freezing Danmaku",
+      "icon": "lunatic:gui/sprites/magic/freezing_danmaku",
+      "color": 10079487,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:freezing_danmaku",
+        "lunatic:freezing_danmaku",
+        "lunatic:freezing_danmaku"
+      ],
+      "description": "Throw icicles. Each that hits has a 1 in 4 chance to freeze its target in place for 3 seconds, with powder snow's frostbite. Costs 0.4 levels (VEXP first, at double) and half a food point; with PE in your heart, shots hit 5% harder for 0.5 PE.",
+      "start_sound": "minecraft:block.glass.break",
+      "particle_color": [
+        0.6,
+        0.85,
+        1.0
+      ]
     }
   ]
 }

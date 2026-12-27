@@ -32,6 +32,49 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
     true
 }
 
+/// Pays `cost` levels for an item: from VEXP first (twice the price, within the shared rest),
+/// else from experience. Whether it was paid; creative pays nothing.
+pub(super) fn pay_levels(game: &mut Game<'_>, cost: f32) -> bool {
+    if cost <= 0.0 || game.creative {
+        return true;
+    }
+    let player = game.native_acting_id();
+    if ::mod_lunatic::vexp::pay(game, player, cost) {
+        return true;
+    }
+    if game.experience.level as f32 + game.experience.progress + 1e-6 < cost {
+        return false;
+    }
+    change_levels(game, -cost);
+    true
+}
+
+/// Half a hunger shank (one food point, saturation first) for a danmaku shot; refused while
+/// starving. Creative pays nothing.
+const SHOT_HUNGER: bool = true;
+
+pub(super) fn pay_hunger(game: &mut Game<'_>) -> bool {
+    if !SHOT_HUNGER || game.creative {
+        return true;
+    }
+    let Some(player) = game.player.as_mut() else { return true };
+    if player.health.food.food <= 0 {
+        return false;
+    }
+    player.health.food.add_exhaustion(4.0);
+    true
+}
+
+/// Half a saturation point for the Ibuki Gourd's left-click throw; creative pays nothing.
+pub(super) fn pay_gourd_swing(game: &mut Game<'_>) {
+    if game.creative {
+        return;
+    }
+    if let Some(player) = game.player.as_mut() {
+        player.health.food.add_exhaustion(2.0);
+    }
+}
+
 pub(super) fn change_levels(game: &mut Game<'_>, delta: f32) {
     let old = game.experience.level;
     let progress = game.experience.progress + delta;

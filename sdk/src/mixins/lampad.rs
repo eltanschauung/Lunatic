@@ -19,6 +19,8 @@ impl GameLunaticLampadExt for Game<'_>{
  }
  fn lampad_fire(&mut self,secondary:bool,dir:[f64;3]){
   if self.spectator()||self.held().is_none_or(|s|s.item.as_ref()!=TORCH)||!self.lunatic_weapon_ready(){return;}
+  let cost=super::lunatic_tooltip_data::action_xp_cost(self,TORCH,secondary).unwrap_or(0.0);
+  if !super::lunatic_point_item::pay_levels(self,cost)||!super::lunatic_point_item::pay_hunger(self){return;}
   let world=self.lunatic_world_key();let owner=self.native_acting_id();
   let side=STATE.with_borrow_mut(|s|{let v=s.side.entry((world,owner)).or_default();let old=*v;if !secondary{*v=!*v;}old});
   if secondary {let c=self.world.random.next_int_bound(3).unwrap_or(0)as usize;self.lampad_spawn(true,dir,side,c);}else{
