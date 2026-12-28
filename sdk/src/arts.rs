@@ -163,7 +163,7 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             let off = entity.tags(host).unwrap_or_default().iter().any(|t| t == LEAP_OFF_TAG);
             if off {
                 let _ = entity.remove_tag(host, LEAP_OFF_TAG);
-                "Charged Leap on: hold jump half a second to leap".to_owned()
+                "Charged Leap on: hold Shift and jump, let go to leap".to_owned()
             } else {
                 let _ = entity.add_tag(host, LEAP_OFF_TAG);
                 "Charged Leap off: jump is a plain jump".to_owned()

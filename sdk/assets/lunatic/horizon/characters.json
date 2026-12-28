@@ -793,7 +793,10 @@
       "starting_items": [
         {
           "item": "lunatic:joon_purse",
-          "count": 1
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
         }
       ],
       "starting_spells": [
