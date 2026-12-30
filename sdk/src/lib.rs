@@ -1,12 +1,33 @@
 pub mod all_mode;
+pub mod orbs;
+pub mod suwako;
+pub mod spell_prices;
+pub mod starters;
 pub mod vexp;
 pub mod vexp_rest;
 pub mod broom_move;
+mod kasen;
 mod abilities;
+pub mod air;
 mod arts;
 mod sight;
+pub mod company;
 pub mod purse;
 mod kit_items;
+pub mod seals;
+mod giant;
+mod fox_potion;
+mod miko;
+mod dark;
+pub mod longbow;
+pub mod wear;
+pub mod twins;
+pub mod kogasa;
+pub mod chen;
+pub mod bat;
+pub mod purity;
+pub mod mist;
+pub mod undead;
 pub mod characters;
 mod perks;
 #[allow(dead_code)]
@@ -125,6 +146,12 @@ impl Hooks for Lunatic {
         mod_api::Flow::Continue
     }
 
+    fn living_flying_speed(&self, _: &dyn LoopContext, event: &mut mod_api::LivingFlyingSpeedEvent<'_>) {
+        if event.kind == "minecraft:player" {
+            event.speed = air::walking(event.entity, event.speed);
+        }
+    }
+
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut mod_api::ServerTickEvent<'_>) {
         if matches!(event.phase, mod_api::ServerTickPhase::ServerTickEnd { world_running: true }) {
             perks::server_tick(host);
@@ -140,12 +167,54 @@ impl Hooks for Lunatic {
         mod_api::Flow::Continue
     }
 
+    fn attack_entity(&self, host: &mut dyn ServerHost, _: &mut mod_api::AttackEntityEvent<'_>) -> mod_api::Flow {
+        if wear::stays_blow(host) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    /// First, so that others hear only of what does break.
+    #[listener(priority = 1000)]
+    fn explosion_detonate(&self, host: &mut dyn ServerHost, event: &mut mod_api::ExplosionDetonateEvent<'_>) {
+        giant::blast(host, event);
+    }
+
+    /// Last: only what is really placed.
+    #[listener(priority = -1000)]
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut mod_api::EntityPlaceEvent) -> mod_api::Flow {
+        giant::placed(host, event);
+        mod_api::Flow::Continue
+    }
+
+    fn potion_splash(&self, host: &mut dyn ServerHost, event: &mut mod_api::PotionSplashEvent<'_>) {
+        fox_potion::splashed(host, event.item, event.pos);
+    }
+
+    /// What means to heal the dead poisons them (`undead`).
+    fn living_heal(&self, _: &dyn LoopContext, event: &mut mod_api::LivingHealEvent) -> mod_api::Flow {
+        if undead::heals(event.entity, event.amount) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn mob_effect_applicable(&self, _: &mut dyn ServerHost, event: &mut mod_api::MobEffectApplicableEvent) -> Option<mod_api::EffectApplicable> {
+        undead::applicable(event.entity.entity().id(), event.effect)
+    }
+
     /// Yoshika's second chance (`perks::second_chance`).
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut mod_api::LivingDeathEvent<'_>) -> mod_api::Flow {
         if event.kind == "minecraft:player" && perks::second_chance(host, event.entity, event.source.damage_type) {
             return mod_api::Flow::Cancel;
         }
+        kasen::killed(host, event.entity, event.source.causing);
         mod_api::Flow::Continue
+    }
+
+    fn living_entity_use_item_finish(&self, host: HostSide, event: &mut mod_api::LivingEntityUseItemFinishEvent<'_>) {
+        let HostSide::Server(host) = host else { return };
+        let who = match event.entity {
+            Some(id) => u32::try_from(id).ok().and_then(|id| host.entity(id)),
+            None => host.players().acting_player().map(|p| p.entity()),
+        };
+        if let Some(who) = who {
+            undead::finished_using(who.id());
+        }
     }
 
     fn player_clone(&self, host: &mut dyn ServerHost, event: &mut PlayerCloneEvent<'_>) {
@@ -165,16 +234,29 @@ impl Hooks for Lunatic {
         event.commands.push(mod_api::Command::op("lunatic spell <spell:text>", 2));
         // Every character's abilities and passives at once, for the runner: on or off.
         event.commands.push(mod_api::Command::op("lunatic all <state:text>", 2));
+        // No costs, or no recharges, for the runner or ("off all") everyone online.
+        event.commands.push(mod_api::Command::op("lunatic cost <state:text>", 2));
+        event.commands.push(mod_api::Command::op("lunatic recharge <state:text>", 2));
+        // One character's or race's passives, on or off: a name, "list" or "off".
+        event.commands.push(mod_api::Command::op("lunatic passive <passive:text>", 2));
     }
 
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         item_effects::register(registrar);
+        wear::register(registrar);
+        mist::register(registrar);
         let purse_item = registrar.item_key(purse::PURSE);
         registrar.item_part(purse_item, purse::Purse);
+        let draught = registrar.item_key(fox_potion::ITEM);
+        registrar.item_part(draught, fox_potion::Draught);
         let elixir_item = registrar.item_key(kit_items::ELIXIR);
         registrar.item_part(elixir_item, kit_items::Elixir);
         let tome_item = registrar.item_key(kit_items::TOME);
         registrar.item_part(tome_item, kit_items::Tome);
+        let alice_tome = registrar.item_key(kit_items::ALICE_TOME);
+        registrar.item_part(alice_tome, kit_items::AliceTome);
+        let seal = registrar.item_key(seals::SEAL);
+        registrar.item_part(seal, seals::Seal);
         let mut registration = registrar.payload_handlers();
         let mut payloads = registration.registrar("1").optional();
         for &(channel, limit) in CLIENT_REQUESTS {
@@ -183,6 +265,7 @@ impl Hooks for Lunatic {
         for &(channel, limit) in SERVER_REPLIES {
             payloads.play_to_client(PayloadId(channel.into()), Some(Arc::new(ReplyHandler { channel, limit })));
         }
+        payloads.play_to_client(PayloadId(dark::CHANNEL.into()), Some(dark::handler()));
         registrar
             .block_entity_type("donation_box")
             .blocks(&[DONATION_BOX])
@@ -233,19 +316,110 @@ impl Hooks for Lunatic {
     }
 
     fn server_stopping(&self, _: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+        dark::clear();
+        longbow::clear();
+        undead::clear();
+        fox_potion::clear();
+        kogasa::clear();
+        chen::clear();
+        bat::clear();
         REQUESTS.with_borrow_mut(|queue| queue.clear());
     }
 
     fn client_disconnecting(&self, _: &dyn ClientHost, _: &mut ClientDisconnectingEvent) {
+        dark::client_clear();
         REPLIES.with_borrow_mut(|queue| queue.clear());
+    }
+
+    fn item_stacked_on_other(&self, _: &dyn mod_api::LoopContext, event: &mut mod_api::ItemStackedOnOtherEvent<'_, '_>) -> mod_api::Flow {
+        if event.cancelled || !purse::click(&mut *event.event, |s| mod_api::__private::item_key_id(s.item()).map(str::to_owned)) {
+            return mod_api::Flow::Continue;
+        }
+        event.event.cancellation_result = true;
+        mod_api::Flow::Cancel
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut mod_api::ClientTickPostEvent) {
         sight::client_tick(host);
+        dark::client_tick();
     }
 
     fn submit_custom_geometry(&self, host: &dyn ClientHost, event: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
         sight::draw(host, &mut *event.draw);
+        dark::draw(host, event.view, &mut *event.draw);
+    }
+
+    fn render_gui_post(&self, host: &dyn ClientHost, event: &mut mod_api::RenderGuiPostEvent<'_>) {
+        dark::draw_over(host, &mut *event.draw);
+    }
+
+    fn arrow_nock(&self, host: &mut dyn ServerHost, event: &mut mod_api::ArrowNockEvent<'_>) -> mod_api::Flow {
+        if longbow::refuse(host, event.player, event.bow) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn living_get_projectile(&self, host: HostSide, event: &mut mod_api::LivingGetProjectileEvent<'_>) {
+        if event.player.is_some()
+            && let Some(arrow) = longbow::arrow(host, event.weapon)
+        {
+            *event.projectile = Some(arrow);
+        }
+    }
+
+    fn arrow_loose(&self, host: &mut dyn ServerHost, event: &mut mod_api::ArrowLooseEvent<'_>) -> mod_api::Flow {
+        if longbow::loose(host, event.stack, event.charge) { mod_api::Flow::Continue } else { mod_api::Flow::Cancel }
+    }
+
+    fn entity_shoot_bow(&self, host: &mut dyn ServerHost, event: &mut mod_api::EntityShootBowEvent<'_>) {
+        longbow::swift(host, event.player, event.projectile);
+        longbow::shot(event.player, event.projectile);
+    }
+
+    fn enchanted_block_loot(&self, level: &dyn mod_api::LevelHost, event: &mut mod_api::EnchantedBlockLootEvent<'_>) {
+        let (enchantment, breaker) = (event.enchantment.to_string(), event.entity.map(|e| e.id()));
+        event.level = twins::fortune(&enchantment, breaker, event.level);
+        event.level = purity::fortune(&enchantment, breaker, level.state_block(event.state), event.level);
+    }
+
+    fn item_crafted(&self, host: &mut dyn ServerHost, event: &mut mod_api::ItemCraftedEvent<'_>) {
+        kogasa::made(host, event.player, event.stack);
+    }
+
+    fn player_item_smithed(&self, host: &mut dyn ServerHost, event: &mut mod_api::PlayerItemSmithedEvent<'_>) {
+        kogasa::made(host, event.player, event.result);
+    }
+
+    fn get_enchantment_level(&self, event: &mut mod_api::GetEnchantmentLevelEvent<'_>) {
+        kogasa::enchantments(event);
+    }
+
+    fn item_attribute_modifier(&self, event: &mut mod_api::ItemAttributeModifierEvent<'_>) {
+        kogasa::attributes(event);
+    }
+
+    fn block_drops(&self, level: &dyn mod_api::LevelHost, event: &mut mod_api::BlockDropsEvent<'_>) -> mod_api::Flow {
+        purity::smelt(event.breaker, level.state_block(event.state), event.drops);
+        mod_api::Flow::Continue
+    }
+
+    fn living_visibility(&self, host: &dyn mod_api::Host, event: &mut mod_api::LivingVisibilityEvent) {
+        let kind = event.looking.and_then(|e| e.kind(host)).map(|k| k.id(host));
+        if dark::unseen(event.entity.entity().id(), None, kind.as_deref()) {
+            event.visibility = 0.0;
+        }
+    }
+
+    fn living_change_target(&self, host: &dyn mod_api::Host, event: &mut mod_api::LivingChangeTargetEvent<'_>) -> mod_api::Flow {
+        if undead::spares(host, event.mob.entity(), *event.new_target) {
+            return mod_api::Flow::Cancel;
+        }
+        if let Some(e) = event.new_target.map(|t| t.entity())
+            && dark::unseen(e.id(), Some(event.mob.entity().id()), event.mob.entity().kind(host).map(|k| k.id(host)).as_deref())
+            && host.living(e).is_some()
+            && e.kind(host).is_some_and(|k| k.id(host) == "minecraft:player")
+        {
+            *event.new_target = None;
+        }
+        mod_api::Flow::Continue
     }
 
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {

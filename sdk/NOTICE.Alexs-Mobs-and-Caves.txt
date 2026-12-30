@@ -1,0 +1,3 @@
+The icons of Chen's Feral (dropbear_claw.png, Alex's Mobs) and Possession (totem_of_possession_active.png,
+Alex's Caves) are by AlexModGuy and contributors, GNU Lesser General Public License v3, doubled in size.
+https://www.gnu.org/licenses/lgpl-3.0.txt

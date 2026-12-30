@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:amethyst_shard",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.eirin_longbow"
+    },
+    "minecraft:lore": [
+      {
+        "text": "Eirin only. Becomes her bow once carried",
+        "color": "gray",
+        "italic": false
+      }
+    ]
+  }
+}

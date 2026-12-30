@@ -357,12 +357,8 @@ fn xp_price(game: &Game<'_>, value: impl ToString) -> Text {
     Text::tr("horizon.magic.cost", &[]).append(Text::styled(value.to_string(), style))
 }
 
-pub(super) fn cost_text(game: &Game<'_>, cost: Cost) -> Text {
-    match cost {
-        Cost::Levels(levels) => xp_price(game, levels),
-        Cost::Hunger(points) => Text::tr("horizon.magic.cost", &[])
-            .append(Text::literal(format!("{points} ")))
-            .append(Text::styled(
+fn food_icon() -> Text {
+    Text::styled(
                 "\u{fffc}",
                 Style {
                     // The HUD alias also serves the Gap menu and other hunger tooltips.
@@ -373,7 +369,37 @@ pub(super) fn cost_text(game: &Game<'_>, cost: Cost) -> Text {
                     }),
                     ..Style::default()
                 },
-            )),
+            )
+}
+
+/// What a spell takes that its entry doesn't say (`spell_prices`).
+pub(super) fn spell_price(game: &Game<'_>, spell: &str) -> Option<Text> {
+    let price = mod_lunatic::spell_prices::of(spell)?;
+    let mut line = Text::tr("horizon.magic.cost", &[]);
+    let mut parts = 0;
+    if price.food > 0.0 {
+        line = line.append(Text::literal(format!("{} ", price.food))).append(food_icon()).append(Text::literal(" saturation"));
+        parts += 1;
+    }
+    if price.levels > 0.0 {
+        let mut style = horizon_client::hud_layout::xp_level_style(game.pack.polytone_colors.xp_bar);
+        style.color = style.color.map(|color| color & 0x00ff_ffff);
+        line = line.append(Text::literal(if parts > 0 { ", " } else { "" })).append(Text::styled(format!("{} XP levels", price.levels), style));
+        parts += 1;
+    }
+    if !price.more.is_empty() {
+        line = line.append(Text::literal(format!("{}{}", if parts > 0 { ", " } else { "" }, price.more)));
+        parts += 1;
+    }
+    Some(if parts == 0 { line.append(Text::literal("free")) } else { line })
+}
+
+pub(super) fn cost_text(game: &Game<'_>, cost: Cost) -> Text {
+    match cost {
+        Cost::Levels(levels) => xp_price(game, levels),
+        Cost::Hunger(points) => Text::tr("horizon.magic.cost", &[])
+            .append(Text::literal(format!("{points} ")))
+            .append(food_icon()),
     }
 }
 

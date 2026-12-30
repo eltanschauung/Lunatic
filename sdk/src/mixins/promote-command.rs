@@ -6,7 +6,10 @@ fn promote(
     use horizon_client::{command::CommandError, text::Text};
     let spell = context.literals.as_slice() == ["lunatic", "spell"];
     let all = context.literals.as_slice() == ["lunatic", "all"];
-    if !(spell || all || context.literals.as_slice() == ["lunatic", "promote"]) || !game.on("lunatic") {
+    let passive = context.literals.as_slice() == ["lunatic", "passive"];
+    let recharge = context.literals.as_slice() == ["lunatic", "recharge"];
+    let cost = context.literals.as_slice() == ["lunatic", "cost"];
+    if !(spell || all || passive || recharge || cost || context.literals.as_slice() == ["lunatic", "promote"]) || !game.on("lunatic") {
         return Continue(());
     }
     let fail = |reason: &str| Break(Err(CommandError::new(Text::literal(reason))));
@@ -30,6 +33,37 @@ fn promote(
         }
         game.feedback_unbroadcast(Text::literal(message));
         return Break(Ok(1));
+    }
+    if recharge || cost {
+        if game.ui.registries.permission < 2 || game.remote.is_some() {
+            return fail("Operator level 2 required.");
+        }
+        let asked = match context.args.first().map(|a| &a.value) {
+            Some(Arg::Str(s)) => s.as_ref(),
+            _ => "",
+        };
+        return match ::mod_lunatic::all_mode::switch(game.native_acting_id(), recharge, asked) {
+            Ok(message) => {
+                game.feedback_unbroadcast(Text::literal(message));
+                Break(Ok(1))
+            }
+            Err(reason) => fail(&reason),
+        };
+    }
+    if passive {
+        if game.ui.registries.permission < 2 || game.remote.is_some() {
+            return fail("Operator level 2 required.");
+        }
+        let Some(Arg::Str(asked)) = context.args.first().map(|a| &a.value) else {
+            return fail("Usage: /lunatic passive <name, list or off>");
+        };
+        return match ::mod_lunatic::all_mode::passive(game.native_acting_id(), asked) {
+            Ok(message) => {
+                game.feedback_unbroadcast(Text::literal(message));
+                Break(Ok(1))
+            }
+            Err(reason) => fail(&reason),
+        };
     }
     if spell {
         if game.ui.registries.permission < 2 || game.remote.is_some() {

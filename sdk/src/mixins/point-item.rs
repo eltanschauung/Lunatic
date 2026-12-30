@@ -25,6 +25,9 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
         };
         let id = game.native_acting_id();
         if let Some(player) = game.player(id) {
+            // Reimu's circling orbs gather it (Touhou Items).
+            let orbs = if levels < 1.0 { "thkaguyamod.orb_power.1" } else { "thkaguyamod.orb_power.3" };
+            let _ = player.entity().add_tag(game, orbs);
             game.player_play_sound(player, sound, mod_api::SoundSource::Master, volume, 1.0);
         }
     }
@@ -35,7 +38,7 @@ pub(super) fn use_point(game: &mut Game<'_>, stack: &ItemStack) -> bool {
 /// Pays `cost` levels for an item: from VEXP first (twice the price, within the shared rest),
 /// else from experience. Whether it was paid; creative pays nothing.
 pub(super) fn pay_levels(game: &mut Game<'_>, cost: f32) -> bool {
-    if cost <= 0.0 || game.creative {
+    if cost <= 0.0 || game.creative || ::mod_lunatic::all_mode::free(game.native_acting_id()) {
         return true;
     }
     let player = game.native_acting_id();
@@ -54,7 +57,7 @@ pub(super) fn pay_levels(game: &mut Game<'_>, cost: f32) -> bool {
 const SHOT_HUNGER: bool = true;
 
 pub(super) fn pay_hunger(game: &mut Game<'_>) -> bool {
-    if !SHOT_HUNGER || game.creative {
+    if !SHOT_HUNGER || game.creative || ::mod_lunatic::all_mode::free(game.native_acting_id()) {
         return true;
     }
     let Some(player) = game.player.as_mut() else { return true };
@@ -67,7 +70,7 @@ pub(super) fn pay_hunger(game: &mut Game<'_>) -> bool {
 
 /// Half a saturation point for the Ibuki Gourd's left-click throw; creative pays nothing.
 pub(super) fn pay_gourd_swing(game: &mut Game<'_>) {
-    if game.creative {
+    if game.creative || ::mod_lunatic::all_mode::free(game.native_acting_id()) {
         return;
     }
     if let Some(player) = game.player.as_mut() {

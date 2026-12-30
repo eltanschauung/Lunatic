@@ -1,0 +1,3 @@
+Eirin's longbow (assets/lunatic/textures/item/eirin_longbow*.png) is from Twilight Forest by
+Benimatic and the Twilight Forest team. All rights reserved by them; used here with permission.
+Do not reuse it outside this mod without asking them.

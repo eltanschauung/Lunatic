@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 fn crow_lift(gravity: f64, world: &crate::motion::MotionWorld<'_, '_, '_>) -> f64 {
     use crate::motion::native_motion::lunatic_fairy::PlayerMotionLunaticFairyMotionExt as _;
+    let gravity = ::mod_lunatic::air::glide_gravity(world.player.entity_id, gravity);
     if !world.player.lunatic_fairy().racial_glider {
         return gravity;
     }

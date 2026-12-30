@@ -130,6 +130,7 @@ impl PlayerMotionLunaticFairyMotionExt for PlayerMotion {
                 || self.fluids.was_touching_water
                 || self.is_in_lava(),
         };
+        let lift = self.lunatic_fairy().lift();
         let (controlled, boost, slowfall) = self.lunatic_edit_fairy(|state| {
             let controlled = state.enabled || state.parasol;
             let boost = state.step(input);
@@ -141,7 +142,7 @@ impl PlayerMotionLunaticFairyMotionExt for PlayerMotion {
             return;
         }
         if boost {
-            self.velocity.y += 12.0 / 20.0;
+            self.velocity.y += lift;
             self.fall_distance = 0.0;
         }
         // Exactly the status consumed by LivingEntity.calculateEffectiveGravity and

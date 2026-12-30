@@ -1,6 +1,6 @@
 id = "lunatic"
 name = "Lunatic"
-version = "0.14.13"
+version = "0.14.14"
 description = "Content from the Lunatic Luanti game, brought to Horizon. Adds Lunatic's items, yin-yang orb weapons and selectable characters."
 authors = ["eltanschauung"]
 api = "0.2"
@@ -348,6 +348,32 @@ bindings=[
  {name="gravity",ty="f64",value="$value"},
  {name="world",ty="&crate::motion::MotionWorld<'_, '_, '_>",value="_world"},
 ]
+
+[[native.mixin]]
+id="shion-wear"
+kind="RETURN"
+target="horizon_client::game::enchant_effects::Game::durability_loss"
+helper="src/mixins/shion-wear.rs"
+bindings=[
+ {name="value",ty="u32",value="$value"},
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="stack",ty="&ItemStack",value="stack"},
+ {name="wearer",ty="Wearer",value="wearer"},
+]
+
+[[native.mixin]]
+id="longbow-volley"
+kind="RETURN"
+target="horizon_client::game::use_hand::Game::bow_volley"
+helper="src/mixins/longbow-volley.rs"
+bindings=[{name="value",ty="(usize, f32)",value="$value"}]
+
+[[native.mixin]]
+id="koakuma-rocket"
+kind="HEAD"
+target="horizon_client::game::fireworks::Game::follow_own_player"
+helper="src/mixins/koakuma-rocket.rs"
+bindings=[{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
 
 [[native.mixin]]
 id="crow-drag"
@@ -926,6 +952,19 @@ target = "horizon_client::game::transactions::Game::after_commit"
 helper = "src/mixins/starter-kit-sound.rs"
 bindings = [{ name = "after", ty = "&After", value = "&after" }]
 
+[[native.module]]
+id = "bat-bite"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_bat_bite"
+source = "src/mixins/bat-bite.rs"
+
+[[native.mixin]]
+id = "bat-click"
+kind = "HEAD"
+target = "horizon_client::game::hand::Game::tick_local_hand"
+helper = "src/mixins/bat-click.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]
+
 [[native.mixin]]
 id = "chisel-local-click-start"
 kind = "HEAD"
@@ -1458,6 +1497,47 @@ helper = "src/mixins/magic-book-page-arrow.rs"
 bindings = [{ name = "y", ty = "f32", value = "$value" }]
 
 [[native.module]]
+id = "magic-seal"
+file = "crates/horizon-client/src/game/items/magic.rs"
+name = "lunatic_magic_seal"
+source = "src/mixins/magic-seal.rs"
+
+[[native.mixin]]
+id = "magic-seal-press"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::magic::Game::magic_press"
+helper = "src/mixins/magic-seal-press.rs"
+bindings = [
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="right",ty="bool",value="right"}
+]
+
+[[native.mixin]]
+id = "magic-seal-serve"
+kind = "HEAD"
+target = "horizon_client::game::magic::Game::magic_player_pre"
+helper = "src/mixins/magic-seal-serve.rs"
+bindings = [{name="game",ty="&mut Game<'_>",value="&mut *self"}]
+
+[[native.module]]
+id = "magic-wheel"
+file = "crates/horizon-client/src/game/items/magic.rs"
+name = "lunatic_magic_wheel"
+source = "src/mixins/magic-wheel.rs"
+
+[[native.mixin]]
+id = "magic-wheel-turn"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::extras::mouse_tweaks::Game::tweak_scroll"
+helper = "src/mixins/magic-wheel-turn.rs"
+bindings = [
+ {name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"},
+ {name="delta",ty="f32",value="delta"}
+]
+
+[[native.module]]
 id = "spell-grant"
 file = "crates/horizon-client/src/game.rs"
 name = "lunatic_spell_grant"
@@ -1500,3 +1580,45 @@ kind = "HEAD"
 target = "horizon_client::game::character_sync::Game::tick_character_sync"
 helper = "src/mixins/characters.rs"
 bindings = [{ name = "game", ty = "&crate::game::Game<'_>", value = "&*self" }]
+
+[[native.mixin]]
+id = "undead-effect"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::potions::Game::apply_effect_action"
+helper = "src/mixins/undead-effect.rs"
+bindings = [
+ {name="game",ty="&mut Game<'_>",value="&mut *self"},
+ {name="action",ty="&horizon_client::effects::EffectAction",value="&action"},
+]
+
+[[native.mixin]]
+id = "nue-trident-thrust"
+kind = "MODIFY_EXPRESSION_VALUE"
+target = "horizon_client::game::hand::Game::try_swing_hand"
+selector = "self.swing.start_if_able(hand, animation, duration)"
+ordinal = 0
+require = 1
+helper = "src/mixins/nue-thrust.rs"
+bindings = [{ name = "started", ty = "bool", value = "$value" }, { name = "hand", ty = "Hand", value = "hand" }, { name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.module]]
+id = "purse"
+file = "crates/horizon-client/src/game.rs"
+name = "lunatic_purse"
+source = "src/mixins/purse.rs"
+
+[[native.mixin]]
+id = "purse-shown"
+kind = "HEAD"
+target = "horizon_client::game::stations::tooltip::Game::draw_stack_tooltip_with"
+helper = "src/mixins/purse-shown.rs"
+bindings = [{name="stack",ty="&horizon_client::items::ItemStack",value="stack"}]
+
+[[native.mixin]]
+id = "purse-tooltip"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::stations::Game::draw_bundle_tooltip"
+helper = "src/mixins/purse-tooltip.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}, {name="batch",ty="&mut HudBatch",value="&mut *batch"}, {name="layout",ty="&horizon_client::bundle::TooltipLayout",value="layout"}]

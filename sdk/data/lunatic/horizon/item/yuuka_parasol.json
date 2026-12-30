@@ -7,6 +7,9 @@
       "color": "green",
       "italic": false
     },
-    "minecraft:max_damage": 250
+    "minecraft:max_damage": 250,
+    "minecraft:repairable": {
+      "items": "minecraft:string"
+    }
   }
 }

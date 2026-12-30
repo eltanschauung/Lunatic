@@ -38,6 +38,7 @@ fn ammo_notice(selected: Option<usize>) -> Text {
 struct Preference {
     selected: Option<usize>,
     last_fire: Option<Instant>,
+    last_use: Option<Instant>,
 }
 struct QueuedSound {
     dimension: &'static str,
@@ -170,6 +171,14 @@ impl GameLunaticRuntimeExt for Game<'_> {
         *claimed = true;
         let key = (self.lunatic_world_key(), self.native_acting_id());
         let counts = self.lunatic_counts();
+        // Held, the key charges the rod (Gensokyo Flight): only a fresh click changes the orb.
+        let held = STATE.with_borrow_mut(|s| {
+            let p = s.preferences.entry(key.clone()).or_default();
+            p.last_use.replace(Instant::now()).is_some_and(|t| t.elapsed() < Duration::from_millis(300))
+        });
+        if held {
+            return;
+        }
         let selected = STATE.with_borrow_mut(|s| {
             let p = s.preferences.entry(key).or_default();
             let selected = motion::choose(p.selected, counts, true);
@@ -325,6 +334,11 @@ impl GameLunaticRuntimeExt for Game<'_> {
         let Ok(kind) = kind else {
             return;
         };
+        // The orbs that circle her go out in place of those she carries.
+        if ::mod_lunatic::orbs::ask(owner) {
+            self.damage_held_in_slot(1, self.acting_hand_slot());
+            return;
+        }
         let Some(kind) = kind else {
             self.lunatic_notice("No Yin-Yang Orbs available.");
             return;

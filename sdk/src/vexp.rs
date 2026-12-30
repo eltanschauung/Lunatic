@@ -37,6 +37,9 @@ pub fn after_saving(tenths: u32, vexp_flying: bool) -> u32 {
 
 /// Pays `levels` of experience (fractions allowed) from `player`'s VEXP: whether it could.
 pub fn pay(host: &mut dyn ServerHost, player: u128, levels: f32) -> bool {
+    if crate::all_mode::free(player) {
+        return true;
+    }
     if !(levels > 0.0) {
         return false;
     }

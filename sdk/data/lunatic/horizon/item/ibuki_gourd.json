@@ -22,6 +22,9 @@
       "seconds": 240.0,
       "cooldown_group": "lunatic:ibuki_gourd"
     },
-    "minecraft:max_damage": 250
+    "minecraft:max_damage": 250,
+    "minecraft:repairable": {
+      "items": "minecraft:glass_bottle"
+    }
   }
 }

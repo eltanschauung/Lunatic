@@ -1,0 +1,31 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.unlucky_draught"
+    },
+    "minecraft:lore": [
+      {
+        "text": "Tsukasa only: throw it",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Whoever it splashes: your hits are lucky 25% more often",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "in melee and 10% with shots, for 15 seconds",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Recharges in 25 seconds",
+        "color": "gray",
+        "italic": false
+      }
+    ]
+  }
+}

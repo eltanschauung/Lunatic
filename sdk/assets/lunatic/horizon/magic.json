@@ -38,7 +38,7 @@
         "lunatic:giant",
         "lunatic:shrinking"
       ],
-      "description": "Become gigantic. Jumping or falling will create a destructive explosion. Strength is raised to Strength II level. Attack range is increased enough that you can strike at your feet."
+      "description": "Become gigantic. Jumping or falling will create a destructive explosion. Strength is raised to Strength II level. Attack range is increased enough that you can strike at your feet. Landings leave blocks players placed standing, but for soft ones right under you. Shrinking back gives Nausea for 12 seconds and Weakness for 30."
     },
     {
       "id": "lunatic:miniaturization",
@@ -99,31 +99,13 @@
         "lunatic:bat_transformation",
         "lunatic:bat_transformation"
       ],
-      "description": "Become a flying bat for 60–180 seconds and scatter 6–10 bats. Maximum health and hunger are 10 in bat form.",
+      "description": "Become a flying bat for 60–180 seconds and scatter 6–10 bats. Maximum health and hunger are 10 in bat form. Your bite is weak, but heals you a heart, at most once a second, and sometimes leaves a bleeding wound. Cast it again to turn back early, for free.",
       "min_duration_ticks": 1200,
       "bat_tint": [
         70,
         126,
         255
       ]
-    },
-    {
-      "id": "lunatic:remilia_bat_cancel",
-      "name": "Bat Cancel",
-      "icon": "lunatic:gui/sprites/magic/remilia_spellbook",
-      "color": 6591999,
-      "kind": "bat_cancel",
-      "cost": 0,
-      "scale": 1.0,
-      "transition_ticks": 1,
-      "duration_ticks": 1,
-      "ending_ticks": 1,
-      "effects": [
-        "lunatic:bat_transformation",
-        "lunatic:bat_transformation",
-        "lunatic:bat_transformation"
-      ],
-      "description": "Return to your normal form early."
     },
     {
       "id": "lunatic:flandre_bat_transformation",
@@ -141,31 +123,13 @@
         "lunatic:bat_transformation",
         "lunatic:bat_transformation"
       ],
-      "description": "Become a flying bat for 60–180 seconds and scatter 6–10 bats. Maximum health and hunger are 10 in bat form.",
+      "description": "Become a flying bat for 60–180 seconds and scatter 6–10 bats. Maximum health and hunger are 10 in bat form. Your bite is weak, but heals you a heart, at most once a second, and sometimes leaves a bleeding wound. Cast it again to turn back early, for free.",
       "min_duration_ticks": 1200,
       "bat_tint": [
         255,
         98,
         102
       ]
-    },
-    {
-      "id": "lunatic:flandre_bat_cancel",
-      "name": "Bat Cancel",
-      "icon": "lunatic:gui/sprites/magic/flandre_spellbook",
-      "color": 16737385,
-      "kind": "bat_cancel",
-      "cost": 0,
-      "scale": 1.0,
-      "transition_ticks": 1,
-      "duration_ticks": 1,
-      "ending_ticks": 1,
-      "effects": [
-        "lunatic:bat_transformation",
-        "lunatic:bat_transformation",
-        "lunatic:bat_transformation"
-      ],
-      "description": "Return to your normal form early."
     },
     {
       "id": "lunatic:sunflower_uprising",
@@ -292,31 +256,6 @@
       ]
     },
     {
-      "id": "lunatic:gap_pearl",
-      "name": "Gap Pearl",
-      "icon": "lunatic:gui/sprites/magic/gap_pearl",
-      "color": 8401088,
-      "kind": "effect",
-      "cost": 0,
-      "costs_hunger": false,
-      "scale": 1.0,
-      "transition_ticks": 1,
-      "duration_ticks": 20,
-      "ending_ticks": 1,
-      "effects": [
-        "lunatic:gap_pearl",
-        "lunatic:gap_pearl",
-        "lunatic:gap_pearl"
-      ],
-      "description": "A gap flies straight where you look, far. You land where it hits; a mob in the way swaps places with you. Free, recharges in 5 seconds.",
-      "start_sound": "minecraft:entity.enderman.teleport",
-      "particle_color": [
-        0.6,
-        0.2,
-        0.9
-      ]
-    },
-    {
       "id": "lunatic:spend_wealth",
       "name": "Spend Wealth",
       "icon": "lunatic:gui/sprites/magic/spend_wealth",
@@ -333,7 +272,7 @@
         "lunatic:spend_wealth",
         "lunatic:spend_wealth"
       ],
-      "description": "Spend valuables you carry (not gear, dolls or modded things, apart from Kappa Tech alloys and upgrades) for wealth levels, up to 5: each one stronger, luckier and harder hitting. Levels cost 40, 100, 250, 600 and 1500 coins and wear off a minute after you last cast.",
+      "description": "Spend the valuables in Jo'on's Purse, and nothing outside it (not gear, dolls or modded things, apart from Kappa Tech alloys and upgrades), for wealth levels, up to 5: each one stronger, luckier and harder hitting. Levels cost 40, 100, 250, 600 and 1500 coins and wear off a minute after you last cast. From level 5, each cast buys one more, up to 9, with VEXP and a little experience: 4 VEXP and 1 level, 6 and 1, 8 and 2, then 10 and 2. With your heart awake there is a level 10, for 10 and 3. Experience never stands in for the VEXP.",
       "start_sound": "minecraft:entity.player.levelup",
       "particle_color": [
         1.0,
@@ -358,7 +297,7 @@
         "lunatic:charged_leap",
         "lunatic:charged_leap"
       ],
-      "description": "Turn the rabbits' charged leap on or off. On: hold jump on the ground half a second, then let go to leap. Free.",
+      "description": "Turn the rabbits' charged leap on or off. On: hold jump on the ground, then let go to leap, up to 7 blocks (Reisen up to 5); hold forward to leap ahead too. Landing it doesn't hurt. Free.",
       "start_sound": "minecraft:entity.rabbit.jump",
       "particle_color": [
         0.8,
@@ -383,7 +322,7 @@
         "lunatic:wolf_shield",
         "lunatic:wolf_shield"
       ],
-      "description": "Raise a shield that blocks all harm for 30 seconds, for half your heart's PE and two food points. While it is up, each hit you land costs a little PE; with none left you can't strike.",
+      "description": "A shield in your off hand for 30 seconds, for half your heart's PE and two food points. Hold use to raise it: it blocks all harm, and you can strike behind it. Each block and each hit costs 0.2 levels (VEXP first, at double) and half a food point, saturation first; without them it is a common shield. With your heart awake you walk at full speed behind it, for half a PE a second and some saturation. Sneak and attack to ram.",
       "start_sound": "minecraft:item.shield.block",
       "particle_color": [
         0.85,
@@ -408,7 +347,7 @@
         "lunatic:jiang_shi_danmaku",
         "lunatic:jiang_shi_danmaku"
       ],
-      "description": "Throw a fan of talismans: weak, but three times as strong on zombies. A zombie they kill rises as your jiang shi, follows you and fights for you until day turns to night or night to day. Costs 0.4 levels (VEXP first, at double) and half a food point; with PE in your heart, shots hit 5% harder for 0.5 PE.",
+      "description": "Throw a fan of talismans: weak, but three times as strong on zombies. A zombie they kill rises as your jiang shi, follows you and fights for you until day turns to night or night to day. Costs 0.4 levels (VEXP first, at double) and a food point; with PE in your heart, shots hit 5% harder for 5 PE. Zombified piglins and zoglins rise for you too.",
       "start_sound": "minecraft:entity.evoker.cast_spell",
       "particle_color": [
         0.2,
@@ -433,12 +372,962 @@
         "lunatic:freezing_danmaku",
         "lunatic:freezing_danmaku"
       ],
-      "description": "Throw icicles. Each that hits has a 1 in 4 chance to freeze its target in place for 3 seconds, with powder snow's frostbite. Costs 0.4 levels (VEXP first, at double) and half a food point; with PE in your heart, shots hit 5% harder for 0.5 PE.",
+      "description": "Throw icicles. Each that hits has a 1 in 4 chance to freeze its target in place for 3 seconds, with powder snow's frostbite. Costs 0.4 levels (VEXP first, at double) and a food point; with PE in your heart, shots hit 5% harder for 5 PE.",
       "start_sound": "minecraft:block.glass.break",
       "particle_color": [
         0.6,
         0.85,
         1.0
+      ]
+    },
+    {
+      "id": "lunatic:vampire_night_vision",
+      "name": "Night Vision",
+      "icon": "lunatic:gui/sprites/magic/vampire_night_vision",
+      "color": 12779366,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:vampire_night_vision",
+        "lunatic:vampire_night_vision",
+        "lunatic:vampire_night_vision"
+      ],
+      "description": "Turn night vision on or off. It stays on until you cast it again. Free.",
+      "start_sound": "minecraft:entity.bat.ambient",
+      "particle_color": [
+        0.76,
+        1.0,
+        0.4
+      ]
+    },
+    {
+      "id": "lunatic:ambient_darkness",
+      "name": "Ambient Darkness",
+      "icon": "lunatic:gui/sprites/magic/ambient_darkness",
+      "color": 2696993,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:ambient_darkness",
+        "lunatic:ambient_darkness",
+        "lunatic:ambient_darkness"
+      ],
+      "description": "Darkness 16 blocks around you for 30 seconds, and you alone see through it. Everyone else in it is blinded, mobs in it see no players, and no mob sees a player who is in it. Cast again to end it early. Recharges 60 seconds after. An awake heart reaches 20 blocks.",
+      "start_sound": "minecraft:entity.warden.heartbeat",
+      "particle_color": [
+        0.05,
+        0.02,
+        0.1
+      ]
+    },
+    {
+      "id": "lunatic:open_gap",
+      "name": "Open a Gap",
+      "icon": "lunatic:gui/sprites/magic/open_gap",
+      "color": 8388736,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:open_gap",
+        "lunatic:open_gap",
+        "lunatic:open_gap"
+      ],
+      "description": "Open the gap travel screen from wherever you are, as with a Yukari Doll. A trip costs what any gap trip does. Needs Yukari Gaps.",
+      "start_sound": "minecraft:entity.enderman.teleport",
+      "particle_color": [
+        0.5,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "id": "lunatic:quadruple_barrier",
+      "name": "Quadruple Barrier",
+      "icon": "lunatic:gui/sprites/magic/quadruple_barrier",
+      "color": 8388768,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:quadruple_barrier",
+        "lunatic:quadruple_barrier",
+        "lunatic:quadruple_barrier"
+      ],
+      "description": "Yukari's Barrier \"Quadruple Barrier\": four squares of talismans, one inside another, spread out from you on every side. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.evoker.cast_spell",
+      "particle_color": [
+        0.5,
+        0.0,
+        0.6
+      ]
+    },
+    {
+      "id": "lunatic:princess_tenko",
+      "name": "Princess Tenko",
+      "icon": "lunatic:gui/sprites/magic/princess_tenko",
+      "color": 14721056,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:princess_tenko",
+        "lunatic:princess_tenko",
+        "lunatic:princess_tenko"
+      ],
+      "description": "Ran's Shiki Radiance \"Princess Tenko -Illusion-\": sixteen fox fires light one after another around you, and each opens into a ring. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.fox.screech",
+      "particle_color": [
+        0.9,
+        0.6,
+        0.15
+      ]
+    },
+    {
+      "id": "lunatic:scarlet_meister",
+      "name": "Scarlet Meister",
+      "icon": "lunatic:gui/sprites/magic/scarlet_meister",
+      "color": 12582944,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:scarlet_meister",
+        "lunatic:scarlet_meister",
+        "lunatic:scarlet_meister"
+      ],
+      "description": "Remilia's Scarlet Sign \"Scarlet Meister\": a wide sweep of nine great red shots, each trailing small ones. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.blaze.shoot",
+      "particle_color": [
+        0.8,
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "id": "lunatic:cranberry_trap",
+      "name": "Cranberry Trap",
+      "icon": "lunatic:gui/sprites/magic/cranberry_trap",
+      "color": 13639744,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:cranberry_trap",
+        "lunatic:cranberry_trap",
+        "lunatic:cranberry_trap"
+      ],
+      "description": "Flandre's Taboo \"Cranberry Trap\": two rings of shots around what you look at close in on it. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.vex.charge",
+      "particle_color": [
+        0.8,
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "id": "lunatic:little_devils_updraft",
+      "name": "Little Devil's Updraft",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 12595274,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:little_devils_updraft",
+        "lunatic:little_devils_updraft",
+        "lunatic:little_devils_updraft"
+      ],
+      "description": "Six rings of red and purple danmaku burst out around you as they lift you about 6 blocks into the air; then you float back down with Slow Falling for 10 seconds. 4 damage a shot. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.bat.takeoff",
+      "particle_color": [
+        0.75,
+        0.2,
+        0.3
+      ]
+    },
+    {
+      "id": "lunatic:copy_spell_card",
+      "name": "Copy Spell Card",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 11032055,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:copy_spell_card",
+        "lunatic:copy_spell_card",
+        "lunatic:copy_spell_card"
+      ],
+      "description": "Study the enemy you look at for 10 seconds. If it declares a spell card, you copy that card; if not, you copy the danmaku it fires. Then sneak and use Patchouli's Grimoire to cast the copy once, at full strength. Needs an awake heart. Studying is free; casting costs 4 to 8 levels (VEXP first, at double), 2 to 4 food points and 25% to 95% of a full heart's PE, more the stronger the copy.",
+      "start_sound": "minecraft:item.book.page_turn",
+      "particle_color": [
+        0.65,
+        0.35,
+        0.85
+      ]
+    },
+    {
+      "id": "lunatic:winter_sign",
+      "name": "Winter Sign",
+      "icon": "lunatic:gui/sprites/magic/winter_sign",
+      "color": 10079487,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:winter_sign",
+        "lunatic:winter_sign",
+        "lunatic:winter_sign"
+      ],
+      "description": "Rings of ice burst out all around you. Each shard that hits has a 1 in 4 chance to freeze its target in place for 3 seconds, with powder snow's frostbite. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:block.glass.break",
+      "particle_color": [
+        0.6,
+        0.85,
+        1.0
+      ]
+    },
+    {
+      "id": "lunatic:steal_danmaku",
+      "name": "Steal Danmaku",
+      "icon": "lunatic:gui/sprites/magic/steal_danmaku",
+      "color": 16763955,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:steal_danmaku",
+        "lunatic:steal_danmaku",
+        "lunatic:steal_danmaku"
+      ],
+      "description": "For 15 seconds, danmaku that goes past you within 3 blocks (4 with your heart awake) without hitting you is yours, however much it is. Three of Arcadian Dream's bullets count as one. Being hit meanwhile loses you a quarter of what you hold. While you hold any, all your other danmaku hits harder, up to 50% more from 200 on. Costs 2 food points, saturation first, and recharges a minute after it ends.",
+      "start_sound": "minecraft:block.beacon.power_select",
+      "particle_color": [
+        1.0,
+        0.8,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:purify_danmaku",
+      "name": "Purify Danmaku",
+      "icon": "lunatic:gui/sprites/magic/purify_danmaku",
+      "color": 16777215,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:purify_danmaku",
+        "lunatic:purify_danmaku",
+        "lunatic:purify_danmaku"
+      ],
+      "description": "The danmaku you stole gathers for 3 seconds (2 with your heart awake), then goes out where you look; sneak to let it go early. How many you hold makes its shape: a spear, a fan, rings, a star, then a lotus all around. Gathered to the end there is half as much again, or twice as much with your heart awake, and past 120 shots each hits harder instead. With 5 PE in your heart, shots hit 5% harder and take it. Costs 0.4 levels (VEXP first, at double) and a food point.",
+      "start_sound": "minecraft:block.beacon.activate",
+      "particle_color": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "lunatic:reverse_needle",
+      "name": "Reverse Needle",
+      "icon": "lunatic:gui/sprites/magic/reverse_needle",
+      "color": 13382451,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:reverse_needle",
+        "lunatic:reverse_needle",
+        "lunatic:reverse_needle"
+      ],
+      "description": "Three volleys of needles. Whatever they hit is turned upside down and floats up for 3 seconds, then drops. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.arrow.shoot",
+      "particle_color": [
+        0.8,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:turnabout",
+      "name": "Turnabout",
+      "icon": "lunatic:gui/sprites/magic/turnabout",
+      "color": 9055202,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:turnabout",
+        "lunatic:turnabout",
+        "lunatic:turnabout"
+      ],
+      "description": "Turn yourself upside down: you fall up and walk on the ceiling, and take 40% of the damage from falls and 90% from hits. Cast it again to come the right way up and float down to the ground. With no ceiling within 48 blocks you come back by yourself. Costs a food point.",
+      "start_sound": "minecraft:entity.shulker.teleport",
+      "particle_color": [
+        0.55,
+        0.2,
+        0.65
+      ]
+    },
+    {
+      "id": "lunatic:unidentified_seeds",
+      "name": "Seeds of the Unidentified",
+      "icon": "lunatic:gui/sprites/magic/unidentified_seeds",
+      "color": 5570560,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:unidentified_seeds",
+        "lunatic:unidentified_seeds",
+        "lunatic:unidentified_seeds"
+      ],
+      "description": "Red, green and blue seeds that make what they hit see things that aren't there. For 10 seconds monsters hunt empty air, villagers run from it, wardens hear steps somewhere else, and animals think you have food and come to you unharmed. A player sees blocks and items as other ones, with scrambled names, for 5 seconds. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds.",
+      "start_sound": "minecraft:entity.illusioner.prepare_mirror",
+      "particle_color": [
+        0.35,
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "id": "lunatic:dragon_stomp",
+      "name": "Dragon Stomp",
+      "icon": "lunatic:gui/sprites/magic/dragon_stomp",
+      "color": 2263842,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:dragon_stomp",
+        "lunatic:dragon_stomp",
+        "lunatic:dragon_stomp"
+      ],
+      "description": "Stamp the ground: a shockwave runs out 8 blocks along it, hurts every monster it passes for 10 damage near you down to 5 at the edge, and throws them up and back. Cast in the air, it goes off as you land. Costs a food point and recharges 10 seconds; with PE in your heart it hits 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.iron_golem.step",
+      "particle_color": [
+        0.15,
+        0.55,
+        0.15
+      ]
+    },
+    {
+      "id": "lunatic:tsunami",
+      "name": "Tsunami",
+      "icon": "lunatic:gui/sprites/magic/tsunami",
+      "color": 1919231,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:tsunami",
+        "lunatic:tsunami",
+        "lunatic:tsunami"
+      ],
+      "description": "Three walls of water, eleven blocks wide, sweep on ahead of you one after another. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds.",
+      "start_sound": "minecraft:entity.player.splash.high_speed",
+      "particle_color": [
+        0.1,
+        0.35,
+        0.8
+      ]
+    },
+    {
+      "id": "lunatic:resurrection_butterfly",
+      "name": "Resurrection Butterfly",
+      "icon": "lunatic:gui/sprites/magic/resurrection_butterfly",
+      "color": 14381055,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:resurrection_butterfly",
+        "lunatic:resurrection_butterfly",
+        "lunatic:resurrection_butterfly"
+      ],
+      "description": "Rings of ghostly butterflies open around you like petals. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds.",
+      "start_sound": "minecraft:entity.allay.item_thrown",
+      "particle_color": [
+        0.9,
+        0.5,
+        0.85
+      ]
+    },
+    {
+      "id": "lunatic:cherry_tree",
+      "name": "Cherry Tree",
+      "icon": "lunatic:gui/sprites/magic/cherry_tree",
+      "color": 16758465,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:cherry_tree",
+        "lunatic:cherry_tree",
+        "lunatic:cherry_tree"
+      ],
+      "description": "A great cherry tree blooms before you for a minute. Within 16 blocks of it all your danmaku does half again as much damage, and a charged fan throws far more and stronger butterflies. It places no blocks. Costs 0.4 levels or 1.6 VEXP and 2 food points, and recharges 2 minutes.",
+      "start_sound": "minecraft:block.cherry_leaves.place",
+      "particle_color": [
+        1.0,
+        0.7,
+        0.8
+      ]
+    },
+    {
+      "id": "lunatic:two_swords",
+      "name": "Two Swords",
+      "icon": "lunatic:gui/sprites/magic/two_swords",
+      "color": 10289106,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:two_swords",
+        "lunatic:two_swords",
+        "lunatic:two_swords"
+      ],
+      "description": "Draw the Hakurouken in your off hand for 90 seconds. Right click to parry: danmaku that reaches you in the next 0.35 seconds flies back at whoever fired it. If you hold the Roukanken, your phantom half also attacks and slows them for 10 seconds. The Roukanken throws no danmaku while both swords are out. With PE in your heart, casting takes 5 PE and your phantom half hits 5% harder. Holding does nothing more, and a parry recharges 1.5 seconds. Lasers can't be parried. What was in your off hand goes to your inventory. Costs 2 food points, and recharges a minute after it ends. Take the second sword out of your off hand to end it early: the less of it you used, the shorter the recharge.",
+      "start_sound": "minecraft:item.trident.return",
+      "particle_color": [
+        0.6,
+        0.9,
+        0.7
+      ]
+    },
+    {
+      "id": "lunatic:poison_raze",
+      "name": "Poison Raze",
+      "icon": "lunatic:gui/sprites/magic/poison_raze",
+      "color": 9785508,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:poison_raze",
+        "lunatic:poison_raze",
+        "lunatic:poison_raze"
+      ],
+      "description": "A fan of poisoned claws. Villagers, wandering traders, horses, donkeys, mules, camels, nautiluses and pigs they hit, young ones too, become zombies that follow you and fight for you, hitting for 12, and are themselves again after a minute or if they fall. A player they hit is a zombie for a minute: poison heals them, healing hurts them, zombies ignore them, they hit 3 harder, and the sun hurts them a little without armour. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 20 seconds; with PE in your heart, shots hit 5% harder for 5 PE. Piglins become zombified piglins and hoglins become zoglins, as friends as well.",
+      "start_sound": "minecraft:entity.zombie.ambient",
+      "particle_color": [
+        0.6,
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "id": "lunatic:feral_mode",
+      "name": "Feral",
+      "icon": "lunatic:gui/sprites/magic/feral_mode",
+      "color": 11879214,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:feral_mode",
+        "lunatic:feral_mode",
+        "lunatic:feral_mode"
+      ],
+      "description": "Until you cast it again: 2 more melee damage, Speed I, and one melee hit in four makes its target bleed, as Koishi's knife does. You have 1 heart less. Only one of Feral and Possession at a time.",
+      "start_sound": "minecraft:entity.cat.hiss",
+      "particle_color": [
+        0.7,
+        0.25,
+        0.15
+      ]
+    },
+    {
+      "id": "lunatic:possession_mode",
+      "name": "Possession",
+      "icon": "lunatic:gui/sprites/magic/possession_mode",
+      "color": 8015797,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:possession_mode",
+        "lunatic:possession_mode",
+        "lunatic:possession_mode"
+      ],
+      "description": "Until you cast it again: Speed II, and clicking use with an empty off hand fires danmaku, as fast as you hold it. You have 2 hearts less. A shot costs 0.02 levels (VEXP first, at double); with PE in your heart, casting takes 5 PE and all your shots hit 5% harder until it ends. Only one of Feral and Possession at a time.",
+      "start_sound": "minecraft:entity.cat.purreow",
+      "particle_color": [
+        0.5,
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "id": "lunatic:ground_swim",
+      "name": "Ground Swim",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 9071162,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:ground_swim",
+        "lunatic:ground_swim",
+        "lunatic:ground_swim"
+      ],
+      "description": "Until you cast it again: the top layer of natural ground (dirt, stone, sand and the like, nothing built) is like water to you, and you go through it very fast with Dolphin's Grace. Jump to leave it. Swimming costs 0.1 levels for every 6 seconds you move (VEXP first, at double), as Broom Mastery IV does, and a little saturation.",
+      "start_sound": "minecraft:block.rooted_dirt.place",
+      "particle_color": [
+        0.54,
+        0.42,
+        0.23
+      ]
+    },
+    {
+      "id": "lunatic:frog_statue",
+      "name": "Frog Statue",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 9211024,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:frog_statue",
+        "lunatic:frog_statue",
+        "lunatic:frog_statue"
+      ],
+      "description": "A great stone frog drops in front of you: 20 damage to all it lands on, and it throws them aside. It stands five seconds and leaves no blocks. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart it hits 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.frog.ambient",
+      "particle_color": [
+        0.55,
+        0.55,
+        0.56
+      ]
+    },
+    {
+      "id": "lunatic:lava_eruption",
+      "name": "Lava Eruption",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 14703120,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:lava_eruption",
+        "lunatic:lava_eruption",
+        "lunatic:lava_eruption"
+      ],
+      "description": "Lava breaks out of the ground around you in three rings, one after another, and sets what it hits burning. It leaves no lava behind. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, it hits 5% harder for 5 PE.",
+      "start_sound": "minecraft:block.lava.pop",
+      "particle_color": [
+        0.88,
+        0.35,
+        0.06
+      ]
+    },
+    {
+      "id": "lunatic:lightning",
+      "name": "Lightning",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 15781952,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:lightning",
+        "lunatic:lightning",
+        "lunatic:lightning"
+      ],
+      "description": "Readies lightning. Hold sneak to charge it, up to 4 times, and let go to strike where you look: 10 damage, and 6 more and a wider blast for each charge. With an awake heart, up to half as much again when fully charged; with PE in your heart it hits 5% harder for 5 PE. Costs half a level (VEXP first, at double), a quarter more for each charge, and saturation. Starts no fires. Cast it again to put it away.",
+      "start_sound": "minecraft:item.trident.thunder",
+      "particle_color": [
+        0.94,
+        0.82,
+        0.25
+      ]
+    },
+    {
+      "id": "lunatic:rain",
+      "name": "Rain",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 4880576,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:rain",
+        "lunatic:rain",
+        "lunatic:rain"
+      ],
+      "description": "Makes it rain for three minutes, or stops the rain. Costs 0.4 levels (VEXP first, at double) and a food point; the sky needs 60 seconds between.",
+      "start_sound": "minecraft:weather.rain",
+      "particle_color": [
+        0.29,
+        0.47,
+        0.75
+      ]
+    },
+    {
+      "id": "lunatic:gather_bugs",
+      "name": "Gather Bugs",
+      "icon": "lunatic:gui/sprites/magic/gather_bugs",
+      "color": 6268988,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:gather_bugs",
+        "lunatic:gather_bugs",
+        "lunatic:gather_bugs"
+      ],
+      "description": "Calls 3 more bugs of the kinds that live where you are, up to 24. With your heart awake it calls up to 3 more, for 1 PE each. A few keep you company anyway. Bees and beetles sting what you hit hard, butterflies and fireflies make your danmaku stronger and cheaper, moths, grubs and centipedes stop hits on you best, and cockroaches and ants bring you something of what you kill. Dragonflies catch mosquitoes and flies and feed you with them. A very few are super rare. Costs half a level (VEXP first, at double) and a food point, and recharges 45 seconds.",
+      "start_sound": "minecraft:block.beehive.enter",
+      "particle_color": [
+        0.4,
+        0.7,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:bugs_on_off",
+      "name": "Bugs On and Off",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 3967583,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 10,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:bugs_on_off",
+        "lunatic:bugs_on_off",
+        "lunatic:bugs_on_off"
+      ],
+      "description": "Sends the bugs about you home, and no more come by themselves; cast it again to let them come back. Gather Bugs still calls some while they are off. Free.",
+      "start_sound": "minecraft:entity.bee.loop",
+      "particle_color": [
+        0.3,
+        0.6,
+        0.3
+      ]
+    },
+    {
+      "id": "lunatic:night_bug_storm",
+      "name": "Night Bug Storm",
+      "icon": "lunatic:gui/sprites/magic/night_bug_storm",
+      "color": 3967583,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:night_bug_storm",
+        "lunatic:night_bug_storm",
+        "lunatic:night_bug_storm"
+      ],
+      "description": "Sends up to 8 of your butterflies, fireflies, cicadas and flies as danmaku that poisons, each with shots of its own beside it. Those bugs are gone, but rare ones go out three times and a super rare one six. Costs a quarter level (VEXP first, at double) and half a food point, and recharges 20 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.bee.loop",
+      "particle_color": [
+        0.3,
+        0.6,
+        0.3
+      ]
+    },
+    {
+      "id": "lunatic:time_stop",
+      "name": "Time Stop",
+      "icon": "lunatic:gui/sprites/magic/time_stop",
+      "color": 12632256,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:time_stop",
+        "lunatic:time_stop",
+        "lunatic:time_stop"
+      ],
+      "description": "Stops time for every mob within 16 blocks of you for 5 seconds: they stand still where they are, even in the air, and can still be hurt. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 45 seconds.",
+      "start_sound": "minecraft:block.bell.use",
+      "particle_color": [
+        0.75,
+        0.75,
+        0.8
+      ]
+    },
+    {
+      "id": "lunatic:fairy_mist",
+      "name": "Fairy Mist",
+      "icon": "lunatic:gui/sprites/magic/fairy_mist",
+      "color": 10545344,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:fairy_mist",
+        "lunatic:fairy_mist",
+        "lunatic:fairy_mist"
+      ],
+      "description": "Mist gathers around you for 45 seconds, 18 blocks each way, with big clouds around its edge. In it you have Speed II, and your fairy boost is half again as strong and works twice in the air. With an awake heart you can also turn on heart flight anywhere, a quarter faster, until it lifts: free in Gensokyo, for the usual PE elsewhere. Recharges 45 seconds after.",
+      "start_sound": "minecraft:entity.breeze.idle_ground",
+      "particle_color": [
+        0.7,
+        1.0,
+        0.8
+      ]
+    },
+    {
+      "id": "lunatic:yin_yang_barrage",
+      "name": "Yin-Yang Barrage",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 13639712,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:yin_yang_barrage",
+        "lunatic:yin_yang_barrage",
+        "lunatic:yin_yang_barrage"
+      ],
+      "description": "Two rings of amulets and a fan of them where you look, 4 damage each. If your yin-yang orbs are circling you, they go out with it and run down what is before you: 5 damage each, up to 10 with the blows they have gathered. They come back 6 seconds later. Needs an awake heart. Costs 0.4 levels (VEXP first, at double) and a food point, and recharges 15 seconds; with PE in your heart, shots hit 5% harder for 5 PE.",
+      "start_sound": "minecraft:entity.evoker.cast_spell",
+      "particle_color": [
+        0.9,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:orbs_on_off",
+      "name": "Orbs On and Off",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 14737632,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 10,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:orbs_on_off",
+        "lunatic:orbs_on_off",
+        "lunatic:orbs_on_off"
+      ],
+      "description": "Sends your yin-yang orbs away; cast it again to let them circle you again. They come only while your heart is awake. Free.",
+      "start_sound": "minecraft:block.amethyst_block.chime",
+      "particle_color": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "id": "lunatic:hand_charge",
+      "name": "Hand Charge",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 5230847,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 10,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:hand_charge",
+        "lunatic:hand_charge",
+        "lunatic:hand_charge"
+      ],
+      "description": "Fills the item you hold with 40,000 FE a second, each second for 1 PE and 0.1 VEXP. It stops when the item is full or you run out; cast it again to stop it yourself.",
+      "start_sound": "minecraft:block.amethyst_block.chime",
+      "particle_color": [
+        0.3,
+        0.8,
+        1.0
+      ]
+    },
+    {
+      "id": "lunatic:queen_of_bubble",
+      "name": "Queen of Bubble",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 15777840,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 10,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:queen_of_bubble",
+        "lunatic:queen_of_bubble",
+        "lunatic:queen_of_bubble"
+      ],
+      "description": "Golden bubbles spiral out all around you, for 4 damage each. Recharges in 15 seconds.",
+      "start_sound": "minecraft:block.amethyst_block.chime",
+      "particle_color": [
+        1.0,
+        0.8,
+        0.2
+      ]
+    },
+    {
+      "id": "lunatic:comet_spark",
+      "name": "Comet Spark",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 15781952,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 20,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:comet_spark",
+        "lunatic:comet_spark",
+        "lunatic:comet_spark"
+      ],
+      "description": "A Master Spark that you steer: for 3.5 seconds a beam goes wherever you look, 40 blocks far or up to the wall in its way, throwing stars off as it burns. 11 damage a hit, twice a second. Needs an awake heart. Costs 10 PE, 0.4 levels (VEXP first, at double) and a food point, and recharges 30 seconds.",
+      "start_sound": "minecraft:block.beacon.power_select",
+      "particle_color": [
+        1.0,
+        0.85,
+        0.3
       ]
     }
   ]

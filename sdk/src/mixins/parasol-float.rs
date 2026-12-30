@@ -35,6 +35,10 @@ impl GameLunaticParasolFloatExt for Game<'_> {
         {
             return None;
         }
+        let stack = if hand == 1 { self.offhand.as_ref() } else { self.held() };
+        if stack.is_some_and(|stack| self.lunatic_spent(stack)) {
+            return None;
+        }
         self.lunatic_action_allowed(YUUKA_PARASOL.attack(alternate)).then_some(hand)
     }
 
@@ -54,12 +58,13 @@ impl GameLunaticParasolFloatExt for Game<'_> {
     }
 
      fn lunatic_parasol_tick(&mut self) {
-        let hand = if self.held().is_some_and(|stack| stack.item.as_ref() == ITEM) {
+        let floats = |stack: &horizon_client::items::ItemStack| stack.item.as_ref() == ITEM && !self.lunatic_spent(stack);
+        let hand = if self.held().is_some_and(floats) {
             Some(0)
         } else if self
             .offhand
             .as_ref()
-            .is_some_and(|stack| stack.item.as_ref() == ITEM)
+            .is_some_and(floats)
         {
             Some(1)
         } else {

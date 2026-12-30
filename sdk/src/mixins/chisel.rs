@@ -124,8 +124,11 @@ impl Chisel for Game<'_> {
         };
         let creative = self.creative;
         let max_damage = self.max_damage(stack.item()).unwrap_or(u32::MAX);
-        let wear = stack.damage().saturating_add(1);
-        let broke = !creative && wear >= max_damage;
+        if !creative && ::mod_lunatic::wear::spent(ITEM, stack.damage(), max_damage) {
+            self.lunatic_notice(::mod_lunatic::wear::WORN_OUT);
+            return false;
+        }
+        let wear = ::mod_lunatic::wear::after(stack.damage(), 1, max_damage);
         if !creative
             && self.player_experience(player).is_none_or(|xp| xp.level < cost)
         {
@@ -145,14 +148,13 @@ impl Chisel for Game<'_> {
                             hand,
                         };
                         let taken = place.extract(host, tx, &item, 1) == 1;
-                        let returned = broke || (taken && place.insert(host, tx, &worn, 1) == 1);
+                        let returned = taken && place.insert(host, tx, &worn, 1) == 1;
                         (taken, returned)
                     }
                     Source::Head => {
                         let items = accessories(player).ok_or(())?;
                         let taken = items.extract(host, tx, HEAD, &item, 1) == 1;
-                        let returned =
-                            broke || (taken && items.insert(host, tx, HEAD, &worn, 1) == 1);
+                        let returned = taken && items.insert(host, tx, HEAD, &worn, 1) == 1;
                         (taken, returned)
                     }
                 };
@@ -170,9 +172,6 @@ impl Chisel for Game<'_> {
         };
         if !creative {
             self.player_give_levels(player, -cost);
-        }
-        if broke && super::lunatic_weapons::break_effects(ITEM) {
-            mod_lunatic::item_effects::break_item(self, level, at, Some(&stack));
         }
         if !taoist && !creative {
             let damage = (1 + self.world.random.next_int_bound(4).expect("positive bound")) as f32;

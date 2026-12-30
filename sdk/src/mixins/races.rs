@@ -26,6 +26,9 @@ struct Kits {
     #[serde(default)]
     deaths: Option<i32>,
     awarded: Vec<String>,
+    /// Own items they were given or already had (`starters`).
+    #[serde(default)]
+    offered: Vec<String>,
     pending: Vec<Stack>,
 }
 #[derive(Deserialize, Serialize)]
@@ -36,24 +39,44 @@ struct Stack {
     #[serde(default)]
     enchantments: std::collections::BTreeMap<String, u32>,
 }
+/// The item ids in what mods keep on a player: worn trinkets among them.
+fn kept_ids(tag: &Tag, out: &mut Vec<String>) {
+    match tag {
+        Tag::String(s) => out.extend(s.to_string().ok().filter(|s| s.contains(':'))),
+        Tag::List(list) => list.iter().for_each(|t| kept_ids(t, out)),
+        Tag::Compound(map) => map.iter().for_each(|(_, t)| kept_ids(t, out)),
+        _ => {}
+    }
+}
+
 pub(super) const YUUKA: &str = "lunatic:kazami_yuuka";
 
-pub(super) fn lunatic_all_acting(game: &Game<'_>) -> bool {
+fn lunatic_acting_uuid(game: &Game<'_>) -> Option<u128> {
     game.lan_acting_uuid
         .or_else(|| game.remote.as_ref().map(|remote| remote.profile()))
         .or_else(|| game.level.player_uuid.map(horizon_client::lan::playerdata::ints_uuid))
-        .is_some_and(::mod_lunatic::all_mode::is)
+}
+
+pub(super) fn lunatic_all_acting(game: &Game<'_>) -> bool {
+    lunatic_acting_uuid(game).is_some_and(::mod_lunatic::all_mode::is)
+}
+
+/// The passives of a character or a race, lent by `/lunatic passive`.
+fn lunatic_borrows(game: &Game<'_>, who: &str) -> bool {
+    lunatic_acting_uuid(game).is_some_and(|id| ::mod_lunatic::all_mode::borrows(id, who))
 }
 
 impl GameLunaticRacesExt for Game<'_> {
      fn lunatic_has_race(&self, race: &str) -> bool {
         self.on("lunatic")
             && (lunatic_all_acting(self)
+                || lunatic_borrows(self, race)
                 || super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.has_race(race)))
     }
      fn lunatic_is_character(&self, id: &str) -> bool {
         self.on("lunatic")
             && (lunatic_all_acting(self)
+                || lunatic_borrows(self, id)
                 || super::lunatic_tooltip_data::acting_character(self).is_some_and(|c| c.id == id))
     }
      fn lunatic_crow_tengu(&self) -> bool {
@@ -80,9 +103,9 @@ impl GameLunaticRacesExt for Game<'_> {
         if !super::lunatic_point_item::pay_levels(self, cost) {
             return false;
         }
-        // Gliding: the normal duration-1, explosion-free rocket, attached to this player, every 10 s.
+        // Gliding: the normal duration-1, explosion-free rocket, attached to this player, every 20 s.
         // Flying (Gensokyo Flight's heart, or creative): a gust the way she looks, half a quick
-        // boost's push, every 3 s.
+        // boost's push, every 6 s.
         // Item use owns the arm swing; normal item damage handles fan wear/breakage.
         if self.player.as_ref().is_some_and(|p| p.fall_flying) {
             let at = self.player.as_ref().unwrap().position;
@@ -92,7 +115,8 @@ impl GameLunaticRacesExt for Game<'_> {
             rocket.owner = Some(crate::mobs::Who::Player);
             rocket.guest = self.lan_acting;
             self.rockets.push(rocket);
-            self.add_cooldown(std::sync::Arc::from(FAN), 200);
+            let rested = ::mod_lunatic::all_mode::rested(self.native_acting_id());
+            self.add_cooldown(std::sync::Arc::from(FAN), if rested { 10 } else { 400 });
         } else {
             const FLIGHT_PUSH: f64 = 1.6;
             if let Some((_, dir)) = self.aim()
@@ -105,38 +129,14 @@ impl GameLunaticRacesExt for Game<'_> {
                     v.z + dir[2] * FLIGHT_PUSH,
                 );
             }
-            self.add_cooldown(std::sync::Arc::from(FAN), 60);
+            let rested = ::mod_lunatic::all_mode::rested(self.native_acting_id());
+            self.add_cooldown(std::sync::Arc::from(FAN), if rested { 10 } else { 120 });
         }
         if !self.creative {
             let loss = self.wear(stack, 5);
             let max = self.items().get(FAN).map_or(250, |i| i.max_damage);
-            let slot = self.held_slot();
-            let broken = if let Some(held) = self.held_mut().as_mut() {
-                held.damage = held.damage.saturating_add(loss);
-                if held.damage >= max {
-                    let mut gone = held.clone();
-                    gone.count = 1;
-                    if held.count > 1 {
-                        held.count -= 1;
-                        held.damage = 0;
-                    } else {
-                        *self.held_mut() = None;
-                    }
-                    Some(gone)
-                } else {
-                    None
-                }
-            } else {
-                None
-            };
-            if let Some(gone) = broken {
-                self.award_stat("broken", &gone.item, 1);
-                let hand = if slot == super::shield::OFFHAND_SLOT {
-                    horizon_core::equipment_slot::EquipmentSlot::OffHand
-                } else {
-                    horizon_core::equipment_slot::EquipmentSlot::MainHand
-                };
-                self.player_equipment_broke(hand, &gone);
+            if let Some(held) = self.held_mut().as_mut() {
+                held.damage = ::mod_lunatic::wear::after(held.damage, loss, max);
             }
         }
         if let (Some(player), Some(name)) = (self.lan_acting_uuid, self.lan_acting_name.clone()) {
@@ -167,9 +167,18 @@ impl GameLunaticRacesExt for Game<'_> {
             self.lunatic_character(id).map_or((1.0, 20.0, 20, false, false), |c| {
                 (c.size, c.health, c.hunger, c.has_race("fairy"), c.has_race("crow_tengu") || c.has_race("devil"))
             });
+        let lent = |who: &str| ::mod_lunatic::all_mode::borrows(id, who);
+        let fairy = fairy || lent("fairy");
+        let racial_glider = racial_glider || lent("crow_tengu") || lent("devil");
+        let winged = lent(::mod_lunatic::air::KOAKUMA) || self.lunatic_character(id).is_some_and(|c| c.id == ::mod_lunatic::air::KOAKUMA);
         let potion = self.potions.effects.get("slow_falling").is_some();
+        let misty = self.potions.effects.get(::mod_lunatic::mist::IN_MIST).is_some();
         if let Some(p) = self.player.as_mut() {
+            ::mod_lunatic::air::set(p.entity_id, winged);
             p.lunatic_character_body(size, fairy, potion, racial_glider);
+            if p.lunatic_fairy().misty != misty {
+                p.lunatic_edit_fairy(|state| state.misty = misty);
+            }
             // A temporary form owns its hunger cap. Food packets already contain
             // the authoritative amount, so only the server scales it on a race change.
             if p.form_dimensions.is_none() {
@@ -294,6 +303,7 @@ impl GameLunaticRacesExt for Game<'_> {
         let previous = kits.character.as_ref().or_else(|| kits.awarded.last());
         let switched = previous.is_some_and(|previous| previous != current);
         if switched {
+            kits.offered.clear();
             let expired: Vec<_> = self.potions.effects.list.iter()
                 .filter(|effect| effect.id.starts_with("lunatic:"))
                 .filter_map(|effect| effect.registry_index)
@@ -366,6 +376,28 @@ impl GameLunaticRacesExt for Game<'_> {
                     }
                 }
                 kits.awarded.push(character.id.clone());
+            }
+        }
+        // Items added since they chose their character, or left out of a kit for want of room.
+        if let Some(character) = &character {
+            let mut carried: Vec<String> = self.inventory.iter().chain(self.armor.iter())
+                .chain(std::iter::once(&self.offhand)).flatten()
+                .map(|item| item.item.to_string()).collect();
+            carried.extend(kits.pending.iter().map(|stack| stack.item.clone()));
+            if let Some(kept) = self.level.player_extra.as_ref()
+                .and_then(|t| t.get(horizon_mod_runtime::attachments::ATTACHMENTS_KEY)) {
+                kept_ids(kept, &mut carried);
+            }
+            let own: Vec<_> = character.starting_items.iter()
+                .filter(|entry| entry.choices.is_empty()
+                    && ::mod_lunatic::starters::own(&entry.item, entry.max_count.unwrap_or(entry.count))
+                    && self.items().get(&entry.item).is_some())
+                .collect();
+            let before = kits.offered.len();
+            let give = ::mod_lunatic::starters::missing(own.iter().map(|entry| entry.item.as_str()), &carried, &mut kits.offered);
+            changed |= kits.offered.len() != before;
+            for entry in own.iter().filter(|entry| give.contains(&entry.item.as_str())) {
+                kits.pending.push(Stack { item: entry.item.clone(), count: 1, enchantments: entry.enchantments.clone() });
             }
         }
         for stack in &mut kits.pending {

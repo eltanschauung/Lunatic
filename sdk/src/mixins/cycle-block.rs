@@ -6,6 +6,15 @@ fn cycle_block(
 ) -> std::ops::ControlFlow<Option<mod_api::InteractionResult>> {
     use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
     use crate::game::lunatic_races::GameLunaticRacesExt as _;
+    // A spent one does nothing to a block either; the block itself still opens.
+    use crate::game::lunatic_weapons::GameLunaticWeaponsExt as _;
+    if stack.is_some_and(|stack| game.lunatic_spent(stack)) {
+        return if phase == mod_api::UsePhase::Block {
+            std::ops::ControlFlow::Continue(())
+        } else {
+            std::ops::ControlFlow::Break(Some(mod_api::InteractionResult::Pass))
+        };
+    }
     if phase != mod_api::UsePhase::Block {
         return std::ops::ControlFlow::Continue(());
     }

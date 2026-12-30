@@ -76,6 +76,7 @@ pub fn start_rush(player: u128, entity: i32) -> Result<(), u64> {
     let now = NOW.load(std::sync::atomic::Ordering::Relaxed);
     if let Some(ready) = RUSH_READY.lock().ok().and_then(|r| r.get(&player).copied())
         && now < ready
+        && !crate::all_mode::rested(player)
     {
         return Err((ready - now).div_ceil(20));
     }
@@ -148,8 +149,18 @@ const ALL: Ability = Ability {
     lucky: Some((0.15, 0.05)),
 };
 
-fn held(p: &PlayerRef, character: Option<&str>) -> Option<&'static Ability> {
-    if crate::all_mode::is(p.uuid()) { Some(&ALL) } else { of(character) }
+fn held(p: &PlayerRef, character: Option<&str>) -> Option<Ability> {
+    if crate::all_mode::is(p.uuid()) {
+        return Some(ALL);
+    }
+    // Her own, and any she is lent.
+    let lent = ABILITIES.iter().filter(|a| crate::all_mode::borrows(p.uuid(), a.character));
+    of(character).into_iter().chain(lent).copied().reduce(|a, b| Ability {
+        ignite: a.ignite.max(b.ignite),
+        group_heal: a.group_heal.or(b.group_heal),
+        lucky: a.lucky.or(b.lucky),
+        ..a
+    })
 }
 
 /// The ability whose numbers a spell is cast with, whoever casts it: a spell in a player's book
@@ -181,7 +192,7 @@ pub fn healed_kind(kind: &str) -> bool {
 }
 
 /// Entity id of each player online with an ability, as of the last tick.
-static HOLDERS: LazyLock<Mutex<HashMap<i32, &'static Ability>>> = LazyLock::new(Default::default);
+static HOLDERS: LazyLock<Mutex<HashMap<i32, Ability>>> = LazyLock::new(Default::default);
 /// Melee hits waiting to burn: (hit entity, seconds).
 static HITS: LazyLock<Mutex<Vec<(i32, i32)>>> = LazyLock::new(Default::default);
 /// Lucky hits to tell their hitter of.
@@ -190,7 +201,7 @@ static LUCKY: LazyLock<Mutex<Vec<i32>>> = LazyLock::new(Default::default);
 static LAST_SHOT: LazyLock<Mutex<HashMap<i32, std::time::Instant>>> = LazyLock::new(Default::default);
 static SEED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0x9E37_79B9_7F4A_7C15);
 
-fn roll() -> f32 {
+pub(crate) fn roll() -> f32 {
     let mut x = SEED.load(std::sync::atomic::Ordering::Relaxed);
     if x == 0x9E37_79B9_7F4A_7C15 {
         x ^= std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
@@ -204,7 +215,7 @@ fn roll() -> f32 {
 
 /// From the damage hook: what `hitter`'s hit is multiplied by for luck. A melee hit, or a shot:
 /// an arrow (`arrow`) or a danmaku shot (`danmaku`), one roll a volley; nothing else is lucky.
-pub fn lucky(hitter: i32, melee: bool, arrow: bool, danmaku: bool) -> f32 {
+pub fn lucky(hitter: i32, victim: i32, melee: bool, arrow: bool, danmaku: bool) -> f32 {
     let holder = HOLDERS.lock().ok().and_then(|h| h.get(&hitter).copied()).and_then(|a| a.lucky);
     let rush = RUSHING.lock().ok().and_then(|r| r.get(&hitter).copied());
     // Anyone rushing is lucky by the rush's levels, Tsukasa or not.
@@ -218,8 +229,9 @@ pub fn lucky(hitter: i32, melee: bool, arrow: bool, danmaku: bool) -> f32 {
     if crate::perks::awake(hitter) {
         (melee_chance, shot_chance) = (melee_chance * AWAKE_LUCKY, shot_chance * AWAKE_LUCKY);
     }
+    let mark = crate::fox_potion::luck(victim);
     let chance = if melee {
-        melee_chance
+        melee_chance + mark.0
     } else if arrow || danmaku {
         let now = std::time::Instant::now();
         let Ok(mut last) = LAST_SHOT.lock() else { return 1.0 };
@@ -227,7 +239,7 @@ pub fn lucky(hitter: i32, melee: bool, arrow: bool, danmaku: bool) -> f32 {
             return 1.0;
         }
         last.insert(hitter, now);
-        shot_chance
+        shot_chance + mark.1
     } else {
         return 1.0;
     };
@@ -344,6 +356,7 @@ fn cast(host: &mut dyn ServerHost, p: PlayerRef, a: Option<&'static Ability>, sp
             };
             if let Some(ready) = READY_AT.lock().ok().and_then(|r| r.get(&p.uuid()).copied())
                 && tick < ready
+                && !crate::all_mode::rested(p.uuid())
             {
                 return format!("Group heal recharging: {}s", (ready - tick).div_ceil(20));
             }
