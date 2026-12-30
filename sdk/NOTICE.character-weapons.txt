@@ -1,0 +1,16 @@
+The characters' weapons came here from the Horizon port of Touhou Items Mod, which still holds what
+they do. Their art:
+
+- Reisen's Gun, Roukanken, Momiji's Scimitar, Nue's Trident, Yuyuko's Fan, Sakuya's Throwing Knives
+  and Kogasa's Parasol (Yuuka's, recoloured): as in Touhou Items Mod (kuro-anco) and Grimoire of
+  Alice (Arekkuusu); see that port's README.
+- Tenshi's Keystone Drill: a model of the port's own, in the textures of Journey To Gensokyo's
+  keystone (Katrix) and Grimoire of Alice's rope and onbashira (Arekkuusu).
+- Murasa's Anchor: Eureka! Ships (Triode, ewoudje and the VS2 Discord Artists), Apache License 2.0.
+- Ran's Shikigami Card: Touhou Little Maid's red fox scroll, CC BY-NC-SA 4.0.
+- Suwako's Iron Ring: Twilight Forest (Benimatic and the Twilight Forest team), all rights reserved,
+  used with permission.
+- Iku's Ribbon: Botania (Vazkii), Botania License.
+- Spell Seals: the empty spell card of Touhou Items Mod (Itutu no Nandai MOD+, kuro-anco).
+- Dragon Stomp's icon: a boot from Vault Hunters (Iskall85 and the Vault Hunters team), all rights
+  reserved, used with permission.

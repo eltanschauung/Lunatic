@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // `/lunatic spell <spell>`: a spell from any character into the runner's own spell book, as their
-// current character. A bat transformation brings its cancel with it.
+// current character.
 use super::Game;
 
 pub(super) fn grant(game: &mut Game<'_>, asked: &str) -> Result<(String, i32), String> {
@@ -12,7 +12,7 @@ pub(super) fn grant(game: &mut Game<'_>, asked: &str) -> Result<(String, i32), S
         .map(|c| c.id.clone())
         .ok_or_else(|| "Pick a character first.".to_owned())?;
     let spells = &game.pack.magic_catalog.spells;
-    let mut ids: Vec<String> = if asked == "all" {
+    let ids: Vec<String> = if asked == "all" {
         spells.keys().cloned().collect()
     } else {
         spells
@@ -29,17 +29,10 @@ pub(super) fn grant(game: &mut Game<'_>, asked: &str) -> Result<(String, i32), S
         known.sort();
         return Err(format!("No spell \"{asked}\". Spells: {}", known.join(", ")));
     }
-    let cancels: Vec<String> = ids
-        .iter()
-        .filter_map(|id| id.strip_suffix("_bat_transformation").map(|b| format!("{b}_bat_cancel")))
-        .filter(|c| spells.contains_key(c))
-        .collect();
-    ids.extend(cancels);
-    ids.sort();
-    ids.dedup();
     let names: Vec<String> = ids.iter().filter_map(|id| spells.get(id)).map(|s| s.name.clone()).collect();
     for id in &ids {
         game.magic_grant_spell(player, &character, id);
+        ::mod_lunatic::all_mode::lend_spell(player, id);
     }
     Ok((
         format!("Granted to your spell book: {}. It stays with this character until you change character.", names.join(", ")),

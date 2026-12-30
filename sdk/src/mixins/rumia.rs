@@ -82,6 +82,7 @@ impl Meal {
             .cooldowns
             .remaining()
             .any(|(key, _)| key.as_ref() == REGEN_COOLDOWN)
+            || ::mod_lunatic::all_mode::rested(game.native_acting_id())
         {
             game.add_player_effect(EffectInstance::new("regeneration", 200, 0));
             game.add_cooldown(REGEN_COOLDOWN.into(), 1200);

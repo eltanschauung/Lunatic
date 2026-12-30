@@ -11,7 +11,12 @@
         "italic": false
       },
       {
-        "text": "Sneak and use: everything but what is in it",
+        "text": "Holds 250,000 coins' worth, in up to 64 stacks",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Takes nothing worthless and nothing Spend Wealth can't spend",
         "color": "gray",
         "italic": false
       }

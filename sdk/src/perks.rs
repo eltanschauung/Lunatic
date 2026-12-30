@@ -30,6 +30,9 @@ pub enum Perk {
     Momiji,
     Shion,
     Yukari,
+    Junko,
+    Meiling,
+    Youmu,
 }
 
 /// Extra melee damage a character does with a kind of weapon: (character, the item id ends with,
@@ -62,8 +65,20 @@ impl Perk {
             Some("lunatic:inubashiri_momiji") => Perk::Momiji,
             Some("lunatic:yorigami_shion") => Perk::Shion,
             Some("lunatic:yakumo_yukari") => Perk::Yukari,
+            Some("lunatic:junko") => Perk::Junko,
+            Some("lunatic:hong_meiling") => Perk::Meiling,
+            Some("lunatic:konpaku_youmu") => Perk::Youmu,
             _ => Perk::None,
         }
+    }
+
+    /// Every one but none.
+    pub const ALL: [Perk; 10] =
+        [Perk::Tewi, Perk::Reisen, Perk::Kaguya, Perk::Mokou, Perk::Momiji, Perk::Shion, Perk::Yukari, Perk::Junko, Perk::Meiling, Perk::Youmu];
+
+    /// Whose it is, as [`Perk::of`] reads it.
+    fn character(self) -> Option<&'static str> {
+        crate::all_mode::PASSIVES.iter().map(|p| p.0).find(|id| Perk::of(Some(&format!("lunatic:{id}"))) == self)
     }
 
     pub fn rabbit(self) -> bool {
@@ -79,6 +94,9 @@ impl Perk {
             Perk::Momiji => Some("gensokyo_flight.perk.momiji"),
             Perk::Shion => Some("gensokyo_flight.perk.shion"),
             Perk::Yukari => Some("gensokyo_flight.perk.yukari"),
+            Perk::Junko => Some("gensokyo_flight.perk.junko"),
+            Perk::Meiling => Some("gensokyo_flight.perk.meiling"),
+            Perk::Youmu => Some("gensokyo_flight.perk.youmu"),
             Perk::None => None,
         }
     }
@@ -140,8 +158,8 @@ const REISEN_SHOT: f32 = 1.1;
 const STUN_TICKS: u64 = 20;
 const BLIND_TICKS: i32 = 60;
 
-/// A rabbit's constant gifts, as effects you can see: Jump Boost I (its lift and safe fall), and
-/// for Tewi Luck I (II when her heart is awake). The old hidden attribute bonuses are taken off.
+/// The rabbits' constant gifts. Tewi's are effects you can see: Jump Boost I (its lift and safe fall)
+/// and Luck I (II when her heart is awake). The old hidden attribute bonuses are taken off.
 fn rabbit_effects(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: Perk, awake: bool) {
     let Some(living) = host.living(entity) else { return };
     for (name, attribute) in [
@@ -154,11 +172,42 @@ fn rabbit_effects(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: P
             let _ = living.remove_attribute_modifier(host, attribute, &id);
         }
     }
-    let luck = if awake { 1 } else { 0 };
-    for (effect, amp, on) in [("minecraft:jump_boost", 0, perk.rabbit()), ("minecraft:luck", luck, perk == Perk::Tewi)] {
-        if on && let Some(key) = host.effect_key(effect) {
-            living.add_effect(host, &mod_api::ActiveEffect::new(key, RABBIT_TICKS, amp, true, true, true));
+    // Reisen jumps half as much higher as Tewi does.
+    if let Some(id) = mod_api::Identifier::parse_namespaced(REISEN_JUMP_ID) {
+        let has = living.attribute_modifiers(host, "minecraft:jump_strength").unwrap_or_default().iter().any(|m| m.id == id);
+        let hers = perk == Perk::Reisen;
+        if hers && !has {
+            let m = AttributeModifier::new(id, REISEN_JUMP, AttributeOperation::AddValue);
+            let _ = living.replace_attribute_modifier(host, "minecraft:jump_strength", m, ModifierLifetime::Permanent);
+        } else if !hers && has {
+            let _ = living.remove_attribute_modifier(host, "minecraft:jump_strength", &id);
         }
+    }
+    let luck = if awake { 1 } else { 0 };
+    for (effect, amp, on) in [("minecraft:jump_boost", 0, perk == Perk::Tewi), ("minecraft:luck", luck, perk == Perk::Tewi)] {
+        if on && let Some(key) = host.effect_key(effect) {
+            living.add_effect(host, &mod_api::ActiveEffect::new(key, RABBIT_TICKS, amp, true, false, false));
+        }
+    }
+}
+
+/// Jump Boost I is 0.1.
+const REISEN_JUMP: f64 = 0.05;
+const REISEN_JUMP_ID: &str = "lunatic:reisen_jump";
+
+pub const MURASA: &str = "minamitsu_murasa";
+/// Air that lasts her four times as long, as with Respiration III (the helmet's own counts instead if it is better).
+const BREATH: f64 = 3.0;
+const BREATH_ID: &str = "lunatic:murasa_breath";
+
+fn breath(host: &mut dyn ServerHost, entity: mod_api::EntityRef, hers: bool) {
+    let (Some(living), Some(id)) = (host.living(entity), mod_api::Identifier::parse_namespaced(BREATH_ID)) else { return };
+    let has = living.attribute_modifiers(host, "minecraft:oxygen_bonus").unwrap_or_default().iter().any(|m| m.id == id);
+    if hers && !has {
+        let m = AttributeModifier::new(id, BREATH, AttributeOperation::AddValue);
+        let _ = living.replace_attribute_modifier(host, "minecraft:oxygen_bonus", m, ModifierLifetime::Permanent);
+    } else if !hers && has {
+        let _ = living.remove_attribute_modifier(host, "minecraft:oxygen_bonus", &id);
     }
 }
 
@@ -166,23 +215,23 @@ fn rabbit_effects(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: P
 const RABBIT_TICKS: i32 = 60;
 
 /// The player's perk as a tag (for other mods: Alice Dolls' hearts wait less for Tewi); others' gone.
-fn tag_perk(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: Perk) {
-    let want = perk.tag();
+fn tag_perk(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: Perk, lent: &[Perk]) {
+    let want: Vec<&str> = lent.iter().chain([&perk]).filter_map(|p| p.tag()).collect();
     let tags = entity.tags(host).unwrap_or_default();
-    for t in tags.iter().filter(|t| t.starts_with("gensokyo_flight.perk.") && Some(t.as_str()) != want) {
+    for t in tags.iter().filter(|t| t.starts_with("gensokyo_flight.perk.") && !want.contains(&t.as_str())) {
         let _ = entity.remove_tag(host, t);
     }
-    if let Some(w) = want
-        && !tags.iter().any(|t| t == w)
-    {
-        let _ = entity.add_tag(host, w);
+    for w in want {
+        if !tags.iter().any(|t| t == w) {
+            let _ = entity.add_tag(host, w);
+        }
     }
 }
 
 /// Every perk's tag, for a player with every character's abilities.
 fn tag_all_perks(host: &mut dyn ServerHost, entity: mod_api::EntityRef) {
     let tags = entity.tags(host).unwrap_or_default();
-    for perk in [Perk::Tewi, Perk::Reisen, Perk::Kaguya, Perk::Mokou, Perk::Momiji, Perk::Shion, Perk::Yukari] {
+    for perk in Perk::ALL {
         if let Some(w) = perk.tag()
             && !tags.iter().any(|t| t == w)
         {
@@ -278,10 +327,28 @@ fn extra_health(host: &mut dyn ServerHost, entity: mod_api::EntityRef, perk: Per
     if extra > 0.0 {
         if has != Some(extra) {
             let m = AttributeModifier::new(id, extra, AttributeOperation::AddValue);
-            let _ = living.replace_attribute_modifier(host, MAX_HEALTH, m, ModifierLifetime::Permanent);
+            // A new heart comes full: raising the most health alone leaves it empty, and a new body
+            // after a death starts without it.
+            let more = extra - has.unwrap_or(0.0);
+            if living.replace_attribute_modifier(host, MAX_HEALTH, m, ModifierLifetime::Permanent) {
+                if more > 0.0 && living.health(host).is_some_and(|h| h > 0.0) {
+                    living.heal(host, more as f32);
+                }
+                no_more_than_full(host, living);
+            }
         }
     } else if has.is_some() {
         let _ = living.remove_attribute_modifier(host, MAX_HEALTH, &id);
+        no_more_than_full(host, living);
+    }
+}
+
+/// Health over the most it can be, once that falls, falls with it.
+pub(crate) fn no_more_than_full(host: &mut dyn ServerHost, living: mod_api::LivingRef) {
+    if let (Some(health), Some(most)) = (living.health(host), living.max_health(host))
+        && health > most
+    {
+        let _ = living.set_health(host, most);
     }
 }
 
@@ -327,7 +394,7 @@ fn shion(host: &mut dyn ServerHost, p: PlayerRef, tick: u64, awake: bool) -> Opt
     (tick < poor.until).then_some(poor.level)
 }
 
-/// Jo'on: her wealth level (1 to 5) and the tick it wears off, set only by spending
+/// Jo'on: her wealth level (1 to 10) and the tick it wears off, set only by spending
 /// ([`crate::arts`]); each level makes her luckier and hit harder. An awake heart counts as one
 /// level more.
 static RICH: LazyLock<Mutex<HashMap<u128, (u8, u64)>>> = LazyLock::new(Default::default);
@@ -389,12 +456,18 @@ fn unshion(host: &mut dyn ServerHost, p: PlayerRef) {
     }
 }
 
+/// The tick it is.
+pub fn now() -> u64 {
+    TICKS.load(Ordering::Relaxed)
+}
+
 /// Each server tick, for everyone online.
 pub fn server_tick(host: &mut dyn ServerHost) {
     let tick = TICKS.fetch_add(1, Ordering::Relaxed);
     let players = host.players().server_players();
     characters::online(players.iter().map(|p| p.uuid()).collect());
     crate::all_mode::tick(host, &players);
+    crate::orbs::tick(host, &players);
     let with_characters: Vec<_> = players.iter().map(|p| (*p, characters::of(p.uuid()))).collect();
     let woke: HashSet<i32> = players
         .iter()
@@ -405,6 +478,21 @@ pub fn server_tick(host: &mut dyn ServerHost) {
         *a = woke;
     }
     abilities::tick(host, &with_characters, tick);
+    crate::miko::tick(host, &with_characters);
+    crate::dark::tick(host, &with_characters, tick);
+    crate::longbow::tick(host, &with_characters, tick);
+    crate::mist::tick(host, &with_characters, tick);
+    crate::undead::tick(host, &with_characters, tick);
+    crate::fox_potion::tick(host, tick);
+    crate::kogasa::tick(host, &with_characters, tick);
+    crate::chen::tick(host, &with_characters);
+    crate::bat::tick(host, &with_characters, tick);
+    crate::giant::tick(host, &with_characters);
+    if tick % 20 == 0 {
+        crate::twins::tick(&with_characters);
+        crate::suwako::tick(host, &with_characters);
+        crate::purity::tick(host, &with_characters);
+    }
     stun(host, tick);
     let mut perks = HashMap::new();
     let mut weapon = HashMap::new();
@@ -415,10 +503,12 @@ pub fn server_tick(host: &mut dyn ServerHost) {
         let id = entity.id() as i32;
         let perk = Perk::of(character.as_deref());
         let all = crate::all_mode::is(p.uuid());
-        let as_if = |best: Perk| if all { best } else { perk };
+        let lent = |who: Perk| who.character().is_some_and(|c| crate::all_mode::borrows(p.uuid(), c));
+        // The first of `best` she has or is lent, or else her own.
+        let as_if = |best: &[Perk]| if all { best[0] } else { best.iter().copied().find(|b| *b == perk || lent(*b)).unwrap_or(perk) };
         let strong = awake(id);
-        perks.insert(id, as_if(Perk::Reisen));
-        if perk == Perk::Shion {
+        perks.insert(id, as_if(&[Perk::Reisen]));
+        if perk == Perk::Shion || lent(Perk::Shion) {
             if let Some(level) = shion(host, p, tick, strong) {
                 charged.insert(id, level);
             }
@@ -426,25 +516,30 @@ pub fn server_tick(host: &mut dyn ServerHost) {
             unshion(host, p);
         }
         if tick % 20 == 0 {
-            if all || character.as_deref() == Some(crate::arts::JOON) || wealth_of(p.uuid()) > 0 {
+            crate::arts::night_tick(host, p, character.as_deref());
+            crate::kasen::tick(host, p);
+            let hers = character.as_deref().is_some_and(|c| c.strip_prefix("lunatic:") == Some(MURASA)) || crate::all_mode::has(p.uuid(), MURASA);
+            breath(host, entity, hers);
+            if character.as_deref() == Some(crate::arts::JOON) || crate::all_mode::has(p.uuid(), crate::arts::JOON) || wealth_of(p.uuid()) > 0 {
                 joon(host, p, strong);
             } else {
                 unjoon(host, p);
             }
         }
-        if WEAPON_BONUS.iter().any(|r| r.0 == as_if(Perk::Momiji)) {
+        fists(host, p, all || perk == Perk::Meiling || lent(Perk::Meiling));
+        if WEAPON_BONUS.iter().any(|r| r.0 == as_if(&[Perk::Momiji])) {
             let held = host
                 .living(entity)
                 .and_then(|l| l.equipment(host, mod_api::EquipmentSlot::MainHand))
                 .map(|s| s.item().id(host))
                 .unwrap_or_default();
-            let bonus = weapon_bonus(as_if(Perk::Momiji), &held);
+            let bonus = weapon_bonus(as_if(&[Perk::Momiji]), &held);
             let bonus = if strong && bonus > 0.0 { bonus + AWAKE_SWORD } else { bonus };
             if bonus != 0.0 {
                 weapon.insert(id, bonus);
             }
         }
-        for &(_, heal, every) in REGEN.iter().filter(|r| r.0 == as_if(Perk::Kaguya)) {
+        for &(_, heal, every) in REGEN.iter().filter(|r| r.0 == as_if(&[Perk::Kaguya, Perk::Mokou])) {
             let every = if strong { ((every as f32 * AWAKE_REGEN).round() as u64).max(1) } else { every };
             if tick % every == 0
                 && let Some(living) = host.living(entity)
@@ -457,11 +552,12 @@ pub fn server_tick(host: &mut dyn ServerHost) {
             if all {
                 tag_all_perks(host, entity);
             } else {
-                tag_perk(host, entity, perk);
+                let borrowed: Vec<Perk> = Perk::ALL.into_iter().filter(|q| lent(*q)).collect();
+                tag_perk(host, entity, perk, &borrowed);
             }
             tag_character(host, entity, characters::name_of(p.uuid()));
-            rabbit_effects(host, entity, as_if(Perk::Tewi), strong);
-            extra_health(host, entity, as_if(Perk::Tewi), strong);
+            rabbit_effects(host, entity, as_if(&[Perk::Tewi, Perk::Reisen]), strong);
+            extra_health(host, entity, as_if(&[Perk::Tewi]), strong);
         }
     }
     if let Ok(mut g) = PERKS.lock() {
@@ -472,6 +568,46 @@ pub fn server_tick(host: &mut dyn ServerHost) {
     }
     if let Ok(mut g) = CHARGED.lock() {
         *g = charged;
+    }
+}
+
+/// Meiling hits this much harder with anything, and with nothing in hand as hard as an iron sword
+/// (6, where a fist is 1). As an attribute, so a hurried punch is a weak one, as with a sword.
+const MEILING_HARM: f64 = 1.0;
+const FIST_HARM: f64 = 5.0;
+const MEILING_HARM_ID: &str = "lunatic:meiling_harm";
+/// What each Meiling has of it now, by entity id: a respawn is a new body.
+static FISTS: LazyLock<Mutex<HashMap<i32, f64>>> = LazyLock::new(Default::default);
+
+pub fn fist_harm(hers: bool, bare: bool) -> f64 {
+    if !hers { 0.0 } else if bare { MEILING_HARM + FIST_HARM } else { MEILING_HARM }
+}
+
+fn fists(host: &mut dyn ServerHost, p: PlayerRef, hers: bool) {
+    let entity = p.entity();
+    let id = entity.id() as i32;
+    let had = FISTS.lock().ok().and_then(|f| f.get(&id).copied()).unwrap_or(0.0);
+    if !hers && had == 0.0 {
+        return;
+    }
+    let Some(living) = host.living(entity) else { return };
+    let bare = living.equipment(host, mod_api::EquipmentSlot::MainHand).is_none_or(|s| s.count() == 0);
+    let harm = fist_harm(hers, bare);
+    if harm == had {
+        return;
+    }
+    let Some(key) = mod_api::Identifier::parse_namespaced(MEILING_HARM_ID) else { return };
+    if harm == 0.0 {
+        let _ = living.remove_attribute_modifier(host, "minecraft:attack_damage", &key);
+    } else {
+        let m = AttributeModifier::new(key, harm, AttributeOperation::AddValue);
+        let _ = living.replace_attribute_modifier(host, "minecraft:attack_damage", m, ModifierLifetime::Transient);
+    }
+    if let Ok(mut f) = FISTS.lock() {
+        if f.len() > 256 {
+            f.clear();
+        }
+        f.insert(id, harm);
     }
 }
 
@@ -487,6 +623,7 @@ pub fn damage(event: &mut mod_api::LivingIncomingDamageEvent<'_>) {
     if causing == 0 || causing == event.entity {
         return;
     }
+    crate::longbow::hit(event.source.direct, event.entity);
     let melee = is_melee(event.source.damage_type, event.source.direct, causing);
     let mut k = 1.0;
     let perk = PERKS.lock().ok().and_then(|p| p.get(&causing).copied()).unwrap_or_default();
@@ -500,19 +637,29 @@ pub fn damage(event: &mut mod_api::LivingIncomingDamageEvent<'_>) {
         let ticks = if strong { AWAKE_STUN_TICKS } else { STUN_TICKS };
         STUNNED.lock().ok().map(|mut s| if s.len() < 64 { s.push((event.entity, ticks)) });
     }
+    if melee {
+        crate::chen::hit(causing, event.entity);
+    }
     let bonus = if melee {
-        WEAPON.lock().ok().and_then(|w| w.get(&causing).copied()).unwrap_or(0.0) + abilities::melee_hit(causing, event.entity)
+        WEAPON.lock().ok().and_then(|w| w.get(&causing).copied()).unwrap_or(0.0)
+            + abilities::melee_hit(causing, event.entity)
+            + crate::miko::hit(causing, event.entity)
+            + crate::undead::strikes(causing as u32, event.entity as u32)
     } else {
         0.0
     };
     let short = event.source.damage_type.rsplit(':').next().unwrap_or(event.source.damage_type);
-    k *= abilities::lucky(causing, melee, short == "arrow", short == "thrown" && event.source.direct == 0);
+    k *= abilities::lucky(causing, event.entity, melee, short == "arrow", short == "thrown" && event.source.direct == 0);
+    k *= crate::kogasa::sneak(causing, event.entity);
     if !melee {
         abilities::shot_hit(causing, event.entity);
     }
     if k != 1.0 || bonus != 0.0 {
         let d = event.container.new_damage();
         event.container.set_new_damage((d + bonus) * k);
+    }
+    if melee && let Some(bite) = crate::bat::bite(causing, event.entity) {
+        event.container.set_new_damage(bite);
     }
 }
 
@@ -529,9 +676,10 @@ mod tests {
         assert_eq!(extra_health_of(Perk::Reisen), 0.0);
         assert_eq!(weapon_bonus(Perk::Momiji, "minecraft:iron_sword"), 2.0);
         assert_eq!(weapon_bonus(Perk::Momiji, "minecraft:iron_axe"), 0.0);
-        assert_eq!(weapon_bonus(Perk::Momiji, "thkaguyamod:momiji_scimitar"), 2.0);
+        assert_eq!(weapon_bonus(Perk::Momiji, "lunatic:momiji_scimitar"), 2.0);
         assert_eq!(weapon_bonus(Perk::Tewi, "minecraft:iron_sword"), 0.0);
         assert_eq!(Perk::Shion.tag(), Some("gensokyo_flight.perk.shion"));
+        assert_eq!((fist_harm(true, true), fist_harm(true, false), fist_harm(false, true)), (6.0, 1.0, 0.0));
         assert!(is_melee("minecraft:player_attack", 5, 5) && !is_melee("minecraft:arrow", 6, 5));
     }
 }
@@ -546,7 +694,7 @@ pub fn second_chance(host: &mut dyn mod_api::ServerHost, entity: u32, damage_typ
     }
     let Some(e) = host.entity(entity) else { return false };
     let Some(uuid) = e.uuid(host) else { return false };
-    if crate::characters::of(uuid).as_deref() != Some("lunatic:miyako_yoshika") && !crate::all_mode::is(uuid) {
+    if crate::characters::of(uuid).as_deref() != Some(crate::undead::YOSHIKA) && !crate::all_mode::has(uuid, crate::undead::YOSHIKA) {
         return false;
     }
     if !SECOND_CHANCE.lock().is_ok_and(|mut s| s.insert(entity)) {

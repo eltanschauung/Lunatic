@@ -7,7 +7,10 @@
       "color": "red",
       "italic": false
     },
-    "minecraft:max_damage": 250
+    "minecraft:max_damage": 250,
+    "minecraft:repairable": {
+      "items": "minecraft:gold_ingot"
+    }
   },
   "max_stack_size": 1
 }

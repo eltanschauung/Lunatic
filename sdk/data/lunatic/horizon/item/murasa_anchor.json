@@ -1,0 +1,14 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.murasa_anchor"
+    },
+    "minecraft:max_damage": 500,
+    "minecraft:repairable": {
+      "items": "minecraft:iron_ingot"
+    }
+  }
+}

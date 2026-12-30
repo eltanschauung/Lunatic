@@ -1,0 +1,27 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.throwing_knives"
+    },
+    "minecraft:max_damage": 9,
+    "minecraft:damage": 0,
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "minecraft:base_attack_damage",
+        "amount": 4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ],
+    "minecraft:consumable": {
+      "consume_seconds": 3600.0,
+      "animation": "trident",
+      "has_consume_particles": false,
+      "sound": "minecraft:intentionally_empty"
+    }
+  }
+}

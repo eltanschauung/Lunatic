@@ -1,0 +1,22 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "rarity": "uncommon",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.spell_seal"
+    },
+    "minecraft:lore": [
+      {
+        "color": "gray",
+        "italic": false,
+        "text": "Right-click a spell on your Magic page to seal it in this."
+      },
+      {
+        "color": "gray",
+        "italic": false,
+        "text": "Use it to cast the spell, if you have it and can pay for it."
+      }
+    ]
+  }
+}

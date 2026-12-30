@@ -1,0 +1,32 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.gap_pearl"
+    },
+    "minecraft:lore": [
+      {
+        "text": "Yukari only. Use: a gap flies where you look, 96 blocks far",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "You land where it hits, or swap places with a mob in the way",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Never used up. Recharges in 10 seconds",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Heart awake: 128 blocks, 8 seconds",
+        "color": "gray",
+        "italic": false
+      }
+    ]
+  }
+}

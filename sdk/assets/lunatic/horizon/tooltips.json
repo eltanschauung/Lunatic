@@ -1,5 +1,8 @@
 {
   "items": {
+    "lunatic:miko_stick": {
+      "description": [["As ", {"character": "lunatic:kochiya_sanae", "label": "Sanae"}, ": a hit after falling more than 1.5 blocks strikes harder and breaks the fall, as a weaker mace. Every hit has a 15% chance to bless you (Strength, Speed or Regeneration) or curse the target (Weakness, Slowness, Poison or knockback), and each level up to III is another 15%."]]
+    },
     "lunatic:purification_rod": {
       "primary": [
         [

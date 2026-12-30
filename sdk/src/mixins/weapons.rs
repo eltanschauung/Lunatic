@@ -56,7 +56,6 @@ pub(super) struct Weapon {
     pub(super) alternate: Action,
     pub(super) passive: Action,
     pub(super) ignores_hurt_cooldown: bool,
-    pub(super) break_effects: bool,
 }
 
 impl Weapon {
@@ -67,7 +66,6 @@ impl Weapon {
             alternate: Action::NONE,
             passive: Action::NONE,
             ignores_hurt_cooldown: true,
-            break_effects: true,
         }
     }
 
@@ -125,10 +123,6 @@ pub(super) fn weapon(item: &str) -> Option<&'static Weapon> {
     .find(|weapon| weapon.item == item)
 }
 
-pub(super) fn break_effects(item: &str) -> bool {
-    weapon(item).is_none_or(|weapon| weapon.break_effects)
-}
-
 pub(super) fn projectile_weapon(projectile: &Projectile) -> Option<&'static Weapon> {
     if lunatic_motion::variant(projectile).is_some() {
         Some(&PURIFICATION_ROD)
@@ -148,7 +142,7 @@ impl GameLunaticWeaponsExt for Game<'_> {
         &mut self,
         stack: &horizon_client::items::ItemStack,
         amount: u32,
-        hand: horizon_core::equipment_slot::EquipmentSlot,
+        _hand: horizon_core::equipment_slot::EquipmentSlot,
     ) -> Option<horizon_client::items::ItemStack> {
         let mut next = stack.clone();
         if self.creative || amount == 0 {
@@ -161,17 +155,9 @@ impl GameLunaticWeaponsExt for Game<'_> {
         if max == 0 {
             return Some(next);
         }
-        next.damage = next.damage.saturating_add(self.wear(stack, amount));
-        if next.damage >= max {
-            if break_effects(&next.item) {
-                self.player_equipment_broke(hand, &next);
-            } else {
-                self.award_stat("broken", &next.item, 1);
-            }
-            None
-        } else {
-            Some(next)
-        }
+        // None of them breaks: the last point stays, and it does nothing until repaired.
+        next.damage = ::mod_lunatic::wear::after(next.damage, self.wear(stack, amount), max);
+        Some(next)
     }
 
      fn lunatic_wear_weapon(&mut self, weapon: &Weapon, action: Action, offhand: bool) {
@@ -188,6 +174,11 @@ impl GameLunaticWeaponsExt for Game<'_> {
         {
             *self.stack_in_mut(slot) = self.lunatic_worn_stack(&stack, action.wear, hand);
         }
+    }
+
+     fn lunatic_spent(&self, stack: &horizon_client::items::ItemStack) -> bool {
+        ::mod_lunatic::wear::kept(&stack.item)
+            && ::mod_lunatic::wear::spent(&stack.item, stack.damage, self.items().stack_max_damage(stack))
     }
 
      fn lunatic_action_allowed(&self, action: Action) -> bool {
@@ -213,6 +204,7 @@ pub trait GameLunaticWeaponsExt {
         hand: horizon_core::equipment_slot::EquipmentSlot,
     ) -> Option<horizon_client::items::ItemStack>;
     fn lunatic_wear_weapon(&mut self, weapon: &Weapon, action: Action, offhand: bool);
+    fn lunatic_spent(&self, stack: &horizon_client::items::ItemStack) -> bool;
     fn lunatic_action_allowed(&self, action: Action) -> bool;
     fn lunatic_weapon_sound(&mut self, sound: Sound, at: Vec3);
     fn lunatic_action_sound(&mut self, action: Action, at: Vec3);

@@ -1,0 +1,48 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.alice_grimoire"
+    },
+    "minecraft:lore": [
+      {
+        "text": "Alice only",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Use: fire danmaku",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Sneak and use: a random phantom doll fights for you for 60 s; the next 30 s after",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "Sneak and use again: call her back early; the next 45 s after",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "With 3 heart PE she also gives her back effect at level I",
+        "color": "gray",
+        "italic": false
+      },
+      {
+        "text": "In hand: your dolls hit harder, more with your heart awake",
+        "color": "gray",
+        "italic": false
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 15
+    },
+    "minecraft:max_damage": 500,
+    "minecraft:repairable": {
+      "items": "minecraft:paper"
+    }
+  }
+}

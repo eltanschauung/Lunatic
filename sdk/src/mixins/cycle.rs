@@ -3,6 +3,13 @@ fn cycle(game: &mut crate::game::Game<'_>, stack: &ItemStack) -> std::ops::Contr
     use crate::game::lunatic_orbs::GameLunaticRuntimeExt as _;
     use crate::game::lunatic_races::GameLunaticRacesExt as _;
     use crate::game::lunatic_broom_manual;
+    use crate::game::lunatic_weapons::GameLunaticWeaponsExt as _;
+    if game.lunatic_spent(stack) {
+        if game.remote.is_none() {
+            game.lunatic_notice(::mod_lunatic::wear::WORN_OUT);
+        }
+        return std::ops::ControlFlow::Break(Some(false));
+    }
     if game.on("lunatic") && stack.item.as_ref() == lunatic_broom_manual::ITEM {
         return std::ops::ControlFlow::Break(Some(lunatic_broom_manual::read(game)));
     }

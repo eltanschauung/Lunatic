@@ -15,12 +15,93 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
-use mod_api::{ClipBlock, ClipFluid, PlayerRef, ServerHost};
+use mod_api::{PlayerRef, ServerHost};
 
 pub const SIGHT_SPELL: &str = "lunatic:third_eye_sight";
-pub const PEARL_SPELL: &str = "lunatic:gap_pearl";
 pub const WEALTH_SPELL: &str = "lunatic:spend_wealth";
-pub const SPELLS: [&str; 7] = [SIGHT_SPELL, PEARL_SPELL, WEALTH_SPELL, LEAP_SPELL, SHIELD_SPELL, JIANG_SHI_SPELL, FREEZE_SPELL];
+pub const SPELLS: [&str; 44] = [
+    BARRAGE_SPELL, ORBS_SPELL, SPARK_SPELL, CHARGE_SPELL, QUEEN_SPELL,
+    BUGS_SPELL,
+    COPY_SPELL,
+    UPDRAFT_SPELL,
+    SIGHT_SPELL, WEALTH_SPELL, LEAP_SPELL, SHIELD_SPELL, JIANG_SHI_SPELL, FREEZE_SPELL, NIGHT_SPELL, DARK_SPELL, GAP_SPELL,
+    BARRIER_SPELL, MEISTER_SPELL, TRAP_SPELL, MIST_SPELL, WINTER_SPELL, STEAL_SPELL, PURIFY_SPELL, NEEDLE_SPELL,
+    TURN_SPELL, SEED_SPELL, TIME_SPELL, STOMP_SPELL, TSUNAMI_SPELL, BUTTERFLY_SPELL, TREE_SPELL, TWIN_SPELL, RAZE_SPELL,
+    GATHER_SPELL, STORM_SPELL, FERAL_SPELL, POSSESSION_SPELL, TENKO_SPELL,
+    SWIM_SPELL, FROG_SPELL, LAVA_SPELL, LIGHTNING_SPELL, RAIN_SPELL,
+];
+
+/// Yukari's, Remilia's, Flandre's and Letty's own danmaku: Touhou Items fires each when it sees its tag,
+/// takes its cost and keeps its recharge.
+pub const BARRIER_SPELL: &str = "lunatic:quadruple_barrier";
+pub const TENKO_SPELL: &str = "lunatic:princess_tenko";
+pub const MEISTER_SPELL: &str = "lunatic:scarlet_meister";
+pub const TRAP_SPELL: &str = "lunatic:cranberry_trap";
+pub const WINTER_SPELL: &str = "lunatic:winter_sign";
+/// Patchouli's: Touhou Items copies the card of the enemy she looks at, for her Grimoire to cast.
+pub const COPY_SPELL: &str = "lunatic:copy_spell_card";
+/// Koakuma's.
+pub const UPDRAFT_SPELL: &str = "lunatic:little_devils_updraft";
+/// Seija's: Touhou Items fires the needles, and turns her and what they hit over.
+pub const NEEDLE_SPELL: &str = "lunatic:reverse_needle";
+pub const TURN_SPELL: &str = "lunatic:turnabout";
+/// Nue's seeds, Sakuya's stopped time and Meiling's stomp, all in Touhou Items.
+pub const SEED_SPELL: &str = "lunatic:unidentified_seeds";
+pub const TIME_SPELL: &str = "lunatic:time_stop";
+pub const STOMP_SPELL: &str = "lunatic:dragon_stomp";
+/// Murasa's wave, and Yuyuko's butterflies and cherry tree, in Touhou Items too.
+pub const TSUNAMI_SPELL: &str = "lunatic:tsunami";
+pub const BUTTERFLY_SPELL: &str = "lunatic:resurrection_butterfly";
+pub const TREE_SPELL: &str = "lunatic:cherry_tree";
+/// Youmu's second sword, in Touhou Items too.
+pub const TWIN_SPELL: &str = "lunatic:two_swords";
+/// Yoshika's claws, in Touhou Items too.
+pub const RAZE_SPELL: &str = "lunatic:poison_raze";
+/// Wriggle's: more bugs about her, and those she has as danmaku, in Touhou Items too.
+/// Wriggle's: her bugs sent home, or let come again (`/lunatic passive wriggle`, without being an
+/// operator).
+pub const BUGS_SPELL: &str = "lunatic:bugs_on_off";
+/// Reimu's danmaku that her yin-yang orbs go out with, and the orbs kept away or let back; and
+/// Marisa's beam. Touhou Items does the first and last.
+pub const BARRAGE_SPELL: &str = "lunatic:yin_yang_barrage";
+/// Nitori's: Touhou Items fills what she holds while she has the tag.
+pub const CHARGE_SPELL: &str = "lunatic:hand_charge";
+const CHARGE_TAG: &str = "thkaguyamod.nitori_charge";
+/// Jo'on's: Touhou Items fires it.
+pub const QUEEN_SPELL: &str = "lunatic:queen_of_bubble";
+pub const ORBS_SPELL: &str = "lunatic:orbs_on_off";
+pub const SPARK_SPELL: &str = "lunatic:comet_spark";
+pub const GATHER_SPELL: &str = "lunatic:gather_bugs";
+pub const STORM_SPELL: &str = "lunatic:night_bug_storm";
+/// Suwako's swim through the ground ([`crate::suwako`]) and stone frog, Tenshi's lava, and Iku's
+/// lightning and rain, all done in Touhou Items.
+pub const SWIM_SPELL: &str = "lunatic:ground_swim";
+pub const FROG_SPELL: &str = "lunatic:frog_statue";
+pub const LAVA_SPELL: &str = "lunatic:lava_eruption";
+pub const LIGHTNING_SPELL: &str = "lunatic:lightning";
+pub const RAIN_SPELL: &str = "lunatic:rain";
+const LIGHTNING_TAG: &str = "thkaguyamod.iku_lightning";
+/// Chen's two modes ([`crate::chen`]).
+pub const FERAL_SPELL: &str = "lunatic:feral_mode";
+pub const POSSESSION_SPELL: &str = "lunatic:possession_mode";
+/// Junko's: Touhou Items steals the danmaku that goes past her and fires it, and says how it goes.
+pub const STEAL_SPELL: &str = "lunatic:steal_danmaku";
+pub const PURIFY_SPELL: &str = "lunatic:purify_danmaku";
+/// Daiyousei's Fairy Mist ([`crate::mist`]).
+pub const MIST_SPELL: &str = "lunatic:fairy_mist";
+
+/// Rumia's Ambient Darkness ([`crate::dark`]).
+pub const DARK_SPELL: &str = "lunatic:ambient_darkness";
+/// Yukari's own gap, wherever she is: Yukari Gaps opens its travel screen on [`GAP_TAG`].
+pub const GAP_SPELL: &str = "lunatic:open_gap";
+pub const GAP_TAG: &str = "yukari_gap.open_here";
+
+/// The vampires' Night Vision, on or off: on while the player has [`NIGHT_TAG`].
+pub const NIGHT_SPELL: &str = "lunatic:vampire_night_vision";
+pub const NIGHT_TAG: &str = "lunatic.vampire_night_vision";
+const NIGHT_VISION: &str = "minecraft:night_vision";
+/// Given again every second; under ten seconds left it would flicker.
+const NIGHT_TICKS: i32 = 15 * 20;
 
 /// Cirno's Freezing Danmaku: Touhou Items fires it and freezes what it hits, on [`FREEZE_FIRE_TAG`].
 pub const FREEZE_SPELL: &str = "lunatic:freezing_danmaku";
@@ -53,30 +134,33 @@ pub const SIGHT_TICKS: i32 = 30 * 20;
 pub const SIGHT_RECHARGE: u64 = 90 * 20;
 pub const AWAKE_SIGHT_TICKS: i32 = 45 * 20;
 
-/// The pearl's reach in blocks and its recharge in ticks.
-pub const PEARL_RANGE: f64 = 96.0;
-pub const AWAKE_PEARL_RANGE: f64 = 128.0;
-pub const PEARL_RECHARGE: u64 = 5 * 20;
-pub const AWAKE_PEARL_RECHARGE: u64 = 4 * 20;
-/// What the pearl never swaps with.
-const NO_SWAP: [&str; 2] = ["minecraft:ender_dragon", "minecraft:armor_stand"];
 
 /// Coins each wealth level costs, in order (an awake heart: a fifth less), how long her levels
 /// last after a cast, and the wait between casts, in ticks.
 pub const LEVEL_COST: [f32; 5] = [40.0, 100.0, 250.0, 600.0, 1500.0];
 pub const AWAKE_COST: f32 = 0.8;
 pub const LEVELS: u8 = 5;
+/// Past those, a level a cast for (VEXP, levels of experience), both: experience never stands in
+/// for the VEXP. None is dearer than the shared rest lets anyone spend at once.
+pub const HIGH_COST: [(f32, i32); 5] = [(4.0, 1), (6.0, 1), (8.0, 2), (10.0, 2), (10.0, 3)];
+/// The last level is for an awake heart alone.
+pub const TOP: u8 = LEVELS + HIGH_COST.len() as u8;
 pub const POWER_TICKS: i32 = 60 * 20;
 pub const AWAKE_POWER_TICKS: i32 = 75 * 20;
 pub const WEALTH_RECHARGE: u64 = 10 * 20;
 /// The power at each wealth level: (effect, amplifier). Each level also adds luck and melee damage
 /// ([`crate::perks`]).
-pub const POWER: [&[(&str, i32)]; 5] = [
+pub const POWER: [&[(&str, i32)]; TOP as usize] = [
     &[("minecraft:strength", 0), ("minecraft:speed", 0), ("minecraft:haste", 0)],
     &[("minecraft:strength", 1), ("minecraft:speed", 0), ("minecraft:haste", 1)],
     &[("minecraft:strength", 1), ("minecraft:speed", 1), ("minecraft:haste", 1), ("minecraft:resistance", 0)],
     &[("minecraft:strength", 2), ("minecraft:speed", 1), ("minecraft:haste", 1), ("minecraft:resistance", 0), ("minecraft:regeneration", 0)],
     &[("minecraft:strength", 2), ("minecraft:speed", 2), ("minecraft:haste", 2), ("minecraft:resistance", 1), ("minecraft:regeneration", 1)],
+    &[("minecraft:strength", 3), ("minecraft:speed", 2), ("minecraft:haste", 2), ("minecraft:resistance", 1), ("minecraft:regeneration", 1)],
+    &[("minecraft:strength", 3), ("minecraft:speed", 2), ("minecraft:haste", 3), ("minecraft:resistance", 1), ("minecraft:regeneration", 1)],
+    &[("minecraft:strength", 4), ("minecraft:speed", 3), ("minecraft:haste", 3), ("minecraft:resistance", 2), ("minecraft:regeneration", 1)],
+    &[("minecraft:strength", 4), ("minecraft:speed", 3), ("minecraft:haste", 4), ("minecraft:resistance", 2), ("minecraft:regeneration", 2)],
+    &[("minecraft:strength", 5), ("minecraft:speed", 4), ("minecraft:haste", 4), ("minecraft:resistance", 2), ("minecraft:regeneration", 2)],
 ];
 /// The modded things she may spend: Kappa Tech's upgrade materials.
 pub const SPENDABLE_MODDED: [&str; 13] = [
@@ -121,6 +205,9 @@ pub fn levels_for(wealth: f32, from: u8, awake: bool) -> u8 {
 static READY: LazyLock<Mutex<HashMap<(u128, &'static str), u64>>> = LazyLock::new(Default::default);
 
 fn waiting(p: PlayerRef, spell: &'static str, tick: u64) -> Option<u64> {
+    if crate::all_mode::rested(p.uuid()) {
+        return None;
+    }
     let ready = READY.lock().ok()?.get(&(p.uuid(), spell)).copied()?;
     (tick < ready).then(|| (ready - tick).div_ceil(20))
 }
@@ -136,23 +223,222 @@ fn sound(host: &mut dyn ServerHost, p: PlayerRef, id: &str, pitch: f32) {
     }
 }
 
+fn vampire(character: Option<&str>) -> bool {
+    matches!(character, Some("lunatic:remilia_scarlet" | "lunatic:flandre_scarlet"))
+}
+
+fn see_at_night(host: &mut dyn ServerHost, p: PlayerRef) {
+    if let (Some(living), Some(key)) = (host.living(p.entity()), host.effect_key(NIGHT_VISION)) {
+        living.add_effect(host, &mod_api::ActiveEffect::new(key, NIGHT_TICKS, 0, true, false, true));
+    }
+}
+
+/// Every second: a vampire who has it on goes on seeing. For anyone else it is off.
+pub fn night_tick(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>) {
+    if !p.entity().tags(host).unwrap_or_default().iter().any(|t| t == NIGHT_TAG) {
+        return;
+    }
+    if vampire(character) || crate::all_mode::lent(p.uuid(), NIGHT_SPELL) {
+        see_at_night(host, p);
+    } else if character.is_some() {
+        let _ = p.entity().remove_tag(host, NIGHT_TAG);
+    }
+}
+
 /// `spell` newly cast by `p`, who plays `character`: what to tell her.
 pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, spell: &str, tick: u64) -> String {
     let awake = crate::perks::awake(p.entity().id() as i32);
     match spell {
         FREEZE_SPELL => {
-            if character != Some("lunatic:cirno") && !crate::all_mode::is(p.uuid()) {
+            if character != Some("lunatic:cirno") && !crate::all_mode::lent(p.uuid(), spell) {
                 return "Only Cirno can cast this".to_owned();
             }
             let _ = p.entity().add_tag(host, FREEZE_FIRE_TAG);
             "Freezing Danmaku!".to_owned()
         }
         JIANG_SHI_SPELL => {
-            if character != Some("lunatic:kaku_seiga") && !crate::all_mode::is(p.uuid()) {
+            if character != Some("lunatic:kaku_seiga") && !crate::all_mode::lent(p.uuid(), spell) {
                 return "Only Seiga can cast this".to_owned();
             }
             let _ = p.entity().add_tag(host, JIANG_SHI_FIRE_TAG);
             "Jiang Shi Danmaku!".to_owned()
+        }
+        DARK_SPELL => {
+            if character != Some(crate::dark::RUMIA) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Rumia can cast this".to_owned();
+            }
+            if crate::dark::on(p.uuid()) {
+                crate::dark::stop(p.uuid());
+                recharge(p, DARK_SPELL, tick + crate::dark::REST);
+                return "The darkness lifts".to_owned();
+            }
+            if let Some(left) = waiting(p, DARK_SPELL, tick) {
+                return format!("Ambient Darkness recharging: {left}s");
+            }
+            if !crate::dark::start(host, p, awake, tick) {
+                return String::new();
+            }
+            recharge(p, DARK_SPELL, tick + crate::dark::TICKS + crate::dark::REST);
+            sound(host, p, "minecraft:entity.warden.heartbeat", 0.6);
+            format!("Ambient Darkness for {}s: it hides you while you stay in it", crate::dark::TICKS / 20)
+        }
+        QUEEN_SPELL | BARRIER_SPELL | TENKO_SPELL | MEISTER_SPELL | TRAP_SPELL | WINTER_SPELL | UPDRAFT_SPELL => {
+            let (who, name, tag, title) = match spell {
+                QUEEN_SPELL => (JOON, "Jo'on", "thkaguyamod.joon_fire", "Queen of Bubble!"),
+                BARRIER_SPELL => (YUKARI, "Yukari", "thkaguyamod.yukari_fire", "Quadruple Barrier!"),
+                TENKO_SPELL => ("lunatic:yakumo_ran", "Ran", "thkaguyamod.ran_fire", "Princess Tenko -Illusion-!"),
+                MEISTER_SPELL => ("lunatic:remilia_scarlet", "Remilia", "thkaguyamod.remilia_fire", "Scarlet Meister!"),
+                UPDRAFT_SPELL => (crate::air::KOAKUMA, "Koakuma", "thkaguyamod.koakuma_fire", "Little Devil's Updraft!"),
+                WINTER_SPELL => ("lunatic:letty_whiterock", "Letty", "thkaguyamod.letty_fire", "Winter Sign!"),
+                _ => ("lunatic:flandre_scarlet", "Flandre", "thkaguyamod.flandre_fire", "Cranberry Trap!"),
+            };
+            if character != Some(who) && !crate::all_mode::lent(p.uuid(), spell) {
+                return format!("Only {name} can cast this");
+            }
+            let _ = p.entity().add_tag(host, tag);
+            title.to_owned()
+        }
+        STEAL_SPELL | PURIFY_SPELL => {
+            if character != Some("lunatic:junko") && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Junko can cast this".to_owned();
+            }
+            let tag = if spell == STEAL_SPELL { "thkaguyamod.junko_steal" } else { "thkaguyamod.junko_fire" };
+            let _ = p.entity().add_tag(host, tag);
+            String::new()
+        }
+        NEEDLE_SPELL | TURN_SPELL => {
+            if character != Some("lunatic:kijin_seija") && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Seija can cast this".to_owned();
+            }
+            let tag = if spell == NEEDLE_SPELL { "thkaguyamod.seija_fire" } else { "thkaguyamod.seija_turn" };
+            let _ = p.entity().add_tag(host, tag);
+            String::new()
+        }
+        BUGS_SPELL => {
+            if character != Some("lunatic:wriggle_nightbug") && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Wriggle can cast this".to_owned();
+            }
+            crate::all_mode::bugs(p.uuid()).to_owned()
+        }
+        CHARGE_SPELL => {
+            if character != Some("lunatic:kawashiro_nitori") && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Nitori can cast this".to_owned();
+            }
+            let entity = p.entity();
+            if entity.tags(host).unwrap_or_default().iter().any(|t| t == CHARGE_TAG) {
+                let _ = entity.remove_tag(host, CHARGE_TAG);
+                return "Hand Charge off".to_owned();
+            }
+            let _ = entity.add_tag(host, CHARGE_TAG);
+            "Hand Charge on: filling what you hold".to_owned()
+        }
+        ORBS_SPELL => {
+            if character != Some("lunatic:hakurei_reimu") && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Reimu can cast this".to_owned();
+            }
+            crate::all_mode::orbs(p.uuid()).to_owned()
+        }
+        BARRAGE_SPELL | SPARK_SPELL => {
+            let (who, name, tag) = if spell == BARRAGE_SPELL {
+                ("lunatic:hakurei_reimu", "Reimu", "thkaguyamod.reimu_fire")
+            } else {
+                ("lunatic:kirisame_marisa", "Marisa", "thkaguyamod.marisa_spark")
+            };
+            if character != Some(who) && !crate::all_mode::lent(p.uuid(), spell) {
+                return format!("Only {name} can cast this");
+            }
+            let _ = p.entity().add_tag(host, tag);
+            String::new()
+        }
+        COPY_SPELL | SEED_SPELL | TIME_SPELL | STOMP_SPELL | TSUNAMI_SPELL | BUTTERFLY_SPELL | TREE_SPELL | TWIN_SPELL | RAZE_SPELL | GATHER_SPELL | STORM_SPELL => {
+            let (who, name, tag) = match spell {
+                COPY_SPELL => ("lunatic:patchouli_knowledge", "Patchouli", "thkaguyamod.patchouli_study"),
+                SEED_SPELL => ("lunatic:houjuu_nue", "Nue", "thkaguyamod.nue_fire"),
+                TIME_SPELL => ("lunatic:izayoi_sakuya", "Sakuya", "thkaguyamod.sakuya_time"),
+                TSUNAMI_SPELL => ("lunatic:minamitsu_murasa", "Murasa", "thkaguyamod.murasa_fire"),
+                BUTTERFLY_SPELL => ("lunatic:saigyouji_yuyuko", "Yuyuko", "thkaguyamod.yuyuko_fire"),
+                RAZE_SPELL => (crate::undead::YOSHIKA, "Yoshika", "thkaguyamod.yoshika_fire"),
+                GATHER_SPELL => ("lunatic:wriggle_nightbug", "Wriggle", "thkaguyamod.wriggle_gather"),
+                STORM_SPELL => ("lunatic:wriggle_nightbug", "Wriggle", "thkaguyamod.wriggle_fire"),
+                TWIN_SPELL => ("lunatic:konpaku_youmu", "Youmu", "thkaguyamod.youmu_twin"),
+                TREE_SPELL => ("lunatic:saigyouji_yuyuko", "Yuyuko", "thkaguyamod.yuyuko_tree"),
+                _ => ("lunatic:hong_meiling", "Meiling", "thkaguyamod.meiling_stomp"),
+            };
+            if character != Some(who) && !crate::all_mode::lent(p.uuid(), spell) {
+                return format!("Only {name} can cast this");
+            }
+            let _ = p.entity().add_tag(host, tag);
+            String::new()
+        }
+        SWIM_SPELL | FROG_SPELL | LAVA_SPELL | LIGHTNING_SPELL | RAIN_SPELL => {
+            let (who, name, tag) = match spell {
+                SWIM_SPELL => (crate::suwako::SUWAKO, "Suwako", ""),
+                FROG_SPELL => (crate::suwako::SUWAKO, "Suwako", "thkaguyamod.suwako_frog"),
+                LAVA_SPELL => ("lunatic:hinanawi_tenshi", "Tenshi", "thkaguyamod.tenshi_lava"),
+                LIGHTNING_SPELL => ("lunatic:nagae_iku", "Iku", LIGHTNING_TAG),
+                _ => ("lunatic:nagae_iku", "Iku", "thkaguyamod.iku_rain"),
+            };
+            if character != Some(who) && !crate::all_mode::lent(p.uuid(), spell) {
+                return format!("Only {name} can cast this");
+            }
+            if spell == SWIM_SPELL {
+                return crate::suwako::turn(host, p);
+            }
+            let entity = p.entity();
+            if spell == LIGHTNING_SPELL && entity.tags(host).unwrap_or_default().iter().any(|t| t == LIGHTNING_TAG) {
+                let _ = entity.remove_tag(host, LIGHTNING_TAG);
+                return "The lightning fades".to_owned();
+            }
+            let _ = entity.add_tag(host, tag);
+            if spell == LIGHTNING_SPELL { "Hold sneak to charge the lightning; let go to strike".to_owned() } else { String::new() }
+        }
+        FERAL_SPELL | POSSESSION_SPELL => {
+            if character != Some(crate::chen::CHEN) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Chen can cast this".to_owned();
+            }
+            let mode = if spell == FERAL_SPELL { crate::chen::Mode::Feral } else { crate::chen::Mode::Possessed };
+            crate::chen::turn(host, p, mode)
+        }
+        MIST_SPELL => {
+            if character != Some(crate::mist::DAIYOUSEI) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Daiyousei can cast this".to_owned();
+            }
+            if let Some(left) = waiting(p, MIST_SPELL, tick) {
+                return format!("Fairy Mist recharging: {left}s");
+            }
+            if !crate::mist::start(host, p, awake, tick) {
+                return "The mist would not gather".to_owned();
+            }
+            recharge(p, MIST_SPELL, tick + crate::mist::TICKS + crate::mist::REST);
+            if awake {
+                format!("Fairy Mist for {}s: you can fly while you stay in it", crate::mist::TICKS / 20)
+            } else {
+                format!("Fairy Mist for {}s: stay in it", crate::mist::TICKS / 20)
+            }
+        }
+        GAP_SPELL => {
+            if character != Some(YUKARI) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Yukari can cast this".to_owned();
+            }
+            let _ = p.entity().add_tag(host, GAP_TAG);
+            "Opening a gap".to_owned()
+        }
+        NIGHT_SPELL => {
+            if !vampire(character) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only a vampire can cast this".to_owned();
+            }
+            let entity = p.entity();
+            if entity.tags(host).unwrap_or_default().iter().any(|t| t == NIGHT_TAG) {
+                let _ = entity.remove_tag(host, NIGHT_TAG);
+                if let (Some(living), Some(key)) = (host.living(entity), host.effect_key(NIGHT_VISION)) {
+                    living.remove_effect(host, key);
+                }
+                "Night Vision off".to_owned()
+            } else {
+                let _ = entity.add_tag(host, NIGHT_TAG);
+                see_at_night(host, p);
+                "Night Vision on".to_owned()
+            }
         }
         SHIELD_SPELL => {
             let _ = p.entity().add_tag(host, SHIELD_ASK_TAG);
@@ -163,7 +449,7 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             let off = entity.tags(host).unwrap_or_default().iter().any(|t| t == LEAP_OFF_TAG);
             if off {
                 let _ = entity.remove_tag(host, LEAP_OFF_TAG);
-                "Charged Leap on: hold jump half a second to leap".to_owned()
+                "Charged Leap on: hold jump, let go to leap".to_owned()
             } else {
                 let _ = entity.add_tag(host, LEAP_OFF_TAG);
                 "Charged Leap off: jump is a plain jump".to_owned()
@@ -181,27 +467,33 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             sound(host, p, "minecraft:block.beacon.activate", 1.6);
             format!("Third Eye open: chests and mobs within 100, ores within 20, for {}s", ticks / 20)
         }
-        PEARL_SPELL => {
-            if let Some(left) = waiting(p, PEARL_SPELL, tick) {
-                return format!("Gap Pearl recharging: {left}s");
-            }
-            let text = pearl(host, p, if awake { AWAKE_PEARL_RANGE } else { PEARL_RANGE });
-            if text.is_some() {
-                recharge(p, PEARL_SPELL, tick + if awake { AWAKE_PEARL_RECHARGE } else { PEARL_RECHARGE });
-            }
-            text.unwrap_or_else(|| "Nothing in reach".into())
-        }
         _ => {
             if let Some(left) = waiting(p, WEALTH_SPELL, tick) {
                 return format!("Spend Wealth recharging: {left}s");
             }
             let from = crate::perks::wealth_of(p.uuid());
-            if from >= LEVELS {
-                return format!("Wealth level {LEVELS}: the most there is");
+            if from >= TOP {
+                return format!("Wealth level {TOP}: the most there is");
             }
-            let (bought, spent) = spend(host, p, from, awake);
+            if from + 1 == TOP && !awake {
+                return format!("Wealth level {TOP} takes an awake heart");
+            }
+            let (bought, spent) = if from >= LEVELS {
+                let (vexp, levels) = HIGH_COST[usize::from(from - LEVELS)];
+                if !pay_high(host, p, vexp, levels) {
+                    return format!("Wealth level {} takes {vexp:.0} VEXP that isn't resting, and {levels} experience levels", from + 1);
+                }
+                (1, format!("{vexp:.0} VEXP and {levels} levels"))
+            } else if crate::all_mode::free(p.uuid()) {
+                (1, "nothing".to_owned())
+            } else {
+                let Some((bought, spent)) = spend(host, p, from, awake) else {
+                    return "You need Jo'on's Purse: only what is in it is spent".to_owned();
+                };
+                (bought, format!("{spent:.0} coins"))
+            };
             if bought == 0 {
-                return format!("Not enough to spend: level {} costs {:.0} coins of valuables", from + 1, cost(from, 1, awake));
+                return format!("Not enough in your purse: level {} costs {:.0} coins of valuables", from + 1, cost(from, 1, awake));
             }
             let level = from + bought;
             let ticks = if awake { AWAKE_POWER_TICKS } else { POWER_TICKS };
@@ -215,117 +507,58 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             }
             recharge(p, WEALTH_SPELL, tick + WEALTH_RECHARGE);
             sound(host, p, "minecraft:entity.player.levelup", 0.8);
-            format!("Spent {spent:.0} coins: wealth level {level} for {}s", ticks / 20)
+            format!("Spent {spent}: wealth level {level} for {}s", ticks / 20)
         }
     }
 }
 
-pub fn look(yaw: f32, pitch: f32) -> [f64; 3] {
-    let (yaw, pitch) = (f64::from(yaw).to_radians(), f64::from(pitch).to_radians());
-    [-yaw.sin() * pitch.cos(), -pitch.sin(), yaw.cos() * pitch.cos()]
-}
-
-fn along(from: [f64; 3], d: [f64; 3], t: f64) -> [f64; 3] {
-    [from[0] + d[0] * t, from[1] + d[1] * t, from[2] + d[2] * t]
-}
-
-fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
-    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
-}
-
-/// Whether `at` is in `b` grown by `grow` on every side.
-pub fn in_box(b: [[f64; 3]; 2], at: [f64; 3], grow: f64) -> bool {
-    (0..3).all(|i| at[i] >= b[0][i] - grow && at[i] <= b[1][i] + grow)
-}
-
-/// The pearl: a swap with the first mob on the line, or a landing where it hits. `None` when it
-/// hits nothing in reach.
-fn pearl(host: &mut dyn ServerHost, p: PlayerRef, range: f64) -> Option<String> {
-    let me = p.entity();
-    let level = me.level(host)?;
-    let eye = me.eye_position(host)?;
-    let [yaw, pitch] = me.rotation(host)?;
-    let d = look(yaw, pitch);
-    let hit = level.clip(host, eye, along(eye, d, range), ClipBlock::Collider, ClipFluid::None).filter(|h| !h.miss && !h.world_border);
-    let wall = hit.as_ref().map_or(range, |h| distance(eye, h.location));
-    let mut t = 1.0;
-    while t < wall {
-        let at = along(eye, d, t);
-        let near = level.entities_in(host, [at[0] - 2.0, at[1] - 2.0, at[2] - 2.0], [at[0] + 2.0, at[1] + 2.0, at[2] + 2.0]).unwrap_or_default();
-        for e in near {
-            if e.id() == me.id() || host.living(e).is_none() {
-                continue;
-            }
-            let kind = e.kind(host).map(|k| k.id(host)).unwrap_or_default();
-            if kind == "minecraft:player" || NO_SWAP.contains(&kind.as_str()) {
-                continue;
-            }
-            let Some(b) = e.bounding_box(host) else { continue };
-            if !in_box(b, at, 0.3) {
-                continue;
-            }
-            let (Some(mine), Some(theirs)) = (me.position(host), e.position(host)) else { continue };
-            let _ = e.teleport_to(host, mine, None);
-            let _ = me.teleport_to(host, theirs, None);
-            let _ = me.reset_fall_distance(host);
-            level.play_sound(host, "minecraft:entity.enderman.teleport", mine, mod_api::SoundSource::Players, 1.0, 1.2);
-            level.play_sound(host, "minecraft:entity.enderman.teleport", theirs, mod_api::SoundSource::Players, 1.0, 0.9);
-            return Some("Swapped!".into());
-        }
-        t += 0.75;
+/// Takes `vexp` VEXP and `levels` of experience, both or neither; creative pays nothing.
+fn pay_high(host: &mut dyn ServerHost, p: PlayerRef, vexp: f32, levels: i32) -> bool {
+    if crate::all_mode::free(p.uuid()) || p.game_mode(host) == Some(mod_api::GameMode::Creative) {
+        return true;
     }
-    let hit = hit?;
-    let mut to = along(hit.location, d, -0.5);
-    match hit.face {
-        mod_api::BlockFace::Up => to[1] = hit.location[1],
-        mod_api::BlockFace::Down => to[1] = hit.location[1] - 1.9,
-        _ => {}
-    }
-    let from = me.position(host)?;
-    let _ = me.teleport_to(host, to, None);
-    let _ = me.reset_fall_distance(host);
-    level.play_sound(host, "minecraft:entity.enderman.teleport", from, mod_api::SoundSource::Players, 1.0, 1.0);
-    level.play_sound(host, "minecraft:entity.enderman.teleport", to, mod_api::SoundSource::Players, 1.0, 1.0);
-    Some(format!("Gap! {:.0} blocks", distance(from, to)))
+    let Some(xp) = p.experience(host) else { return false };
+    xp.level >= levels
+        && crate::vexp::pay(host, p.uuid(), vexp / crate::vexp::VEXP_RATE)
+        && p.set_experience_levels(host, xp.level - levels)
 }
 
-/// Takes what the levels past `from` cost from what `p` carries, as many as she can pay, cheapest
-/// things first: the levels bought and the coins spent.
-fn spend(host: &mut dyn ServerHost, p: PlayerRef, from: u8, awake: bool) -> (u8, f32) {
-    let purse = crate::purse::of(host, p);
-    let slots = p.inventory_slots(host).unwrap_or_default();
-    let mut money: Vec<(u32, mod_api::ItemStack, f32)> = slots
+/// Takes what the levels past `from` cost out of `p`'s purse, as many as she can pay, cheapest things
+/// first: the levels bought and the coins spent; none without a purse.
+fn spend(host: &mut dyn ServerHost, p: PlayerRef, from: u8, awake: bool) -> Option<(u8, f32)> {
+    let purse = crate::purse::of(host, p)?;
+    let mut money: Vec<(usize, String, u32, f32)> = crate::purse::inside(&purse.1)
         .into_iter()
-        .filter(|(slot, s)| *slot < 36 && s.components().is_none() && !s.is_damaged())
-        .filter_map(|(slot, s)| {
-            let id = s.item().id(host);
+        .filter(|(_, id, _)| spendable(id))
+        .map(|(i, id, count)| {
             let worth = crate::value::worth(&id).coins;
-            (spendable(&id) && worth > 0.0 && purse.as_ref().is_none_or(|f| f.allows(&id))).then_some((slot, s, worth))
+            (i, id, count, worth)
         })
+        .filter(|m| m.3 > 0.0)
         .collect();
     let mut by: HashMap<String, f32> = HashMap::new();
-    for (_, s, w) in &money {
-        *by.entry(s.item().id(host)).or_default() += s.count() as f32 * w;
+    for (_, id, count, worth) in &money {
+        *by.entry(id.clone()).or_default() += *count as f32 * worth;
     }
-    money.retain(|(_, s, _)| {
-        let id = s.item().id(host);
-        crate::value::counts_alone(&id) || by.get(&id).is_some_and(|c| *c >= crate::value::COUNTS_FROM)
-    });
-    money.sort_by(|a, b| a.2.total_cmp(&b.2));
-    let wealth: f32 = money.iter().map(|(_, s, w)| s.count() as f32 * w).sum();
+    money.retain(|(_, id, ..)| crate::value::counts_alone(id) || by.get(id).is_some_and(|c| *c >= crate::value::COUNTS_FROM));
+    money.sort_by(|a, b| a.3.total_cmp(&b.3));
+    let wealth: f32 = money.iter().map(|m| m.2 as f32 * m.3).sum();
     let bought = levels_for(wealth, from, awake);
+    if bought == 0 {
+        return Some((0, 0.0));
+    }
     let mut owed = cost(from, bought, awake);
-    let mut spent = 0.0;
-    for (slot, s, worth) in money {
+    let (mut spent, mut taken) = (0.0, Vec::new());
+    for (i, _, count, worth) in money {
         if owed <= 0.0 {
             break;
         }
-        let take = ((owed / worth).ceil() as u32).min(s.count());
+        let take = ((owed / worth).ceil() as u32).min(count);
         owed -= take as f32 * worth;
         spent += take as f32 * worth;
-        let _ = p.set_inventory_slot(host, slot, s.shrink(take));
+        taken.push((i, take));
     }
-    (bought, spent)
+    Some(if crate::purse::take(host, p, purse, &taken) { (bought, spent) } else { (0, 0.0) })
 }
 
 #[cfg(test)]
@@ -338,15 +571,21 @@ mod tests {
         assert_eq!(levels_for(100.0, 1, false), 1);
         assert_eq!(levels_for(99_999.0, 5, false), 0);
         assert_eq!(cost(0, 1, true), 32.0);
-        assert_eq!(POWER.len(), LEVELS as usize);
+        assert_eq!((POWER.len(), TOP), (10, 10));
+        // The shared rest never refuses a level for its price alone.
+        assert!(HIGH_COST.iter().all(|c| c.0 * 10.0 <= crate::vexp_rest::CAP_TENTHS as f32 && c.1 > 0));
+        assert!(HIGH_COST.windows(2).all(|w| (w[0].0, w[0].1) < (w[1].0, w[1].1)));
         assert!(spendable("minecraft:diamond") && spendable("kappa_tech:kappa_alloy") && spendable("minecraft:gold_block"));
         assert!(!spendable("minecraft:diamond_sword") && !spendable("minecraft:elytra") && spendable("minecraft:dirt"));
         assert!(!spendable("alice_dolls:shanghai_doll") && !spendable("thkaguyamod:gohei") && !spendable("kappa_tech:kappa_drive"));
-        let d = look(0.0, 0.0);
-        assert!((d[2] - 1.0).abs() < 1e-9 && d[0].abs() < 1e-9);
-        let down = look(0.0, 90.0);
-        assert!((down[1] + 1.0).abs() < 1e-9);
-        assert!(in_box([[0.0; 3], [1.0; 3]], [1.2, 0.5, 0.5], 0.3) && !in_box([[0.0; 3], [1.0; 3]], [1.4, 0.5, 0.5], 0.3));
         assert!(SPELLS.iter().all(|s| s.starts_with("lunatic:")));
+    }
+
+    /// Without its effect a spell does nothing when it is cast.
+    #[test]
+    fn every_spell_has_its_effect() {
+        let effects = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/lunatic/horizon/mob_effect");
+        let missing: Vec<_> = SPELLS.iter().filter(|s| !effects.join(format!("{}.json", &s[8..])).exists()).collect();
+        assert!(missing.is_empty(), "{missing:?}");
     }
 }

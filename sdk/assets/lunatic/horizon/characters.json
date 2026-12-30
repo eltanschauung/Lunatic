@@ -42,7 +42,10 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:yin_yang_barrage",
+        "lunatic:orbs_on_off"
+      ]
     },
     {
       "id": "lunatic:kirisame_marisa",
@@ -74,7 +77,8 @@
         "lunatic:broom_mastery": 3
       },
       "starting_spells": [
-        "lunatic:broom_mastery"
+        "lunatic:broom_mastery",
+        "lunatic:comet_spark"
       ]
     },
     {
@@ -106,7 +110,14 @@
       "xp_mult": 2.0,
       "color": "gold",
       "size": 0.9,
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "lunatic:alice_grimoire",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "passive_spells": {
         "lunatic:broom_mastery": 1
       },
@@ -155,7 +166,9 @@
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:fairy_mist"
+      ]
     },
     {
       "id": "lunatic:rumia",
@@ -165,6 +178,9 @@
       "vanilla_hunger": true,
       "color": "red",
       "size": 0.78,
+      "starting_spells": [
+        "lunatic:ambient_darkness"
+      ],
       "starting_items": [
         {
           "item": "minecraft:leather",
@@ -243,7 +259,9 @@
       "size": 0.95,
       "chest": "1.5",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:dragon_stomp"
+      ]
     },
     {
       "id": "lunatic:koakuma",
@@ -259,7 +277,8 @@
         "lunatic:broom_mastery": 1
       },
       "starting_spells": [
-        "lunatic:broom_mastery"
+        "lunatic:broom_mastery",
+        "lunatic:little_devils_updraft"
       ]
     },
     {
@@ -283,7 +302,8 @@
         "lunatic:broom_mastery": 1
       },
       "starting_spells": [
-        "lunatic:broom_mastery"
+        "lunatic:broom_mastery",
+        "lunatic:copy_spell_card"
       ]
     },
     {
@@ -294,8 +314,18 @@
       "color": "gray",
       "size": 0.95,
       "chest": "1.15",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:throwing_knives",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:time_stop"
+      ]
     },
     {
       "id": "lunatic:remilia_scarlet",
@@ -308,7 +338,8 @@
       "starting_items": [],
       "starting_spells": [
         "lunatic:remilia_bat_transformation",
-        "lunatic:remilia_bat_cancel"
+        "lunatic:vampire_night_vision",
+        "lunatic:scarlet_meister"
       ]
     },
     {
@@ -322,7 +353,8 @@
       "starting_items": [],
       "starting_spells": [
         "lunatic:flandre_bat_transformation",
-        "lunatic:flandre_bat_cancel"
+        "lunatic:vampire_night_vision",
+        "lunatic:cranberry_trap"
       ]
     },
     {
@@ -334,7 +366,9 @@
       "size": 0.92,
       "chest": "2.0",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:winter_sign"
+      ]
     },
     {
       "id": "lunatic:chen",
@@ -344,7 +378,10 @@
       "color": "green",
       "size": 0.75,
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:feral_mode",
+        "lunatic:possession_mode"
+      ]
     },
     {
       "id": "lunatic:konpaku_youmu",
@@ -353,8 +390,18 @@
       "race": "half_phantom",
       "color": "green",
       "size": 0.85,
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:roukanken",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:two_swords"
+      ]
     },
     {
       "id": "lunatic:saigyouji_yuyuko",
@@ -364,8 +411,19 @@
       "color": "light_purple",
       "size": 0.95,
       "chest": "2.0",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:yuyuko_fan",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:resurrection_butterfly",
+        "lunatic:cherry_tree"
+      ]
     },
     {
       "id": "lunatic:yakumo_ran",
@@ -375,8 +433,18 @@
       "color": "yellow",
       "size": 1.0,
       "chest": "1.7",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:ran_shikigami_card",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:princess_tenko"
+      ]
     },
     {
       "id": "lunatic:yakumo_yukari",
@@ -388,14 +456,17 @@
       "chest": "2.0",
       "starting_items": [
         {
-          "item": "thkaguyamod:gap_pearl",
+          "item": "lunatic:gap_pearl",
           "count": 1,
           "enchantments": {
             "lunatic:soulbound": 1
           }
         }
       ],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:open_gap",
+        "lunatic:quadruple_barrier"
+      ]
     },
     {
       "id": "lunatic:wriggle_nightbug",
@@ -405,7 +476,11 @@
       "color": "dark_green",
       "size": 0.75,
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:gather_bugs",
+        "lunatic:night_bug_storm",
+        "lunatic:bugs_on_off"
+      ]
     },
     {
       "id": "lunatic:inaba_tewi",
@@ -437,7 +512,7 @@
       "chest": "1.25",
       "starting_items": [
         {
-          "item": "thkaguyamod:reisen_gun",
+          "item": "lunatic:reisen_gun",
           "count": 1,
           "enchantments": {
             "lunatic:soulbound": 1
@@ -464,7 +539,14 @@
       "color": "dark_blue",
       "model": "slim",
       "chest": "2.0",
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "lunatic:eirin_longbow",
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "starting_spells": [
         "lunatic:group_heal"
       ]
@@ -565,7 +647,9 @@
       "color": "aqua",
       "size": 0.75,
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:hand_charge"
+      ]
     },
     {
       "id": "lunatic:inubashiri_momiji",
@@ -577,7 +661,7 @@
       "chest": "1.4",
       "starting_items": [
         {
-          "item": "thkaguyamod:momiji_scimitar",
+          "item": "lunatic:momiji_scimitar",
           "enchantments": {
             "lunatic:soulbound": 1
           }
@@ -613,7 +697,20 @@
       "race": "god,lake_mountain_god",
       "faith": "moriya",
       "color": "yellow",
-      "size": 0.68
+      "size": 0.68,
+      "starting_items": [
+        {
+          "item": "lunatic:suwako_iron_ring",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:ground_swim",
+        "lunatic:frog_statue"
+      ]
     },
     {
       "id": "lunatic:nagae_iku",
@@ -623,8 +720,19 @@
       "color": "dark_purple",
       "size": 0.95,
       "chest": "1.6",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:iku_ribbon",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:lightning",
+        "lunatic:rain"
+      ]
     },
     {
       "id": "lunatic:hinanawi_tenshi",
@@ -634,8 +742,18 @@
       "color": "blue",
       "size": 0.85,
       "chest": "1.15",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:tenshi_keystone_drill",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:lava_eruption"
+      ]
     },
     {
       "id": "lunatic:komeiji_satori",
@@ -693,7 +811,9 @@
       "color": "dark_blue",
       "size": 0.85,
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:poison_raze"
+      ]
     },
     {
       "id": "lunatic:kaku_seiga",
@@ -737,7 +857,16 @@
       "race": "youkai,karakase_obake",
       "color": "blue",
       "size": 0.85,
-      "chest": "1.4"
+      "chest": "1.4",
+      "starting_items": [
+        {
+          "item": "lunatic:kogasa_parasol",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ]
     },
     {
       "id": "lunatic:houjuu_nue",
@@ -747,8 +876,18 @@
       "color": "dark_red",
       "size": 0.9,
       "chest": "1.2",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:nue_trident",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:unidentified_seeds"
+      ]
     },
     {
       "id": "lunatic:minamitsu_murasa",
@@ -758,8 +897,18 @@
       "color": "dark_blue",
       "size": 0.9,
       "chest": "1.2",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:murasa_anchor",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:tsunami"
+      ]
     },
     {
       "id": "lunatic:kijin_seija",
@@ -770,7 +919,10 @@
       "size": 0.85,
       "chest": "1.15",
       "starting_items": [],
-      "starting_spells": []
+      "starting_spells": [
+        "lunatic:reverse_needle",
+        "lunatic:turnabout"
+      ]
     },
     {
       "id": "lunatic:yorigami_shion",
@@ -793,11 +945,15 @@
       "starting_items": [
         {
           "item": "lunatic:joon_purse",
-          "count": 1
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
         }
       ],
       "starting_spells": [
-        "lunatic:spend_wealth"
+        "lunatic:spend_wealth",
+        "lunatic:queen_of_bubble"
       ]
     },
     {
@@ -832,8 +988,19 @@
       "color": "#ffa500",
       "size": 1.0,
       "chest": "2.0",
-      "starting_items": [],
-      "starting_spells": []
+      "starting_items": [
+        {
+          "item": "lunatic:junko_spell_card",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
+      "starting_spells": [
+        "lunatic:steal_danmaku",
+        "lunatic:purify_danmaku"
+      ]
     },
     {
       "id": "lunatic:kudamaki_tsukasa",
@@ -843,7 +1010,15 @@
       "color": "#008080",
       "size": 0.88,
       "chest": "1.2",
-      "starting_items": [],
+      "starting_items": [
+        {
+          "item": "lunatic:unlucky_draught",
+          "count": 1,
+          "enchantments": {
+            "lunatic:soulbound": 1
+          }
+        }
+      ],
       "starting_spells": [
         "lunatic:lucky_rush"
       ]

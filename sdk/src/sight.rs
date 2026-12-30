@@ -39,6 +39,25 @@ struct Sight {
 
 static SIGHT: Mutex<Option<Sight>> = Mutex::new(None);
 
+/// What a mob, an animal or a doll isn't. A client can't ask whether anything but its own player is
+/// living, so this goes by the kind.
+const LIFELESS: [&str; 41] = [
+    "area_effect_cloud", "armor_stand", "arrow", "spectral_arrow", "breeze_wind_charge", "wind_charge", "block_display",
+    "item_display", "text_display", "dragon_fireball", "egg", "end_crystal", "ender_pearl", "evoker_fangs",
+    "experience_bottle", "experience_orb", "eye_of_ender", "falling_block", "fireball", "small_fireball",
+    "firework_rocket", "fishing_bobber", "glow_item_frame", "item_frame", "interaction", "item", "leash_knot",
+    "lightning_bolt", "llama_spit", "marker", "ominous_item_spawner", "painting", "potion", "splash_potion",
+    "lingering_potion", "shulker_bullet", "snowball", "tnt", "trident", "wither_skull", "minecart",
+];
+
+/// Whether an entity of this kind is alive.
+pub fn alive(kind: &str) -> bool {
+    let (space, path) = kind.split_once(':').unwrap_or(("minecraft", kind));
+    !(LIFELESS.contains(&path)
+        || ["_minecart", "_boat", "_raft", "_bullet"].iter().any(|end| path.ends_with(end))
+        || matches!(space, "lunatic" | "horizon_magic_brooms"))
+}
+
 /// What colour an ore is boxed in, if `id` is one.
 pub fn ore_colour(id: &str) -> Option<u32> {
     let path = id.rsplit(':').next().unwrap_or(id);
@@ -148,7 +167,7 @@ pub fn draw(host: &dyn ClientHost, draw: &mut dyn WorldDrawContext) {
         let r = MOB_REACH;
         let near = level.entities_in(host, [at[0] - r, at[1] - r, at[2] - r], [at[0] + r, at[1] + r, at[2] + r]).unwrap_or_default();
         for e in near.into_iter().filter(|e| e.id() != me.id()).take(MOST) {
-            if host.living(e).is_none() || e.kind(host).is_some_and(|k| matches!(k.id(host).as_str(), "minecraft:player" | "minecraft:armor_stand")) {
+            if !e.kind(host).map(|k| k.id(host)).is_some_and(|k| k != "minecraft:player" && alive(&k)) {
                 continue;
             }
             if let Some(b) = e.bounding_box(host) {
@@ -162,6 +181,16 @@ pub fn draw(host: &dyn ClientHost, draw: &mut dyn WorldDrawContext) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mobs_are_told_from_things() {
+        for kind in ["minecraft:zombie", "minecraft:cow", "minecraft:player", "thmobs:cirno", "arcadiandream:fairy", "alice_dolls:doll"] {
+            assert!(alive(kind), "{kind}");
+        }
+        for kind in ["minecraft:item", "minecraft:oak_boat", "minecraft:chest_minecart", "arcadiandream:star_bullet", "lunatic:gourd_flail", "minecraft:armor_stand"] {
+            assert!(!alive(kind), "{kind}");
+        }
+    }
 
     #[test]
     fn what_she_sees() {

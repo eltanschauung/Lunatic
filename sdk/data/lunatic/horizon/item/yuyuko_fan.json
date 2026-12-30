@@ -1,0 +1,17 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.lunatic.yuyuko_fan"
+    },
+    "minecraft:enchantable": {
+      "value": 14
+    },
+    "minecraft:max_damage": 500,
+    "minecraft:repairable": {
+      "items": "minecraft:paper"
+    }
+  }
+}
