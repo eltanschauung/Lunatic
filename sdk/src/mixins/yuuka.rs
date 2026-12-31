@@ -27,13 +27,13 @@ struct State {
     last_fire: HashMap<(Field, u128, bool), i64>,
     volleys: Vec<Volley>,
     pillars: Vec<Pillar>,
-    /// Who holds the use key with what charges (Gensokyo Flight), and since when.
+    /// Who holds a key with what charges (Gensokyo Flight), and since when.
     waits: HashMap<u128, (Field, Charging, i64)>,
 }
-/// The parasol, in which hand, or the torch.
+/// The parasol, in which hand and by the use key or not, or the torch.
 #[derive(Clone, Copy)]
 pub enum Charging {
-    Parasol(u8),
+    Parasol(u8, bool),
     Torch,
 }
 struct Volley {
@@ -108,7 +108,7 @@ impl GameLunaticYuukaExt for Game<'_> {
         for (uuid, what) in ready {
             waits.remove(&uuid);
             let fire = |g: &mut Game<'_>| match what {
-                Charging::Parasol(hand) => g.lunatic_yuuka_fire(hand, true),
+                Charging::Parasol(hand, alternate) => g.lunatic_yuuka_fire(hand, alternate),
                 Charging::Torch => {
                     use crate::game::lampad::GameLunaticLampadExt as _;
                     if let Some((_, dir)) = g.aim() {
@@ -116,11 +116,8 @@ impl GameLunaticYuukaExt for Game<'_> {
                     }
                 }
             };
-            if self.native_acting_id() == uuid {
-                fire(self);
-            } else {
-                self.lunatic_as_player(uuid, fire);
-            }
+            // Always in their place: `native_acting_id` names the world's owner out of their turn too.
+            self.lunatic_as_player(uuid, fire);
         }
         STATE.with_borrow_mut(|s| s.waits.extend(waits));
     }
@@ -322,11 +319,7 @@ impl GameLunaticYuukaExt for Game<'_> {
                     g.lunatic_yuuka_shot(volley.item, volley.direction);
                 }
             };
-            if self.native_acting_id() == volley.owner {
-                shoot(self);
-            } else {
-                self.lunatic_as_player(volley.owner, shoot);
-            }
+            self.lunatic_as_player(volley.owner, shoot);
         }
         for mut pillar in pillars {
             if self.lunatic_tick_pillar(&mut pillar, now) {

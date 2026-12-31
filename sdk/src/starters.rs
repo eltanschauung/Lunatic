@@ -3,7 +3,7 @@
 //! once each, to whoever doesn't carry one.
 
 /// These had Touhou Items' name before; one of those is the same thing.
-const RENAMED: [&str; 13] = [
+const RENAMED: [&str; 14] = [
     "gap_pearl",
     "iku_ribbon",
     "kogasa_parasol",
@@ -15,6 +15,7 @@ const RENAMED: [&str; 13] = [
     "roukanken",
     "suwako_iron_ring",
     "tenshi_keystone_drill",
+    "third_eye",
     "throwing_knives",
     "yuyuko_fan",
 ];
@@ -37,7 +38,7 @@ pub fn own(item: &str, most: u32) -> bool {
 pub fn missing<'a>(items: impl IntoIterator<Item = &'a str>, carried: &[String], offered: &mut Vec<String>) -> Vec<&'a str> {
     let mut give = Vec::new();
     for item in items {
-        if offered.iter().any(|o| o == item) {
+        if offered.iter().any(|o| same(item, o)) {
             continue;
         }
         offered.push(item.to_owned());
@@ -60,6 +61,8 @@ mod tests {
         let mut offered = Vec::new();
         assert!(missing(["lunatic:murasa_anchor"], &["thkaguyamod:murasa_anchor".into()], &mut offered).is_empty());
         assert!(missing(["lunatic:murasa_anchor"], &[], &mut offered).is_empty(), "put away, then asked for again");
+        let mut offered = vec!["thkaguyamod:third_eye".to_owned()];
+        assert!(missing(["lunatic:third_eye"], &[], &mut offered).is_empty(), "had it under its old name");
     }
 
     #[test]
