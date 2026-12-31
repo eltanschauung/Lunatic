@@ -87,6 +87,9 @@ fn sync(game: &mut Game<'_>) {
             game.magic_grant_spell(uuid, character, "lunatic:lightning");
             game.magic_grant_spell(uuid, character, "lunatic:rain");
         }
+        if let Some(character @ "lunatic:yorigami_joon") = character.as_deref() {
+            game.magic_grant_spell(uuid, character, "lunatic:golden_tornado");
+        }
         if let Some(character @ "lunatic:junko") = character.as_deref() {
             game.magic_grant_spell(uuid, character, "lunatic:steal_danmaku");
             game.magic_grant_spell(uuid, character, "lunatic:purify_danmaku");

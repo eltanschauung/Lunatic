@@ -953,7 +953,8 @@
       ],
       "starting_spells": [
         "lunatic:spend_wealth",
-        "lunatic:queen_of_bubble"
+        "lunatic:queen_of_bubble",
+        "lunatic:golden_tornado"
       ]
     },
     {

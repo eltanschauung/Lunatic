@@ -415,6 +415,16 @@ pub fn set_wealth(player: u128, level: u8, until: u64) {
     RICH.lock().ok().map(|mut r| r.insert(player, (level, until)));
 }
 
+/// Takes up to `n` of her levels: how many she had, how many are left, and the tick those wear off.
+/// At none she stays listed until [`joon`] has taken what they gave.
+pub fn take_wealth(player: u128, n: u8) -> Option<(u8, u8, u64)> {
+    let had = wealth_of(player);
+    let mut rich = RICH.lock().ok()?;
+    let entry = rich.get_mut(&player).filter(|_| had > 0)?;
+    entry.0 = had.saturating_sub(n);
+    Some((had, entry.0, entry.1))
+}
+
 fn joon(host: &mut dyn ServerHost, p: PlayerRef, awake: bool) {
     let level = wealth_of(p.uuid());
     let Some(living) = host.living(p.entity()) else { return };
@@ -515,6 +525,7 @@ pub fn server_tick(host: &mut dyn ServerHost) {
         } else if tick % 20 == 0 {
             unshion(host, p);
         }
+        crate::arts::wealth_tick(host, p, tick);
         if tick % 20 == 0 {
             crate::arts::night_tick(host, p, character.as_deref());
             crate::kasen::tick(host, p);
@@ -666,6 +677,17 @@ pub fn damage(event: &mut mod_api::LivingIncomingDamageEvent<'_>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wealth_is_taken_a_level_at_a_time() {
+        let who = 0x7007;
+        assert_eq!(take_wealth(who, 1), None);
+        set_wealth(who, 4, u64::MAX);
+        assert_eq!(take_wealth(who, 3), Some((4, 1, u64::MAX)));
+        assert_eq!(wealth_of(who), 1);
+        assert_eq!(take_wealth(who, 3), Some((1, 0, u64::MAX)));
+        assert_eq!((wealth_of(who), take_wealth(who, 1)), (0, None));
+    }
 
     #[test]
     fn the_perks_are_where_they_were() {

@@ -162,6 +162,9 @@ impl GameLunaticRuntimeExt for Game<'_> {
             *claimed = true;
             // Item use already runs as the authenticated server-side player.
             // Sending another client packet here drops integrated-server uses.
+            if self.lunatic_waits(super::lunatic_yuuka::Charging::Torch) {
+                return;
+            }
             if let Some((_, dir)) = self.aim() { self.lampad_fire(true, dir); }
             return;
         }

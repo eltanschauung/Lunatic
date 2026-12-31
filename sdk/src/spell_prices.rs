@@ -29,6 +29,7 @@ pub fn of(spell: &str) -> Option<Price> {
         "cherry_tree" => price(2.0, 0.4, ""),
         "turnabout" | "dragon_stomp" => price(1.0, 0.0, ""),
         "lightning" => price(0.5, 0.5, "more for each charge"),
+        "golden_tornado" => price(1.0, 0.4, "a wealth level for each charge past the first"),
         "gather_bugs" => price(1.0, 0.5, ""),
         "night_bug_storm" => price(0.5, 0.25, ""),
         "possession_mode" => price(0.125, 0.02, "a shot"),

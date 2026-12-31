@@ -21,7 +21,7 @@ fn cycle(game: &mut crate::game::Game<'_>, stack: &ItemStack) -> std::ops::Contr
         && let Some(hand) = game.lunatic_parasol_attack_hand(true)
     {
         use crate::game::lunatic_yuuka::GameLunaticYuukaExt as _;
-        if game.remote.is_none() {
+        if game.remote.is_none() && !game.lunatic_waits(crate::game::lunatic_yuuka::Charging::Parasol(hand)) {
             game.lunatic_yuuka_fire(hand, true);
         }
         return std::ops::ControlFlow::Break(Some(true));
