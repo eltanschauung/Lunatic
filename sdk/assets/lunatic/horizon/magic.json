@@ -1306,6 +1306,31 @@
       ]
     },
     {
+      "id": "lunatic:golden_tornado",
+      "name": "Golden Tornado",
+      "icon": "lunatic:gui/sprites/magic/magic",
+      "color": 15777840,
+      "kind": "effect",
+      "cost": 0,
+      "costs_hunger": false,
+      "scale": 1.0,
+      "transition_ticks": 1,
+      "duration_ticks": 10,
+      "ending_ticks": 1,
+      "effects": [
+        "lunatic:golden_tornado",
+        "lunatic:golden_tornado",
+        "lunatic:golden_tornado"
+      ],
+      "description": "Readies a whirl of gold. Hold sneak to charge it, up to 4 times, and let go to send it where you look. At 1 of 4 it takes no wealth: 18 shots for 3 damage each. Each charge past that takes one of your wealth levels (from Spend Wealth) as it is fired and makes it stronger and wider, up to 36 shots for 6 damage each at 4 of 4. With PE in your heart it hits 5% harder for 5 PE. Recharges in 15 seconds. Cast it again to put it away.",
+      "start_sound": "minecraft:block.amethyst_block.chime",
+      "particle_color": [
+        1.0,
+        0.8,
+        0.2
+      ]
+    },
+    {
       "id": "lunatic:comet_spark",
       "name": "Comet Spark",
       "icon": "lunatic:gui/sprites/magic/magic",

@@ -162,6 +162,9 @@ impl GameLunaticRuntimeExt for Game<'_> {
             *claimed = true;
             // Item use already runs as the authenticated server-side player.
             // Sending another client packet here drops integrated-server uses.
+            if self.lunatic_waits(super::lunatic_yuuka::Charging::Torch) {
+                return;
+            }
             if let Some((_, dir)) = self.aim() { self.lampad_fire(true, dir); }
             return;
         }
@@ -198,7 +201,11 @@ impl GameLunaticRuntimeExt for Game<'_> {
         self.gourd_request(player,channel,data);
         if channel == super::lunatic_parasol::REQUEST {
             if let [hand @ 0..=1, 0] = data {
-                self.lunatic_as_player(player, |game| game.lunatic_yuuka_fire(*hand, false));
+                self.lunatic_as_player(player, |game| {
+                    if !game.lunatic_waits(super::lunatic_yuuka::Charging::Parasol(*hand, false)) {
+                        game.lunatic_yuuka_fire(*hand, false);
+                    }
+                });
             }
             return;
         }

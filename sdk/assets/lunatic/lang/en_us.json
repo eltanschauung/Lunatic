@@ -114,6 +114,7 @@
   "item.lunatic.yuyuko_fan": "Yuyuko's Fan",
   "item.lunatic.roukanken": "Roukanken",
   "item.lunatic.kogasa_parasol": "Kogasa's Parasol",
+  "item.lunatic.third_eye": "3rd Eye",
   "item.lunatic.suwako_iron_ring": "Suwako's Iron Ring",
   "item.lunatic.tenshi_keystone_drill": "Tenshi's Keystone Drill",
   "item.lunatic.iku_ribbon": "Iku's Ribbon",
@@ -131,5 +132,6 @@
   "effect.lunatic.orbs_on_off": "Orbs On and Off",
   "effect.lunatic.hand_charge": "Hand Charge",
   "effect.lunatic.queen_of_bubble": "Queen of Bubble",
+  "effect.lunatic.golden_tornado": "Golden Tornado",
   "effect.lunatic.comet_spark": "Comet Spark"
 }

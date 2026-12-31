@@ -27,6 +27,14 @@ struct State {
     last_fire: HashMap<(Field, u128, bool), i64>,
     volleys: Vec<Volley>,
     pillars: Vec<Pillar>,
+    /// Who holds a key with what charges (Gensokyo Flight), and since when.
+    waits: HashMap<u128, (Field, Charging, i64)>,
+}
+/// The parasol, in which hand and by the use key or not, or the torch.
+#[derive(Clone, Copy)]
+pub enum Charging {
+    Parasol(u8, bool),
+    Torch,
 }
 struct Volley {
     field: Field,
@@ -66,6 +74,52 @@ fn pillar_height(age: i64, rise: i64) -> f64 {
 impl GameLunaticYuukaExt for Game<'_> {
     fn yuuka_field(&self) -> Field {
         (self.lunatic_world_key(), self.dim.id())
+    }
+
+    /// Whether the click waits for the key to be let go: only where Flight counts the charge.
+    fn lunatic_waits(&mut self, what: Charging) -> bool {
+        let uuid = self.native_acting_id();
+        if self.remote.is_some() || !self.lunatic_tagged(uuid, "gensokyo_flight.charges") {
+            return false;
+        }
+        let (field, now) = (self.yuuka_field(), self.world.game_time);
+        STATE.with_borrow_mut(|s| {
+            s.waits.entry(uuid).or_insert((field, what, now));
+        });
+        true
+    }
+
+    fn lunatic_tagged(&self, uuid: u128, tag: &str) -> bool {
+        self.player(uuid).and_then(|p| p.entity().tags(self)).is_some_and(|t| t.iter().any(|t| t == tag))
+    }
+
+    /// Those let go fire.
+    fn lunatic_let_go(&mut self) {
+        let (field, now) = (self.yuuka_field(), self.world.game_time);
+        let mut waits = STATE.with_borrow_mut(|s| std::mem::take(&mut s.waits));
+        // Another way, or gone from the world, it comes to nothing.
+        waits.retain(|_, w| w.0 != field || (0..1200).contains(&(now - w.2)));
+        // Flight hears of the key a tick or so after the click.
+        let ready: Vec<_> = waits
+            .iter()
+            .filter(|(uuid, w)| w.0 == field && now - w.2 > 2 && !self.lunatic_tagged(**uuid, "gensokyo_flight.charge_held"))
+            .map(|(uuid, w)| (*uuid, w.1))
+            .collect();
+        for (uuid, what) in ready {
+            waits.remove(&uuid);
+            let fire = |g: &mut Game<'_>| match what {
+                Charging::Parasol(hand, alternate) => g.lunatic_yuuka_fire(hand, alternate),
+                Charging::Torch => {
+                    use crate::game::lampad::GameLunaticLampadExt as _;
+                    if let Some((_, dir)) = g.aim() {
+                        g.lampad_fire(true, dir);
+                    }
+                }
+            };
+            // Always in their place: `native_acting_id` names the world's owner out of their turn too.
+            self.lunatic_as_player(uuid, fire);
+        }
+        STATE.with_borrow_mut(|s| s.waits.extend(waits));
     }
 
      fn lunatic_yuuka_fire(&mut self, hand: u8, alternate: bool) {
@@ -239,6 +293,7 @@ impl GameLunaticYuukaExt for Game<'_> {
     }
 
      fn lunatic_yuuka_tick(&mut self) {
+        self.lunatic_let_go();
         let field = self.yuuka_field();
         let now = self.world.game_time;
         let (volleys, pillars) = STATE.with_borrow_mut(|s| {
@@ -264,11 +319,7 @@ impl GameLunaticYuukaExt for Game<'_> {
                     g.lunatic_yuuka_shot(volley.item, volley.direction);
                 }
             };
-            if self.native_acting_id() == volley.owner {
-                shoot(self);
-            } else {
-                self.lunatic_as_player(volley.owner, shoot);
-            }
+            self.lunatic_as_player(volley.owner, shoot);
         }
         for mut pillar in pillars {
             if self.lunatic_tick_pillar(&mut pillar, now) {
@@ -453,6 +504,9 @@ impl GameLunaticYuukaExt for Game<'_> {
 
 pub trait GameLunaticYuukaExt {
     fn yuuka_field(&self) -> Field;
+    fn lunatic_waits(&mut self, what: Charging) -> bool;
+    fn lunatic_tagged(&self, uuid: u128, tag: &str) -> bool;
+    fn lunatic_let_go(&mut self);
     fn lunatic_yuuka_fire(&mut self, hand: u8, alternate: bool);
     fn lunatic_yuuka_shot(&mut self, item: &str, direction: Vec3);
     fn lunatic_yuuka_spell(&mut self);

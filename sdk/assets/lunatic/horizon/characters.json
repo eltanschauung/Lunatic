@@ -765,7 +765,7 @@
       "chest": "1.15",
       "starting_items": [
         {
-          "item": "thkaguyamod:third_eye",
+          "item": "lunatic:third_eye",
           "enchantments": {
             "lunatic:soulbound": 1
           }
@@ -953,7 +953,8 @@
       ],
       "starting_spells": [
         "lunatic:spend_wealth",
-        "lunatic:queen_of_bubble"
+        "lunatic:queen_of_bubble",
+        "lunatic:golden_tornado"
       ]
     },
     {

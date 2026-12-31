@@ -19,8 +19,8 @@ use mod_api::{PlayerRef, ServerHost};
 
 pub const SIGHT_SPELL: &str = "lunatic:third_eye_sight";
 pub const WEALTH_SPELL: &str = "lunatic:spend_wealth";
-pub const SPELLS: [&str; 44] = [
-    BARRAGE_SPELL, ORBS_SPELL, SPARK_SPELL, CHARGE_SPELL, QUEEN_SPELL,
+pub const SPELLS: [&str; 45] = [
+    TORNADO_SPELL, BARRAGE_SPELL, ORBS_SPELL, SPARK_SPELL, CHARGE_SPELL, QUEEN_SPELL,
     BUGS_SPELL,
     COPY_SPELL,
     UPDRAFT_SPELL,
@@ -69,6 +69,12 @@ pub const CHARGE_SPELL: &str = "lunatic:hand_charge";
 const CHARGE_TAG: &str = "thkaguyamod.nitori_charge";
 /// Jo'on's: Touhou Items fires it.
 pub const QUEEN_SPELL: &str = "lunatic:queen_of_bubble";
+/// Jo'on's too, charged with her wealth: Touhou Items charges and fires it, reads her wealth level
+/// from [`WEALTH_TAG`] while it is readied, and asks for the levels it used with [`TAKE_TAG`].
+pub const TORNADO_SPELL: &str = "lunatic:golden_tornado";
+const TORNADO_TAG: &str = "thkaguyamod.joon_tornado";
+const WEALTH_TAG: &str = "lunatic.wealth.";
+const TAKE_TAG: &str = "lunatic.wealth_take.";
 pub const ORBS_SPELL: &str = "lunatic:orbs_on_off";
 pub const SPARK_SPELL: &str = "lunatic:comet_spark";
 pub const GATHER_SPELL: &str = "lunatic:gather_bugs";
@@ -281,6 +287,18 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             recharge(p, DARK_SPELL, tick + crate::dark::TICKS + crate::dark::REST);
             sound(host, p, "minecraft:entity.warden.heartbeat", 0.6);
             format!("Ambient Darkness for {}s: it hides you while you stay in it", crate::dark::TICKS / 20)
+        }
+        TORNADO_SPELL => {
+            if character != Some(JOON) && !crate::all_mode::lent(p.uuid(), spell) {
+                return "Only Jo'on can cast this".to_owned();
+            }
+            let entity = p.entity();
+            if entity.tags(host).unwrap_or_default().iter().any(|t| t == TORNADO_TAG) {
+                let _ = entity.remove_tag(host, TORNADO_TAG);
+                return "The gold settles".to_owned();
+            }
+            let _ = entity.add_tag(host, TORNADO_TAG);
+            String::new()
         }
         QUEEN_SPELL | BARRIER_SPELL | TENKO_SPELL | MEISTER_SPELL | TRAP_SPELL | WINTER_SPELL | UPDRAFT_SPELL => {
             let (who, name, tag, title) = match spell {
@@ -508,6 +526,48 @@ pub fn cast(host: &mut dyn ServerHost, p: PlayerRef, character: Option<&str>, sp
             recharge(p, WEALTH_SPELL, tick + WEALTH_RECHARGE);
             sound(host, p, "minecraft:entity.player.levelup", 0.8);
             format!("Spent {spent}: wealth level {level} for {}s", ticks / 20)
+        }
+    }
+}
+
+/// Each tick, for who has a use for wealth: takes the levels Golden Tornado used, and says how many
+/// she has while it is readied.
+pub fn wealth_tick(host: &mut dyn ServerHost, p: PlayerRef, tick: u64) {
+    let entity = p.entity();
+    let tags = entity.tags(host).unwrap_or_default();
+    if !tags.iter().any(|t| t == TORNADO_TAG || t.starts_with(WEALTH_TAG) || t.starts_with(TAKE_TAG)) {
+        return;
+    }
+    for tag in tags.iter().filter(|t| t.starts_with(TAKE_TAG)) {
+        let _ = entity.remove_tag(host, tag);
+        if let Ok(n) = tag[TAKE_TAG.len()..].parse() {
+            lose(host, p, n, tick);
+        }
+    }
+    let says = tags.iter().any(|t| t == TORNADO_TAG).then(|| format!("{WEALTH_TAG}{}", crate::perks::wealth_of(p.uuid())));
+    for tag in tags.iter().filter(|t| t.starts_with(WEALTH_TAG) && Some(*t) != says.as_ref()) {
+        let _ = entity.remove_tag(host, tag);
+    }
+    if let Some(says) = says.filter(|s| !tags.contains(s)) {
+        let _ = entity.add_tag(host, &says);
+    }
+}
+
+/// Takes `n` of her wealth levels: the power of those left, for as long as they had to go.
+fn lose(host: &mut dyn ServerHost, p: PlayerRef, n: u8, tick: u64) {
+    let Some((had, left, until)) = crate::perks::take_wealth(p.uuid(), n) else { return };
+    let Some(living) = host.living(p.entity()) else { return };
+    let power = |level: u8| level.checked_sub(1).map_or(&[][..], |i| POWER[usize::from(i)]);
+    for (effect, amp) in power(had) {
+        // One stronger than hers is from something else.
+        if let Some(key) = host.effect_key(effect) && living.effect(host, key).is_some_and(|e| e.amplifier == *amp) {
+            living.remove_effect(host, key);
+        }
+    }
+    let ticks = until.saturating_sub(tick) as i32;
+    for (effect, amp) in power(left) {
+        if ticks > 0 && let Some(key) = host.effect_key(effect) {
+            living.add_effect(host, &mod_api::ActiveEffect::new(key, ticks, *amp, false, true, true));
         }
     }
 }
