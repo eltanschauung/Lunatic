@@ -6,12 +6,12 @@
     "minecraft:item_name": {
       "translate": "item.lunatic.kogasa_parasol"
     },
-    "minecraft:max_damage": 500,
+    "minecraft:max_damage": 150,
     "minecraft:attribute_modifiers": [
       {
         "type": "minecraft:attack_damage",
         "id": "minecraft:base_attack_damage",
-        "amount": 6,
+        "amount": 5,
         "operation": "add_value",
         "slot": "mainhand"
       },

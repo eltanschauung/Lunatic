@@ -168,7 +168,11 @@ impl Hooks for Lunatic {
     }
 
     fn attack_entity(&self, host: &mut dyn ServerHost, _: &mut mod_api::AttackEntityEvent<'_>) -> mod_api::Flow {
-        if wear::stays_blow(host) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if wear::stays_blow(host) {
+            return mod_api::Flow::Cancel;
+        }
+        kogasa::swung(host);
+        mod_api::Flow::Continue
     }
 
     /// First, so that others hear only of what does break.

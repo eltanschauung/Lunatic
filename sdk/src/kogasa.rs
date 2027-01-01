@@ -37,6 +37,8 @@ const MOST_QUICK_CHARGE: u32 = 5;
 const UNSEEN: f32 = 1.5;
 const WARDEN: f32 = 2.0;
 const PARASOL_BONUS: f32 = 0.25;
+/// What a blow with it takes on top of any blow's 0.1: exhaustion, four a food point, saturation first.
+const PARASOL_EXHAUSTION: f32 = 1.0;
 /// Chen's, on anything that hasn't noticed her.
 const CHEN_UNSEEN: f32 = 1.1;
 /// How far off she is watched for, how often (ticks), and how wide a mob sees: the cosine of 70
@@ -251,6 +253,15 @@ pub fn tick(host: &mut dyn ServerHost, players: &[(PlayerRef, Option<String>)], 
     }
     if let Ok(mut o) = OFF_GUARD.lock() {
         *o = off;
+    }
+}
+
+/// From `attack_entity`: her parasol is heavy to swing.
+pub fn swung(host: &mut dyn ServerHost) {
+    let Some(player) = host.players().acting_player() else { return };
+    let held = (ItemPlace::PlayerHand { player: player.uuid(), hand: Hand::Main }).stack(host);
+    if held.is_some_and(|s| s.item().id(host) == PARASOL) && player.is_creative(host) != Some(true) && !crate::all_mode::free(player.uuid()) {
+        let _ = player.add_exhaustion(host, PARASOL_EXHAUSTION);
     }
 }
 
