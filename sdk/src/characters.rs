@@ -1,5 +1,6 @@
 //! Which character each player is, for the server half (perks and abilities). The engine knows;
-//! its character sync tick tells us (`src/mixins/characters.rs`), for the players we ask about.
+//! its character sync tick tells us (`src/mixins/characters.rs`, and `characters-server.rs` on a dedicated server), for the players we
+//! ask about.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -40,7 +41,7 @@ pub fn of(player: u128) -> Option<String> {
 
 static NAMES: LazyLock<Mutex<HashMap<u128, String>>> = LazyLock::new(Default::default);
 
-/// The engine's answer for one player: their character's name, as the game shows it.
+/// The engine's answer for one player: their character's own name.
 pub fn set_name(player: u128, name: Option<String>) {
     if let Ok(mut n) = NAMES.lock() {
         match name {
